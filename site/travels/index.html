@@ -12,15 +12,18 @@
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/brand.js?v=4"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=6">
-<link rel="stylesheet" href="travels.css?v=3">
+<link rel="stylesheet" href="travels.css?v=4">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
 
 <main>
-<section class="wrap hero">
-  <h1>Places I’ve been</h1>
-  <p class="quiet" id="intro">Somehow I always end up by the water.</p>
+<section class="wrap opening">
+  <div>
+    <h1>Places I’ve been</h1>
+    <p class="quiet" id="intro">Somehow I always end up by the water.</p>
+  </div>
+  <div class="map" id="map" role="group" aria-label="Map of Europe with the places I’ve been" hidden></div>
 </section>
 
 <noscript><p class="wrap quiet">This page needs JavaScript to show the trips.</p></noscript>
@@ -30,8 +33,10 @@
 
 <footer><div class="wrap"><span>aaronlab.de</span></div></footer>
 
+<script src="map.js?v=1"></script>
 <script>
 const {el}=lab,$=id=>document.getElementById(id),list=$('trips');
+$('map').hidden=false;
 
 // August 2026, June to July 2026, December 2025 to January 2026
 function when({from,to}){
@@ -41,6 +46,9 @@ function when({from,to}){
   return `${name(month)}${year===lastYear?'':' '+year} to ${name(lastMonth)} ${lastYear}`;
 }
 
+// The address of a trip on this page, for example #groningen-2026-08
+const address=t=>t.title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim().replaceAll(' ','-')+'-'+t.from;
+
 function show(trips){
   const end=t=>t.to||t.from;
   trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
@@ -48,6 +56,7 @@ function show(trips){
   list.append(...trips.map((t,i)=>{
     const words=el('div','words',el('p','quiet date',when(t)),el('h2','',t.title));
     const row=el('li','trip',words);
+    row.id=t.id=address(t);
     if(t.photos?.length){
       row.append(el('div','photos',...t.photos.slice(0,3).map(p=>{
         const img=el('img');
@@ -59,6 +68,8 @@ function show(trips){
     return row;
   }));
   follow();
+  drawMap($('map'),trips,when);
+  openAddress();
 }
 
 // The line turns green up to the point the visitor has scrolled to
@@ -78,7 +89,7 @@ const soon=()=>{if(!waiting){waiting=true;requestAnimationFrame(follow)}};
 addEventListener('scroll',soon,{passive:true});
 addEventListener('resize',soon);
 
-lab.data('trips.json').then(show).catch(()=>{list.hidden=true;$('problem').hidden=false});
+lab.data('trips.json').then(show).catch(()=>{list.hidden=$('map').hidden=true;$('problem').hidden=false});
 </script>
 </body>
 </html>

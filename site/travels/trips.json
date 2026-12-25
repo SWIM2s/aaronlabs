@@ -2,6 +2,8 @@
   {
     "from": "2026-10",
     "title": "Fishermen’s\u00a0Trail, Portugal",
+    "at": [37.6, -8.8],
+    "country": "Portugal",
     "photos": [
       {"file": "fishermens-trail-bay.jpg", "alt": "A hiker with a backpack on a path above a bay with cliffs and waves", "focus": "50% 45%"},
       {"file": "fishermens-trail-path.jpg", "alt": "A hiker seen from behind on a sandy path between low green and red plants", "focus": "50% 42%"},
@@ -11,6 +13,8 @@
   {
     "from": "2026-08",
     "title": "Galway, Ireland",
+    "at": [53.27, -9.05],
+    "country": "Ireland",
     "photos": [
       {"file": "galway-beach.jpg", "alt": "A pale sandy beach beside an old stone wall, with mountains across the water", "focus": "62% 50%"},
       {"file": "galway-cliffs.jpg", "alt": "Two people on a grassy cliff above the sea and dark rocks", "focus": "54% 50%"}
@@ -19,6 +23,8 @@
   {
     "from": "2026-08",
     "title": "Groningen, Netherlands",
+    "at": [53.22, 6.57],
+    "country": "Netherlands",
     "photos": [
       {"file": "groningen-stage.jpg", "alt": "A festival stage in blue light with a glowing red sign that says House is art"},
       {"file": "groningen-boat.jpg", "alt": "A person with a blue cap in a small green boat, seen from behind, looking at brick houses and trees across the water"},
@@ -28,6 +34,8 @@
   {
     "from": "2026-05",
     "title": "IJsselmeer, Netherlands",
+    "at": [52.8, 5.4],
+    "country": "Netherlands",
     "photos": [
       {"file": "ijsselmeer-canal.jpg", "alt": "A boat on a wide canal with a windmill on the bank"},
       {"file": "ijsselmeer-sunset.jpg", "alt": "Two people on the deck of a boat, dark against an orange sunset over the water", "focus": "47% 50%"}
@@ -36,6 +44,8 @@
   {
     "from": "2026-05",
     "title": "Konstanz, Germany",
+    "at": [47.66, 9.18],
+    "country": "Germany",
     "photos": [
       {"file": "konstanz-rhine.jpg", "alt": "A wide river with old towers on the bank, a bridge and snowy mountains far behind it", "focus": "82% 50%"},
       {"file": "konstanz-selfie.jpg", "alt": "Two people smiling in a selfie under a blue sky, with a yellow house behind them", "focus": "50% 100%"}
@@ -44,6 +54,8 @@
   {
     "from": "2026-04",
     "title": "King's Day, Groningen",
+    "at": [53.22, 6.57],
+    "country": "Netherlands",
     "photos": [
       {"file": "kings-day-park.jpg", "alt": "Two people with sunglasses and beers smiling in a busy park, one in an orange T-shirt with Dutch flags painted on the cheeks"},
       {"file": "kings-day-rooftop.jpg", "alt": "Three people in orange talking on a rooftop above the city"}
@@ -52,6 +64,8 @@
   {
     "from": "2026-03",
     "title": "Morocco",
+    "at": [30.6, -9.7],
+    "country": "Morocco",
     "photos": [
       {"file": "morocco-beach.jpg", "alt": "A wide sandy beach with palm trees, flags and a colourful playground in front"},
       {"file": "morocco-dunes.jpg", "alt": "Sand dunes and rocky cliffs that drop down to the sea", "focus": "80% 50%"}
@@ -60,6 +74,8 @@
   {
     "from": "2025-12",
     "title": "Lisbon, Portugal",
+    "at": [38.72, -9.14],
+    "country": "Portugal",
     "photos": [
       {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky", "focus": "50% 40%"},
       {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street", "focus": "50% 68%"},
@@ -69,6 +85,8 @@
   {
     "from": "2025-09",
     "title": "Munich, Germany",
+    "at": [48.14, 11.58],
+    "country": "Germany",
     "photos": [
       {"file": "munich-group.jpg", "alt": "A group of friends in traditional Bavarian clothes in front of a large Oktoberfest beer hall"},
       {"file": "munich-tent.jpg", "alt": "Three people with large beer glasses smiling in a beer tent"}
@@ -77,6 +95,8 @@
   {
     "from": "2025-09",
     "title": "Monza, Italy",
+    "at": [45.58, 9.27],
+    "country": "Italy",
     "photos": [
       {"file": "monza-lake.jpg", "alt": "A wide green lake with mountains and white clouds behind it", "focus": "50% 20%"},
       {"file": "monza-train.jpg", "alt": "A yellow train at a small station below wooded mountains", "focus": "50% 45%"},
@@ -86,6 +106,8 @@
   {
     "from": "2025-08",
     "title": "Tannheim, Austria",
+    "at": [47.5, 10.52],
+    "country": "Austria",
     "photos": [
       {"file": "tannheim-lake.jpg", "alt": "A small blue mountain lake in a green valley below steep grey rocks", "focus": "50% 55%"},
       {"file": "tannheim-bench.jpg", "alt": "Three people on a wooden bench, seen from behind, looking at a row of mountains", "focus": "92% 50%"}
@@ -94,6 +116,8 @@
   {
     "from": "2025-07",
     "title": "Berlin, Germany",
+    "at": [52.52, 13.4],
+    "country": "Germany",
     "photos": [
       {"file": "berlin-spaeti.jpg", "alt": "Four friends and a dog sitting on the step of a corner shop with neon signs and pink flowers"},
       {"file": "berlin-dog.jpg", "alt": "A fluffy grey dog in front of two friends sitting on a step"},
@@ -103,6 +127,8 @@
   {
     "from": "2025-05",
     "title": "Cinque Terre, Italy",
+    "at": [44.13, 9.71],
+    "country": "Italy",
     "photos": [
       {"file": "cinque-terre-village.jpg", "alt": "A colourful village with an old stone tower on a rock above the blue sea"},
       {"file": "cinque-terre-coast.jpg", "alt": "Steep green cliffs above a calm blue sea, with yellow flowers in front"},
