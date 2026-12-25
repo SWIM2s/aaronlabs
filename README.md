@@ -35,7 +35,8 @@ To undo a change, revert its commit on the branch. The server publishes the olde
 
 GitHub's own schedule often starts late or not at all, so the [Hourly timer](.github/workflows/timer.yml) workflow starts the running and chess updates. Each of its runs waits 60 minutes, starts what is due and then starts the next run, so one run is always shown as waiting. The wait is the **Wait timer** of the environment `hourly` (Settings → Environments) and uses no computing time. If that setting is missing, the timer stops with an error.
 
-- **If the chain ever stops**, open the workflow and press **Run workflow** once. GitHub's own schedule also tries to restart it.
+- **If no run is shown as waiting**, the chain has stopped. Open the workflow and press **Run workflow** once; the first update comes an hour later. GitHub's own schedule may restart it, but do not count on it.
+- **Do not press "Start all waiting jobs"** on the waiting run. That skips the wait, and the timer stops.
 - **To stop it**, disable the workflow and cancel the waiting run.
 - **How often:** change the minutes of the wait timer, and the 50 in the workflow's check with it.
 
