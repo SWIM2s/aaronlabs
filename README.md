@@ -51,7 +51,7 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 
 ## How the travel page is updated
 
-`site/travels/trips.json` lists the trips, in any order; the page sorts them with the latest first. Each trip has:
+`site/travels/trips.json` lists the trips, in any order; the page sorts them with the latest first. Trips in the same month keep the order of the file. Each trip has:
 
 - `from`, and `to` if it ended in another month, written `2026-08`
 - `title` and `text`: a short name and one or two sentences
