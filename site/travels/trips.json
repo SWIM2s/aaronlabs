@@ -100,5 +100,15 @@
       {"file": "berlin-dog.jpg", "alt": "A fluffy grey dog in front of two friends sitting on a step"},
       {"file": "berlin-parade.jpg", "alt": "Two people smiling at a street parade, with a red music truck and the Brandenburg Gate behind them"}
     ]
+  },
+  {
+    "from": "2025-05",
+    "title": "Cinque Terre, Italy",
+    "text": "Colourful villages between steep cliffs and the sea, and the harbour of Portofino.",
+    "photos": [
+      {"file": "cinque-terre-village.jpg", "alt": "A colourful village with an old stone tower on a rock above the blue sea"},
+      {"file": "cinque-terre-coast.jpg", "alt": "Steep green cliffs above a calm blue sea, with yellow flowers in front"},
+      {"file": "cinque-terre-portofino.jpg", "alt": "Orange, yellow and pink houses along a harbour below a green hill"}
+    ]
   }
 ]
