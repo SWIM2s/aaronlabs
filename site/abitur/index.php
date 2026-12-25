@@ -23,7 +23,7 @@ function address(array $config, int $id): string { return ($config['host'] === '
 /** Text from people, with web addresses turned into links. */
 function prose(string $s): string
 {
-    return '<p class="prose">' . preg_replace('~https?://[^\s<]+?(?=(?:[.,;:!?)]|&quot;|&\#039;|&gt;)*(?:\s|$))~u', '<a href="$0" target="_blank" rel="noopener noreferrer">$0</a>', e($s)) . '</p>';
+    return '<p class="prose">' . (preg_replace('~https?://[^\s<]+?(?=(?:[.,;:!?)]|&quot;|&\#039;|&gt;)*(?:\s|$))~u', '<a href="$0" target="_blank" rel="noopener noreferrer">$0</a>', e($s)) ?? e($s)) . '</p>';
 }
 
 function status(array $t): string
@@ -84,6 +84,8 @@ function choice(string $name, string $label, array $options): void
 <label><input type="radio" name="<?= $name ?>" value="<?= $key ?>" required<?= ($_POST[$name] ?? '') === $key ? ' checked' : '' ?>><span><?= e(pick($pair)) ?></span></label><?php } ?></div></fieldset>
 <?php }
 
+function seen(array $t): void { echo '<input type="hidden" name="seen" value="', count($t['entries']), '">'; }
+
 function filePicker(): void
 {
     $one = min(limit('upload_max_filesize'), limit('post_max_size')); ?>
@@ -121,7 +123,7 @@ function studentPage(array $config, ?string $problem): void
 {
     $all = tickets();
     page('Lernhilfe', function () use ($config, $problem, $all) {
-        $unread = array_filter($all, fn($t) => $t['status'] === 'answered' && $t['unread']); ?>
+        $unread = array_filter($all, fn($t) => $t['unread']); ?>
 <section class="ask"><div><h1>Womit kann ich dir helfen?</h1>
 <p class="quiet">Schreib mir, was ansteht und bis wann du es brauchst. Meine Antwort findest du dann hier.</p>
 <?php foreach ($unread as $t) { ?><p class="answered"><a href="?t=<?= $t['id'] ?>">Neue Antwort: <?= e($t['title']) ?></a></p><?php } ?>
@@ -186,16 +188,16 @@ function ticketPage(array $t, ?string $problem): void
 <?php notice($problem);
         if ($coach) { ?>
 <section class="reply"><h2><?= $t['status'] === 'answered' || $t['status'] === 'done' ? 'Add to your answer' : 'Your answer' ?></h2>
-<form method="post" enctype="multipart/form-data" data-draft="answer-<?= $t['id'] ?>" data-busy="Sending …"><p class="quiet">Only the first part is needed. Parts you leave empty are not shown.</p>
+<form method="post" enctype="multipart/form-data" data-draft="answer-<?= $t['id'] ?>" data-busy="Sending …"><?php seen($t) ?><p class="quiet">Only the first part is needed. Parts you leave empty are not shown.</p>
 <?php foreach (PARTS as $key => $part) area($key, $part[1], $part[2], $key === 'short', $key === 'steps' ? 8 : 3);
             filePicker(); ?>
 <button class="button" name="do" value="answer">Send answer</button></form>
-<form method="post" class="buttons"><?php if ($t['status'] !== 'done') { ?><button class="button line" name="do" value="done"><?= $t['status'] === 'answered' ? 'Mark as done' : 'Close without an answer' ?></button><?php } ?>
+<form method="post" class="buttons"><?php seen($t); if ($t['status'] !== 'done') { ?><button class="button line" name="do" value="done"><?= $t['status'] === 'answered' ? 'Mark as done' : 'Close without an answer' ?></button><?php } ?>
 <details class="delete"><summary class="button line">Delete</summary><p class="quiet">This removes the question, the answers and all files for good.</p><button class="button line" name="do" value="delete">Delete for good</button></details></form></section>
 <?php } else { ?>
-<section class="reply"><?php if ($t['status'] === 'answered') { ?><form method="post" class="buttons"><button class="button" name="do" value="done">Verstanden, erledigt</button></form><?php } ?>
+<section class="reply"><?php if ($t['status'] === 'answered') { ?><form method="post" class="buttons"><?php seen($t) ?><button class="button" name="do" value="done">Verstanden, erledigt</button></form><?php } ?>
 <details<?= $problem ? ' open' : '' ?>><summary class="button <?= $t['status'] === 'answered' ? 'soft' : 'line' ?>"><?= $t['status'] === 'answered' || $t['status'] === 'done' ? 'Noch eine Frage dazu' : 'Etwas ergänzen' ?></summary>
-<form method="post" enctype="multipart/form-data" data-draft="more-<?= $t['id'] ?>" data-busy="Wird geschickt …">
+<form method="post" enctype="multipart/form-data" data-draft="more-<?= $t['id'] ?>" data-busy="Wird geschickt …"><?php seen($t) ?>
 <?php area('question', 'Was möchtest du noch wissen?', '', true); filePicker(); ?>
 <button class="button" name="do" value="more">Abschicken</button></form></details></section>
 <?php }
@@ -233,7 +235,7 @@ function saveSettings(?array $config): void
     $new = $config ?? ['secret' => bin2hex(random_bytes(32)), 'student_mail' => '', 'host' => preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST'])];
     $new['coach_mail'] = email('coach_mail', 'Please enter your email address.');
     $codes = [];
-    foreach (['coach' => [10, 'Your password needs at least 10 characters.'], 'student' => [8, 'The student’s code needs at least 8 characters.']] as $who => [$min, $short]) {
+    foreach (['coach' => [10, 'Your password needs at least 10 characters.'], 'student' => [12, 'The student’s code needs at least 12 characters.']] as $who => [$min, $short]) {
         $code = $_POST[$who . '_code'] ?? '';
         $code = is_string($code) ? trim($code) : '';
         if ($code === '' && $config) continue;
@@ -307,7 +309,7 @@ function ask(array $config): void
     $mail = email('mail');
     $entry['files'] = uploads();
     $t['entries'] = [$entry];
-    $t = create($t);
+    try { $t = create($t); } catch (Throwable $error) { discard($entry['files']); throw $error; }
     if ($mail !== ($config['student_mail'] ?? '')) {
         $config = locked(function () use ($mail) { $c = config(); $c['student_mail'] = $mail; save('/config.json', $c); return $c; });
     }
@@ -315,10 +317,18 @@ function ask(array $config): void
     go("?t={$t['id']}&sent");
 }
 
+/** Adds an entry to a ticket. Its files do not stay behind if the ticket is gone. */
+function append(int $id, array $entry, callable $edit): array
+{
+    try {
+        return change($id, function ($t) use ($entry, $edit) { $t = $edit($t); $t['entries'][] = $entry; return $t; });
+    } catch (Throwable $error) { discard($entry['files']); throw $error; }
+}
+
 function more(array $config, int $id): void
 {
     $entry = ['by' => 'student', 'at' => time(), 'question' => text('question', 10000, 'Bitte schreib deine Frage dazu.'), 'mailed' => true, 'files' => uploads()];
-    $t = change($id, function ($t) use ($entry) { $t['entries'][] = $entry; $t['status'] = 'new'; $t['unread'] = false; return $t; });
+    $t = append($id, $entry, function ($t) { $t['status'] = 'new'; $t['unread'] = $t['unread'] && outdated($t); return $t; });
     tellCoach($config, $t);
     go("?t=$id&sent");
 }
@@ -328,7 +338,8 @@ function answer(array $config, int $id): void
     $entry = ['by' => 'coach', 'at' => time(), 'mailed' => true];
     foreach (PARTS as $key => $_) $entry[$key] = text($key, 10000, $key === 'short' ? 'Please fill in the first part.' : null);
     $entry['files'] = uploads();
-    $t = change($id, function ($t) use ($entry) { $t['entries'][] = $entry; $t['status'] = 'answered'; $t['unread'] = true; return $t; });
+    // A question that arrived while this answer was written still needs its own answer
+    $t = append($id, $entry, function ($t) { $t['status'] = outdated($t) ? 'new' : 'answered'; $t['unread'] = true; return $t; });
     tellStudent($config, $t);
     go("?t=$id&sent");
 }
@@ -392,13 +403,17 @@ try {
             // PHP drops the whole form when a request is larger than the server allows
             if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) throw new Problem(tr('Die Dateien sind zusammen zu groß. Schick sie bitte in zwei Teilen.', 'The files are too large together. Please send them in two parts.'));
             if ($do === 'out') { signOut(); go(''); }
-            if ($do === 'done' && $id) { change($id, function ($t) { $t['status'] = 'done'; $t['unread'] = false; return $t; }); go(''); }
+            if ($do === 'done' && $id) { change($id, function ($t) { checkSeen($t); $t['status'] = 'done'; $t['unread'] = false; return $t; }); go(''); }
             if (!$coach && $do === 'ask') ask($config);
             if (!$coach && $do === 'more') more($config, $id);
             if ($coach && $do === 'answer') answer($config, $id);
             if ($coach && $do === 'delete') { remove($id); go(''); }
             if ($coach && $do === 'settings') saveSettings($config);
-        } catch (Problem $p) { $problem = $p->getMessage(); }
+        } catch (Problem $p) {
+            $problem = $p->getMessage();
+            // Browsers never fill in files again by themselves
+            if (array_filter((array) ($_FILES['files']['name'] ?? []))) $problem .= ' ' . tr('Wähle deine Dateien danach bitte noch einmal aus.', 'Please choose your files again as well.');
+        }
     }
 
     if ($role === 'coach' && isset($_GET['settings'])) { settingsPage($config, $problem); exit; }

@@ -1,5 +1,7 @@
 // Header, drafts and the file picker of the coaching desk. Without this script the forms still work.
 lab.header();
+// Codes and files only travel encrypted
+if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) location.protocol = 'https:';
 
 document.addEventListener('DOMContentLoaded', () => {
   const german = document.documentElement.lang === 'de';

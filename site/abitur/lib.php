@@ -45,6 +45,17 @@ function store(string $path = ''): string
     return $dir . $path;
 }
 
+/** A form tells how many entries its page showed. More than that means something new arrived meanwhile. */
+function outdated(array $t): bool
+{
+    return count($t['entries']) > (int) (is_string($_POST['seen'] ?? null) ? $_POST['seen'] : 0);
+}
+
+function checkSeen(array $t): void
+{
+    if (outdated($t)) throw new Problem(tr('Hier ist gerade etwas Neues dazugekommen. Lies es bitte zuerst.', 'Something new just arrived here. Please read it first.'));
+}
+
 function load(string $path): ?array
 {
     $file = store($path);
@@ -92,7 +103,11 @@ function change(int $id, callable $edit): array
 function tickets(): array
 {
     $all = [];
-    foreach (glob(store('/tickets/*.json')) ?: [] as $file) $all[] = load('/tickets/' . basename($file));
+    foreach (glob(store('/tickets/*.json')) ?: [] as $file) {
+        // One damaged file must not hide all the others
+        try { $t = load('/tickets/' . basename($file)); } catch (RuntimeException $error) { error_log('abitur: ' . $error->getMessage()); $t = null; }
+        if ($t) $all[] = $t;
+    }
     usort($all, fn($a, $b) => [$a['due'], $a['id']] <=> [$b['due'], $b['id']]);
     return $all;
 }
@@ -114,9 +129,15 @@ function remove(int $id): void
     locked(function () use ($id) {
         $t = ticket($id);
         if (!$t) return;
-        foreach ($t['entries'] as $entry) foreach ($entry['files'] as $f) @unlink(store('/files/' . $f['key']));
+        checkSeen($t);
+        foreach ($t['entries'] as $entry) discard($entry['files']);
         unlink(store("/tickets/$id.json"));
     });
+}
+
+function discard(array $files): void
+{
+    foreach ($files as $f) @unlink(store('/files/' . $f['key']));
 }
 
 // ---------- Sign-in: one code each for the student and the coach ----------
@@ -151,10 +172,17 @@ function role(?array $config): ?string
     return hash_equals(signature($config, $role, (int) $until), $sign) ? $role : null;
 }
 
+/** The visitor's address, scrambled. A whole IPv6 connection counts as one, because it has countless addresses. */
+function visitor(array $config): string
+{
+    $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
+    return substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, $config['secret']), 0, 24);
+}
+
 /** Checks a code. After 8 wrong ones, an address has to wait 15 minutes. */
 function checkCode(array $config, string $code): string
 {
-    $who = substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $config['secret']), 0, 24);
+    $who = visitor($config);
     // Counted before the check, so that many guesses at the same moment do not slip through
     locked(function () use ($who) {
         $tries = array_filter(load('/tries.json') ?? [], fn($t) => $t['since'] > time() - 900);
@@ -165,9 +193,10 @@ function checkCode(array $config, string $code): string
     });
     foreach (['student', 'coach'] as $role) {
         if (password_verify($code, $config[$role . '_code'])) {
+            // A right code does not count as a try. Earlier wrong ones stay, so that one code cannot be used to guess the other
             locked(function () use ($who) {
                 $tries = load('/tries.json') ?? [];
-                unset($tries[$who]);
+                if (isset($tries[$who])) $tries[$who]['count']--;
                 save('/tries.json', $tries);
             });
             return $role;
