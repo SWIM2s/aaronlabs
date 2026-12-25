@@ -29,18 +29,18 @@
 .choice a:focus-visible{outline-color:var(--page);outline-offset:-2px}
 @media(hover:hover){.stop{width:22px;margin:-11px}.choice a:hover{background:color-mix(in srgb,var(--page) 12%,var(--ink))}}
 
-.trips{--rail:clamp(38px,4.6vw,72px);--dot:16px;min-height:80vh;margin-block:0;padding:0 0 clamp(80px,9vw,136px);list-style:none}
+.trips{position:relative;--rail:clamp(38px,4.6vw,72px);--dot:16px;min-height:80vh;margin-block:0;padding:0 0 clamp(80px,9vw,136px);list-style:none}
 .trip{position:relative;display:grid;grid-template-columns:1fr 1.7fr;gap:28px clamp(40px,6vw,96px);padding:0 0 clamp(80px,9vw,136px) var(--rail)}
 .trip:last-child{padding-bottom:0}
 
-/* The line, and on top of it the part already read */
-.trip::before,.trip::after{content:"";position:absolute;left:calc(var(--dot)/2 - 1px);top:14px;width:2px;height:100%;background:var(--line)}
-.trip::after{background:var(--leaf);transform:scaleY(var(--seen,0));transform-origin:top}
-.trip:last-child::before,.trip:last-child::after{display:none}
+/* The line, and on top of it the part already read. That part has its own layer, so stretching it never repaints the page */
+.line{position:absolute;left:calc(var(--dot)/2 - 1px);top:14px;width:2px;background:var(--line)}
+.line span{display:block;height:100%;background:var(--leaf);transform:scaleY(0);transform-origin:top;will-change:transform}
 
-/* The dot sits level with the date */
-.words::before{content:"";position:absolute;z-index:1;left:0;top:6px;width:var(--dot);aspect-ratio:1;border-radius:50%;background:var(--mute);box-shadow:0 0 0 6px var(--page);transition:background-color .2s}
-.seen .words::before{background:var(--leaf)}
+/* The dot sits level with the date. A green one fades in over the grey one, which is lighter work than changing its colour */
+.words::before,.words::after{content:"";position:absolute;z-index:1;left:0;top:6px;width:var(--dot);aspect-ratio:1;border-radius:50%;background:var(--mute);box-shadow:0 0 0 6px var(--page)}
+.words::after{background:var(--leaf);box-shadow:none;opacity:0;transition:opacity .2s;will-change:opacity}
+.seen .words::after{opacity:1}
 
 .words{max-width:46ch}
 .date{font-size:1.02rem;line-height:28px}
@@ -58,8 +58,8 @@
 @media(max-width:1020px){.trip,.opening{grid-template-columns:1fr}.opening{padding-top:clamp(44px,6vw,64px)}.opening>div:first-child{padding:0}.map{height:min(700px,86vw,max(340px,100vh - 110px));min-height:0}}
 @media(max-width:640px){
   .trips{--rail:34px;--dot:14px}
-  .words::before{top:7px}
+  .words::before,.words::after{top:7px}
   .map{height:min(118vw,560px)}
   .stop::before{width:12px}
 }
-@media(prefers-reduced-motion:reduce){.words::before,.stop::before,.ready .stop{transition:none}}
+@media(prefers-reduced-motion:reduce){.words::after,.stop::before,.ready .stop{transition:none}}
