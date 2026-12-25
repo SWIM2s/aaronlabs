@@ -20,7 +20,7 @@
 <main>
 <section class="wrap hero">
   <h1>Places I’ve been</h1>
-  <p class="quiet" id="intro">The latest trip comes first. Scroll down to go back in time.</p>
+  <p class="quiet" id="intro">Somehow I always end up by the water.</p>
 </section>
 
 <noscript><p class="wrap quiet">This page needs JavaScript to show the trips.</p></noscript>
@@ -45,9 +45,8 @@ function show(trips){
   const end=t=>t.to||t.from;
   trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
   if(!trips.length)$('intro').textContent='My first trips will appear here soon.';
-  if(trips.some(t=>t.example))$('intro').textContent=trips.every(t=>t.example)?'These trips are examples to show the design. My real ones will follow.':'The latest trip comes first. Anything marked “Example” holds the place for my next real trip.';
   list.append(...trips.map((t,i)=>{
-    const words=el('div','words',el('p','quiet date',(t.example?'Example, ':'')+when(t)),el('h2','',t.title),el('p','quiet',t.text));
+    const words=el('div','words',el('p','quiet date',when(t)),el('h2','',t.title),el('p','quiet',t.text));
     const row=el('li','trip',words);
     if(t.photos?.length){
       row.append(el('div','photos',...t.photos.slice(0,3).map(p=>{

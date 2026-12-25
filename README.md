@@ -56,7 +56,6 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 - `from`, and `to` if it ended in another month, written `2026-08`
 - `title` and `text`: a short name and one or two sentences
 - `photos`: none, one, two or three (the first of three is shown wide), each with a `file` in `site/travels/photos/` and an `alt` text that says what it shows. `focus`, for example `50% 20%`, moves the visible part when the page crops a picture
-- `example: true` for a made-up trip. It is marked as an example on the page
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
 
