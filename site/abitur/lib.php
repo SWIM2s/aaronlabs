@@ -1,13 +1,14 @@
 <?php
-// The coaching desk: storage, sign-in, uploads and email. The pages are in index.php.
+// The coaching desk: storage, private links, uploads, email and shared page parts.
+// The form is in index.php, the board in board/index.php.
 // Nothing private is in this repository. Everything that people enter is kept encrypted on the
 // server only (see Storage below and README.md).
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-// SHA-256 of the one-time key that allows the first set-up. It stops working once the desk is set up.
-const SETUP_HASH = '8927b71c463711294426eb6fc78bcdc1331835cabffd4629e32f40e1b8000409';
+// SHA-256 of the key in the first link to the board. It works until someone makes new links there.
+const STARTER_HASH = '17c1209321d43047c6de19bfffa6e15b01bd4040d09d02721ac4619031aa2c8d';
 
 const MAX_FILES = 5;
 const MAIL_ATTACH = 15 * 1024 * 1024;   // larger uploads stay on the desk, and the email links to them
@@ -127,9 +128,29 @@ function locked(callable $change)
     try { return $change(); } finally { flock($lock, LOCK_UN); fclose($lock); }
 }
 
-function config(): ?array { return load('/config'); }
+/** The settings. The first call makes the two private keys: one opens the board, the other the student's questions. */
+function config(): array
+{
+    $config = load('/config');
+    if (isset($config['board_key'], $config['student_key'])) return $config;
+    return locked(function () {
+        $old = load('/config') ?? [];
+        if (isset($old['board_key'], $old['student_key'])) return $old;
+        $new = ['mail' => $old['mail'] ?? $old['coach_mail'] ?? '', 'host' => $old['host'] ?? hostName(), 'starter' => $old['starter'] ?? true] + newKeys();
+        save('/config', $new);
+        return $new;
+    });
+}
 
-function ticket(int $id): ?array { return $id > 0 ? load("/tickets/$id") : null; }
+function newKeys(): array { return ['board_key' => bin2hex(random_bytes(24)), 'student_key' => bin2hex(random_bytes(24))]; }
+
+function hostName(): string { return preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST']); }
+
+function ticket(int $id): ?array
+{
+    $t = $id > 0 ? load("/tickets/$id") : null;
+    return $t ? $t + ['owner' => 'main', 'unread' => false] : null;
+}
 
 /** Changes a saved ticket and returns it. */
 function change(int $id, callable $edit): array
@@ -150,7 +171,7 @@ function tickets(): array
     foreach (glob(store('/tickets/*')) ?: [] as $file) {
         // One damaged file must not hide all the others
         try { $t = load('/tickets/' . basename($file, '.php')); } catch (RuntimeException $error) { error_log('abitur: ' . $error->getMessage()); $t = null; }
-        if ($t) $all[] = $t;
+        if ($t) $all[] = $t + ['owner' => 'main', 'unread' => false];
     }
     usort($all, fn($a, $b) => [$a['due'], $a['id']] <=> [$b['due'], $b['id']]);
     return $all;
@@ -184,69 +205,82 @@ function discard(array $files): void
     foreach ($files as $f) @unlink(store('/files/' . $f['key']));
 }
 
-// ---------- Sign-in: one code each for the student and the coach ----------
+// ---------- Private links: whoever opens one stays signed in on that device ----------
 
 function secureCookie(): bool { return !preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? ''); }
 
-/** Changing a code also changes its signature, which signs out every device that used the old one. */
-function signature(array $config, string $role, int $until): string
+function remember(string $name, string $value): void
 {
-    return hash_hmac('sha256', "$role|$until|" . $config[$role . '_code'], $config['secret']);
+    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => '/abitur/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
-function signIn(array $config, string $role): void
+function cookie(string $name): string
 {
-    $until = time() + 300 * 86400;
-    setcookie('abitur', "$role.$until." . signature($config, $role, $until), [
-        'expires' => $until, 'path' => '/abitur/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax',
-    ]);
+    $value = $_COOKIE[$name] ?? '';
+    return is_string($value) && preg_match('/^[0-9a-f]{48}$/', $value) ? $value : '';
 }
 
-function signOut(): void
+function isCoach(array $config): bool { return hash_equals($config['board_key'], cookie('abitur-board')); }
+
+/** Whose questions this device shows: "main" with the private link, otherwise only those sent from here. */
+function owner(array $config): string
 {
-    setcookie('abitur', '', ['expires' => 1, 'path' => '/abitur/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
+    $key = cookie('abitur-me');
+    if ($key === '') return '';
+    return hash_equals($config['student_key'], $key) ? 'main' : hash('sha256', $key);
 }
 
-function role(?array $config): ?string
+/** Opens a private link. Returns whether the key was right. */
+function openLink(array $config, string $page): bool
 {
-    $parts = explode('.', (string) ($_COOKIE['abitur'] ?? ''));
-    if (!$config || count($parts) !== 3) return null;
-    [$role, $until, $sign] = $parts;
-    if (!in_array($role, ['student', 'coach'], true) || (int) $until < time()) return null;
-    return hash_equals(signature($config, $role, (int) $until), $sign) ? $role : null;
-}
-
-/** The visitor's address, scrambled. A whole IPv6 connection counts as one, because it has countless addresses. */
-function visitor(array $config): string
-{
-    $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
-    return substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, $config['secret']), 0, 24);
-}
-
-/** Checks a code. After 8 wrong ones, an address has to wait 15 minutes. */
-function checkCode(array $config, string $code): string
-{
-    $who = visitor($config);
-    // Counted before the check, so that many guesses at the same moment do not slip through
-    locked(function () use ($who) {
-        $tries = array_filter(load('/tries') ?? [], fn($t) => $t['since'] > time() - 900);
-        $mine = $tries[$who] ?? ['since' => time(), 'count' => 0];
-        if ($mine['count'] >= 8) throw new Problem('Zu viele Versuche. Bitte warte 15 Minuten. / Too many tries. Please wait 15 minutes.');
-        $mine['count']++;
-        save('/tries', [$who => $mine] + $tries);
-    });
-    foreach (['student', 'coach'] as $role) {
-        if (password_verify($code, $config[$role . '_code'])) {
-            // A right code does not count as a try. Earlier wrong ones stay, so that one code cannot be used to guess the other
-            locked(function () use ($who) {
-                $tries = load('/tries') ?? [];
-                if (isset($tries[$who])) $tries[$who]['count']--;
-                save('/tries', $tries);
-            });
-            return $role;
-        }
+    $key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
+    if ($page === 'board') {
+        $starter = $config['starter'] && hash_equals(STARTER_HASH, hash('sha256', $key));
+        if (!$starter && !hash_equals($config['board_key'], $key)) return false;
+        remember('abitur-board', $config['board_key']);
+        return true;
     }
-    throw new Problem('Dieser Code stimmt nicht. / This code is not right.');
+    if (!hash_equals($config['student_key'], $key)) return false;
+    // Questions that were sent from this device before move along
+    $before = owner($config);
+    if ($before !== '' && $before !== 'main') {
+        foreach (tickets() as $t) if ($t['owner'] === $before) change($t['id'], function ($t) { $t['owner'] = 'main'; return $t; });
+    }
+    remember('abitur-me', $config['student_key']);
+    return true;
+}
+
+/** Counts something per name and stops it above a limit. The counts start again after some time. */
+function limited(array $limits, int $seconds, string $message): void
+{
+    locked(function () use ($limits, $seconds, $message) {
+        $counts = array_filter(load('/counts') ?? [], fn($c) => $c['until'] > time());
+        foreach ($limits as $name => $max) {
+            $counts[$name] ??= ['until' => time() + $seconds, 'count' => 0];
+            if (++$counts[$name]['count'] > $max) throw new Problem($message);
+        }
+        save('/counts', $counts);
+    });
+}
+
+/** The form is open to everyone. Without the private link, only a few messages a day get through. */
+function guard(string $owner): void
+{
+    if ($owner === 'main') return;
+    $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
+    // A whole IPv6 connection counts as one, because it has countless addresses
+    $who = substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, vault()['key']), 0, 24);
+    limited(['from-' . $who => 8, 'from-all' => 15], 86400, 'Heute sind schon viele Nachrichten angekommen. Bitte versuch es morgen wieder.');
+}
+
+/** Forms only count when they come from this website. */
+function checkOrigin(): void
+{
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $origin !== null && preg_replace('~^https?://~', '', $origin) !== $_SERVER['HTTP_HOST']) {
+        http_response_code(403);
+        exit;
+    }
 }
 
 // ---------- What people send ----------
@@ -365,7 +399,7 @@ function send(array $config, string $to, string $subject, string $body, array $f
         $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\""
             . str_replace("\r\n ", '', mb_encode_mimeheader(str_replace('"', "'", $f['name']), 'UTF-8', 'B', "\r\n")) . "\"\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
     }
-    $headers = "From: Lernhilfe <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
+    $headers = "From: Abitur board <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
     $subject = mb_encode_mimeheader(preg_replace('/\s+/u', ' ', $subject), 'UTF-8', 'B', "\r\n", 9);
     $ok = @mail($to, $subject, "$message--$part--\r\n", $headers, "-f$from");
     if (!$ok) error_log('abitur: the mail server did not accept an email');
@@ -374,8 +408,8 @@ function send(array $config, string $to, string $subject, string $body, array $f
 
 // ---------- Words and dates ----------
 
-/** The student reads German, the coach English. */
-function tr(string $de, string $en): string { return ($GLOBALS['role'] ?? null) === 'coach' ? $en : $de; }
+/** The form is in German, the board in English. */
+function tr(string $de, string $en): string { return LANGUAGE === 'en' ? $en : $de; }
 
 function num(int $n): string { return number_format($n, 0, ',', '.'); }
 
@@ -384,10 +418,10 @@ function size(int $bytes): string
     return $bytes < 1024 ** 2 ? num(max(1, (int) round($bytes / 1024))) . ' KB' : number_format($bytes / 1024 ** 2, 1, ',', '.') . ' MB';
 }
 
-function day(string $date, ?bool $german = null): string
+function day(string $date, string $language = LANGUAGE): string
 {
     $d = new DateTime($date);
-    $names = $german ?? tr('de', 'en') === 'de' ? ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    $names = $language === 'de' ? ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     return $names[(int) $d->format('w')] . ', ' . $d->format('d.m.Y');
 }
 
@@ -402,4 +436,133 @@ function left(string $date): string
     if ($n < -1) return tr('seit ' . num(-$n) . ' Tagen vorbei', num(-$n) . ' days ago');
     if ($n > 1) return tr('in ' . num($n) . ' Tagen', 'in ' . num($n) . ' days');
     return [-1 => tr('gestern', 'yesterday'), 0 => tr('heute', 'today'), 1 => tr('morgen', 'tomorrow')][$n];
+}
+
+// ---------- Page parts ----------
+
+function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+
+function go(string $to): void { header('Location: /abitur/' . $to, true, 303); exit; }
+
+function headers(): void
+{
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+}
+
+/** Runs a page. If something breaks, the details go to the server's log and not to the visitor. */
+function run(callable $page): void
+{
+    headers();
+    checkOrigin();
+    try { $page(); } catch (Throwable $error) {
+        error_log('abitur: ' . $error);
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo tr("Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.\n", "Something went wrong. Please try again later.\n");
+    }
+}
+
+/** PHP drops the whole form when a request is larger than the server allows. */
+function checkSize(): void
+{
+    if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) throw new Problem(tr('Die Dateien sind zusammen zu groß. Schick sie bitte in zwei Teilen.', 'The files are too large together. Please send them in two parts.'));
+}
+
+/** Browsers never fill in files again by themselves. */
+function explain(Problem $p): string
+{
+    $sent = array_filter((array) ($_FILES['files']['name'] ?? []));
+    return $p->getMessage() . ($sent ? ' ' . tr('Wähle deine Dateien danach bitte noch einmal aus.', 'Please choose your files again as well.') : '');
+}
+
+function page(string $title, callable $body, ?callable $footer = null): void
+{ ?>
+<!DOCTYPE html>
+<html lang="<?= LANGUAGE ?>" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title><?= e($title) ?> | aaronlab</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<script src="/assets/brand.js?v=4"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=6">
+<link rel="stylesheet" href="/abitur/abitur.css?v=2">
+</head>
+<body>
+<header class="bar"></header>
+<script src="/abitur/abitur.js?v=2"></script>
+<main class="wrap"><?php $body() ?></main>
+<footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
+</body>
+</html>
+<?php }
+
+function notice(?string $text, string $role = 'alert'): void
+{
+    if ($text) echo '<p class="notice" role="', $role, '">', e($text), '</p>';
+}
+
+/** What was typed into this very form before something went wrong. */
+function typed(string $name, bool $mine = true): string
+{
+    return $mine && is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
+}
+
+/** Text from people, with web addresses turned into links. */
+function prose(string $s): string
+{
+    return '<p class="prose">' . (preg_replace('~https?://[^\s<]+?(?=(?:[.,;:!?)]|&quot;|&\#039;|&gt;)*(?:\s|$))~u', '<a href="$0" target="_blank" rel="noopener noreferrer">$0</a>', e($s)) ?? e($s)) . '</p>';
+}
+
+function filePicker(string $id): void
+{
+    $one = min(limit('upload_max_filesize'), limit('post_max_size')); ?>
+<div class="field"><label for="<?= $id ?>"><?= tr('Dateien', 'Files') ?></label>
+<div class="drop"><input type="file" id="<?= $id ?>" name="files[]" multiple accept=".<?= implode(',.', array_keys(TYPES)) ?>"
+ data-max="<?= MAX_FILES ?>" data-one="<?= $one ?>" data-all="<?= limit('post_max_size') - 200000 ?>"><span aria-hidden="true"><?= tr('Foto oder Datei auswählen', 'Choose a photo or file') ?></span></div>
+<ul class="picked" aria-live="polite"></ul></div>
+<?php }
+
+/** A question with everything that was said about it. */
+function talk(array $t): void
+{
+    foreach ($t['entries'] as $entry) {
+        $coach = $entry['by'] === 'coach'; ?>
+<article class="<?= $coach ? 'answer' : 'question' ?>"><p class="who"><b><?= $coach ? tr('Aaron', 'You') : tr('Du', 'Question') ?></b> <?= date('d.m.Y, H:i', $entry['at']) ?></p>
+<?php   if (($entry['text'] ?? '') !== '') echo prose($entry['text']);
+        if ($entry['files']) { ?><ul class="files"><?php foreach ($entry['files'] as $f) {
+            $link = "/abitur/?t={$t['id']}&amp;file={$f['key']}"; ?>
+<li><a href="<?= $link ?>" target="_blank"><?php if (in_array($f['ext'], ['jpg', 'jpeg', 'png', 'webp'], true)) { ?><img src="<?= $link ?>" alt="" loading="lazy"><?php } ?><span><?= e($f['name']) ?></span></a></li><?php } ?></ul><?php } ?>
+</article>
+<?php }
+}
+
+function seen(array $t): void { echo '<input type="hidden" name="t" value="', $t['id'], '"><input type="hidden" name="seen" value="', count($t['entries']), '">'; }
+
+/** Adds an entry to a ticket. Its files do not stay behind if the ticket is gone. */
+function append(int $id, array $entry, callable $edit): array
+{
+    try {
+        return change($id, function ($t) use ($entry, $edit) { $t = $edit($t); $t['entries'][] = $entry; return $t; });
+    } catch (Throwable $error) { discard($entry['files']); throw $error; }
+}
+
+function number(array $from, string $name): int
+{
+    return is_string($from[$name] ?? null) && ctype_digit($from[$name]) && strlen($from[$name]) < 10 ? (int) $from[$name] : 0;
+}
+
+/** The ways to say something: words, files or both. */
+function entry(string $by, string $missing): array
+{
+    $text = text('text', 10000);
+    $files = uploads();
+    if ($text === '' && !$files) throw new Problem($missing);
+    return ['by' => $by, 'at' => time(), 'text' => $text, 'files' => $files];
 }

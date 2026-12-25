@@ -1,4 +1,4 @@
-// Header, drafts and the file picker of the coaching desk. Without this script the forms still work.
+// Header, private links, drafts and the file picker of the coaching desk. Without this script the forms still work.
 lab.header();
 // Codes and files only travel encrypted
 if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) location.protocol = 'https:';
@@ -7,26 +7,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const german = document.documentElement.lang === 'de';
   const say = (de, en) => german ? de : en;
 
-  // The one-time set-up key arrives after the #, so it never shows up in the server's log
-  const key = document.querySelector('[name=key]');
-  if (key && location.hash.startsWith('#setup=')) {
-    key.value = location.hash.slice(7);
-    history.replaceState(null, '', location.pathname);
-  }
+  // The key of a private link comes after the #, so it never shows up in the server's log.
+  // It is sent once, and then this device is remembered
+  const openLink = () => {
+    if (!location.hash.startsWith('#key=')) return false;
+    const form = lab.el('form');
+    form.method = 'post';
+    form.action = location.pathname + location.search;
+    form.hidden = true;
+    for (const [name, value] of [['do', 'open'], ['key', location.hash.slice(5)]]) {
+      const field = lab.el('input');
+      field.type = 'hidden'; field.name = name; field.value = value;
+      form.append(field);
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    document.body.append(form);
+    form.submit();
+    return true;
+  };
+  // The page may already be open when the link is
+  addEventListener('hashchange', openLink);
+  if (openLink()) return;
 
-  // The box for the name of another subject only shows when it is needed
-  const other = document.querySelector('.other');
-  if (other) {
-    const form = other.closest('form');
-    const show = () => {
-      const on = form.elements.subject.value === 'anderes';
-      other.hidden = !on;
-      form.elements.other.required = on;
-    };
-    form.addEventListener('change', show);
-    form.addEventListener('draft', show);
-    show();
-  }
+  // Opens the question that a link on this page points to
+  const reveal = () => { const item = /^#q\d+$/.test(location.hash) && document.querySelector(location.hash); if (item) { item.open = true; item.scrollIntoView() } };
+  addEventListener('hashchange', reveal);
+  reveal();
+  const wanted = new URLSearchParams(location.search).get('t');
+  if (/^\d+$/.test(wanted ?? '')) document.getElementById('q' + wanted)?.scrollIntoView();
+
+  // Shares a private link on a phone, copies it on a computer
+  document.querySelectorAll('[data-share]').forEach(button => button.addEventListener('click', async () => {
+    const url = button.dataset.share, text = button.textContent;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ url }).catch(() => {});
+    try { await navigator.clipboard.writeText(url); button.textContent = 'Copied' }
+    catch { button.textContent = url }
+    setTimeout(() => button.textContent = text, 4000);
+  }));
 
   // Text is kept in this browser until the form has arrived
   const drafts = {
@@ -37,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (new URLSearchParams(location.search).has('sent')) {
     try { drafts.set(sessionStorage.getItem('abitur-sent')); sessionStorage.removeItem('abitur-sent') } catch {}
     const clean = new URLSearchParams(location.search); clean.delete('sent');
-    history.replaceState(null, '', '?' + clean);
+    history.replaceState(null, '', location.pathname + (clean.size ? '?' + clean : ''));
   }
   // Signing out also removes the texts, in case someone else uses this device
   document.querySelector('[value=out]')?.addEventListener('click', () => {
@@ -45,15 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('form[data-draft]').forEach(form => {
-    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && !['file', 'hidden', 'submit'].includes(f.type));
+    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && f.name !== 'website' && !['file', 'hidden', 'submit'].includes(f.type));
     const saved = drafts.get(name);
     fields().forEach(f => {
       if (!(f.name in saved)) return;
-      if (f.type === 'radio') { if (!form.querySelector(`[name=${f.name}]:checked`) || f.checked) f.checked = f.value === saved[f.name] }
-      else if (!f.value && !(f.type === 'date' && saved[f.name] < f.min)) f.value = saved[f.name];
+      if (!f.value && !(f.type === 'date' && saved[f.name] < f.min)) f.value = saved[f.name];
     });
-    form.dispatchEvent(new Event('draft'));
-    const keep = () => drafts.set(name, Object.fromEntries(fields().filter(f => f.type !== 'radio' || f.checked).map(f => [f.name, f.value])));
+    const keep = () => drafts.set(name, Object.fromEntries(fields().map(f => [f.name, f.value])));
     form.addEventListener('input', keep);
 
     const picker = form.querySelector('[type=file]'), button = form.querySelector('[type=submit],button[name=do]');
