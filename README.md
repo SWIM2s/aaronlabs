@@ -9,7 +9,8 @@ The source of https://aaronlab.de.
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
-| `site/abitur/` | https://aaronlab.de/abitur/, a private coaching desk behind a code |
+| `site/coaching/` | https://aaronlab.de/coaching/, a form for questions and files, and the desk behind a password where Aaron edits and answers them |
+| `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space that opens with a private link |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
@@ -66,31 +67,33 @@ The map above the timeline places the dots by itself and moves so that all of th
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
 
-## How the coaching desk works
+## How the coaching section works
 
-`site/abitur/` runs on the server, in PHP. It has two pages:
+`site/coaching/` runs on the server, in PHP. It has two pages:
 
-- **The form**, https://aaronlab.de/abitur/, in German: topic, deadline, question and files. It is open to everyone. Below it, visitors see the questions they sent and the answers.
-- **The board**, https://aaronlab.de/abitur/board/, in English: every question with its files, answered in place. Each new question also sends a short email with a link to it.
+- **The form**, https://aaronlab.de/coaching/, in German: topic, deadline, email address, question, and PDFs or photos. It is open to everyone. Below it, visitors see the questions they sent and the answers. A private link, shown in the desk's settings, shows the student's questions on every device.
+- **The desk**, https://aaronlab.de/coaching/desk/, in English, behind a password: every question with its files. A file opens in the editor (`desk/edit.php`), where Aaron draws and writes on it. "Send back" puts the edited file on the student's page and emails it to them, attached. The original stays unchanged. Each new question also sends Aaron a short email with a link to it.
 
-There are no passwords. Two private links, shown at the bottom of the board, sign in a device: one opens the board, the other shows the student's questions on every device. "Make new links" replaces both. Without a private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. The pages are not in the Projects menu and ask search engines to stay away.
+Without the private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. Both pages ask search engines to stay away. The desk is in the Projects menu only on devices that are signed in to it (`mine` in `brand.js`).
 
-- **Nothing private is in this repository.** Questions, files, the email address and the links are in `site/abitur/private/`, which exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
+- **The password** is chosen on the desk itself. Only its fingerprint is saved. The first one can only be chosen on a device that was already signed in at the old address, or with an old private link to the board; those links end when it is chosen. A new password signs out all other devices. After 10 wrong tries, a connection has to wait 15 minutes.
+- **Forgotten password:** "I forgot my password" emails a link to the saved address. It works once and for one hour.
+- **Nothing private is in this repository.** Questions, files, email addresses and the settings are in `site/abitur/private/`, where they were before the section moved. That folder exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
 - **Never delete `private/key.php`.** Nothing can be read without it. A backup needs the whole `private/` folder.
 - **Never empty the website's folder on the server**, because this would delete all questions and answers. A normal release only adds and replaces files. Nothing is copied to GitHub, so only the hosting's own backup covers this folder.
-- **The first link to the board** contains a key whose fingerprint is `STARTER_HASH` in `lib.php`. It works until new links are made.
-- **Lost link:** the locked board can email it to the saved address.
-- **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email links to them.
+- **The first private link** contains a key whose fingerprint is `STARTER_HASH` in `lib.php`.
+- **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email points to the page.
+- **The editor** uses [PDF.js](https://mozilla.github.io/pdf.js/) to show PDFs and [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) to write on them. Both are in `site/coaching/engine/`, collected by `tools/coaching-engine/build.sh`. Unsent work is kept in the browser.
 
 To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
 
 ## How the writing space works
 
-https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is not in the Projects menu and asks search engines to stay away.
+https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is in the Projects menu only on devices that are signed in to it, and asks search engines to stay away.
 
 - **Signing in:** one private link signs in a device for 400 days. "Open on another device" on the page shares it. The repository only holds the fingerprint of its key, `LINK_HASH` in `store.php`; the comment there says how to make a new link.
 - **Laying out pages happens in the browser**, not on the server. The first document on a device downloads about 13 MB, which the browser then keeps.
-- **Documents and pictures are only on the server**, encrypted, in `site/write/private/`, which works like the private folder of the coaching desk: never delete `key.php` in it, never empty the website's folder, and only the hosting's own backup covers it.
+- **Documents and pictures are only on the server**, encrypted, in `site/write/private/`, which works like the private folder of the coaching section: never delete `key.php` in it, never empty the website's folder, and only the hosting's own backup covers it.
 - **Text the server does not have yet** stays in the browser and is saved once there is a connection. If a document was changed on two devices at once, the second one becomes a separate copy, so nothing is overwritten.
 - **`engine/` holds ready-made parts:** Typst, its fonts and the CodeMirror text editor. All are free to use; their licences are next to them. `tools/write-engine/build.sh` builds them again, for example for a newer Typst. How documents look is in `look` in `pages.js`.
 

@@ -1,0 +1,33 @@
+/* Editing a file on the desk. Colours, fonts and buttons come from brand.css */
+.desk{position:fixed;inset:var(--from,0) 0 auto;height:var(--tall,100dvh);display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--page)}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+.top h1{flex:1;overflow:hidden;font-size:1.25rem;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.015em}
+.top .button{min-height:44px;font:500 1.06rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.top .button:disabled{opacity:.5;cursor:default}
+.tools{display:flex;gap:4px;padding:4px 14px 8px;border-bottom:1px solid var(--line)}
+.tool{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.tool svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool[aria-pressed=true]{background:var(--button);color:var(--on-button)}
+.dot{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:var(--pen)}
+.note{padding:12px 18px;background:var(--band);font-size:1rem;line-height:1.4}
+
+.note p:empty{display:none}
+.to{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.to[hidden]{display:none}
+.to input{flex:1 1 200px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);font:400 1.06rem/1 Figtree,system-ui,sans-serif}
+.to .button{min-height:44px;font:500 1.06rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
+
+/* The file is always shown on light paper, as it would be printed */
+.window.stage-area{position:relative;overflow:auto;padding:0;border-radius:0;box-shadow:none;background:var(--button-2);overscroll-behavior:contain}
+.paper{position:relative;margin:clamp(10px,2vw,28px) auto;background:var(--window);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage-area{touch-action:pan-x pan-y}
+.stage-area.drawing{touch-action:none}
+.stage-area.drawing .paper{cursor:crosshair}
+.paper textarea{position:absolute;z-index:1;margin:0;padding:0;border:0;outline:1.5px dashed var(--quiet);outline-offset:5px;background:none;font-family:Figtree,sans-serif;font-weight:500;line-height:1.3;resize:none;overflow:hidden;user-select:text;-webkit-user-select:text}
+
+@media(hover:hover){.tool{transition:background-color .2s}.tool:hover:not([aria-pressed=true]){background:var(--button-2)}}
+@media(max-width:640px){
+  .top{gap:8px;padding-block:8px 4px}.top h1{font-size:1.08rem}.top .button{padding:0 16px}
+  .tools{justify-content:space-between;gap:0;padding:0 4px 4px}
+  .tools [data-do=smaller],.tools [data-do=larger]{display:none}
+  }

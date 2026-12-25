@@ -15,6 +15,14 @@ const lab={
     {name:'Research',path:'research',short:'My master’s thesis',text:'My master’s thesis on one page: what firms do with their research when several crises hit at once.',button:'See my research',photo:'--research',label:'Thesis grade',number:async()=>'9/10'},
   ],
 
+  // Aaron's own pages, behind a password or a private link. They come first in the menu, but only on devices that are signed in there
+  mine:[
+    {name:'Coaching desk',path:'coaching/desk',short:'Questions, files and answers'},
+    {name:'Write',path:'write',short:'My writing space'},
+  ],
+  signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
+  menu:()=>[...lab.mine.filter(p=>{try{return localStorage.getItem('lab-in-'+p.path)}catch{}}),...lab.projects],
+
   // Numbers: 1.234,5 and times: 26:46 or 1:00:42
   num:(n,digits=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits}),
   clock(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(s%60)},
@@ -42,10 +50,10 @@ const lab={
 </div>
 <nav class="menu" id="menu" aria-label="Projects" inert><div><ul class="wrap"></ul></div></nav>`;
     bar.after(el('div','veil'));
-    const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),here=location.pathname.split('/')[1];
-    lab.projects.forEach((p,i)=>{
+    const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),entries=lab.menu();
+    entries.forEach((p,i)=>{
       const entry=el('a','entry');entry.href=`/${p.path}/`;
-      if(p.path===here)entry.setAttribute('aria-current','page');
+      if(location.pathname.startsWith(`/${p.path}/`))entry.setAttribute('aria-current','page');
       if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
       entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
       if(p.number)entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
@@ -60,7 +68,7 @@ const lab={
     opener.addEventListener('pointerenter',pictures,{once:true});
     const set=on=>{
       opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on);
-      if(on&&!filled){filled=true;pictures();lab.projects.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
+      if(on&&!filled){filled=true;pictures();entries.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
     };
     opener.addEventListener('click',()=>set(!isOpen()));
     document.querySelector('.veil').addEventListener('click',()=>set(false));

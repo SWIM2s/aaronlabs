@@ -1,4 +1,6 @@
-// Header, private links, drafts and the file picker of the coaching desk. Without this script the forms still work.
+// Header, private links, drafts and the file picker of the coaching section. Without this script the forms still work.
+// Aaron's desk is in the menu on devices that are signed in there
+if (document.currentScript.dataset.desk) lab.signedIn('coaching/desk', document.currentScript.dataset.desk === 'open');
 lab.header();
 // Codes and files only travel encrypted
 if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) location.protocol = 'https:';
@@ -51,9 +53,10 @@ document.addEventListener('DOMContentLoaded', () => {
     set(name, value) { try { value ? localStorage.setItem('abitur-' + name, JSON.stringify(value)) : localStorage.removeItem('abitur-' + name) } catch {} },
   };
   // After a form arrived, the page it leads to clears its draft
-  if (new URLSearchParams(location.search).has('sent')) {
-    try { drafts.set(sessionStorage.getItem('abitur-sent')); sessionStorage.removeItem('abitur-sent') } catch {}
-    const clean = new URLSearchParams(location.search); clean.delete('sent');
+  if (new URLSearchParams(location.search).has('sent') || new URLSearchParams(location.search).has('hop')) {
+    const clean = new URLSearchParams(location.search);
+    if (clean.has('sent')) try { drafts.set(sessionStorage.getItem('abitur-sent')); sessionStorage.removeItem('abitur-sent') } catch {}
+    clean.delete('sent'); clean.delete('hop');
     history.replaceState(null, '', location.pathname + (clean.size ? '?' + clean : ''));
   }
   // Signing out also removes the texts, in case someone else uses this device
@@ -62,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('form[data-draft]').forEach(form => {
-    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && f.name !== 'extra' && !['file', 'hidden', 'submit'].includes(f.type));
+    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && f.name !== 'extra' && !['file', 'hidden', 'submit', 'password'].includes(f.type));
     const saved = drafts.get(name);
     fields().forEach(f => {
       if (!(f.name in saved)) return;
@@ -116,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let problem = '';
       for (const original of added) {
         const file = await smaller(original);
-        if (!input.accept.split(',').some(end => file.name.toLowerCase().endsWith(end))) problem = say(`${file.name} geht hier nicht. Es gehen Fotos, PDF, Word, Excel, PowerPoint und Text.`, `${file.name} does not work here. Photos, PDF, Word, Excel, PowerPoint and text files do.`);
+        if (!input.dataset.ends.split(',').some(end => file.name.toLowerCase().endsWith(end))) problem = say(`${file.name} geht hier nicht. Es gehen PDFs und Fotos.`, `${file.name} does not work here. PDFs and photos do.`);
         else if (chosen.length >= max) problem = say(`Es gehen höchstens ${max} Dateien auf einmal.`, `At most ${max} files at once.`);
         else if (file.size > +input.dataset.one) problem = say(`${file.name} ist zu groß. Es gehen bis zu ${mb(+input.dataset.one)}.`, `${file.name} is too large. The limit is ${mb(+input.dataset.one)}.`);
         else if (chosen.reduce((sum, f) => sum + f.size, file.size) > +input.dataset.all) problem = say('Die Dateien sind zusammen zu groß.', 'The files are too large together.');
