@@ -2,8 +2,8 @@ name: Update running data
 
 on:
   schedule:
-    # Every Sunday at 20:07 in Berlin. GitHub may start it a little later.
-    - cron: '7 20 * * 0'
+    # Every evening at 20:07 in Berlin. GitHub may start it a little later.
+    - cron: '7 20 * * *'
       timezone: 'Europe/Berlin'
   workflow_dispatch:
     inputs:

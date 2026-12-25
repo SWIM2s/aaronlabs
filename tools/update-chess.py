@@ -3,7 +3,8 @@
 Run by .github/workflows/update-chess.yml. Needs Stockfish and the Python package "chess".
 chess.com's public data needs no key: https://www.chess.com/news/view/published-data-api
 
-This repository and its logs are public: opponents' names and links to games are never saved.
+This repository and its logs are public: opponents' names, links to games and exact times are never saved.
+Each game keeps only its date. Times of day are saved as totals.
 For a test without chess.com, pass a file of saved monthly answers: update-chess.py answers.json
 """
 import datetime as dt
@@ -17,6 +18,7 @@ import time
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import chess
 import chess.engine
@@ -28,9 +30,12 @@ ENGINE = shutil.which('stockfish') or '/usr/games/stockfish'
 
 CLASSES = ['rapid', 'blitz', 'bullet', 'daily']
 ENDINGS = ['checkmated', 'resigned', 'timeout', 'abandoned', 'draw']
+BERLIN = ZoneInfo('Europe/Berlin')
+PERIODS = [3, 12, 0]       # months, as on the page. 0 is all time
+SLOTS = [5, 12, 18, 22]    # morning, afternoon, evening, night
 CHECK_FROM = '2025-01-01'  # older games keep their result, but are not checked by the engine
 NODES = 25_000             # per position. Changing this makes old and new games hard to compare
-PUZZLE_NODES = 400_000
+PUZZLE_NODES = 60_000      # per possible move
 PUZZLES = 12
 BLUNDER = 15               # a move that costs this many points of winning chance (0 to 100)
 WORKERS = os.cpu_count() or 2
@@ -127,7 +132,7 @@ def bucket(value, limits):
 
 
 def check(game):
-    """Plays through a game with the engine. Returns [end time, numbers, puzzle candidates]."""
+    """Plays through a game with the engine. Returns its numbers and puzzle candidates."""
     me = chess.WHITE if game['white'] else chess.BLACK
     board = chess.Board()
     engine = chess.engine.SimpleEngine.popen_uci(ENGINE)
@@ -199,80 +204,122 @@ def check(game):
     my_turns = [c for i, c in enumerate(chances) if i]
     numbers = flat + [round(chances[-1]), round(max(my_turns, default=50)), round(chances[min(20, len(chances) - 1)]),
                       gifts, taken] + kinds + [v for b in speed for v in b] + [v for b in left for v in b]
-    return [game['end'], numbers, puzzles]
+    return numbers, puzzles
 
 
 def puzzle(candidate):
-    """Looks longer at a position where I went wrong, and keeps it if there is a clear better move."""
-    end, ply, fen, played, before, after = candidate
+    """Rates every move in a position where I went wrong, and keeps it if there is a clear better move."""
+    end, ply, fen, played, _, _ = candidate
     board = chess.Board(fen)
+    count = board.legal_moves.count()
     with chess.engine.SimpleEngine.popen_uci(ENGINE) as engine:
-        lines = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES), multipv=4)
-        top = chance(lines[0]['score'], board.turn)
-        good = [line['pv'][0] for line in lines if top - chance(line['score'], board.turn) <= 5]
-        board.push_uci(played)
-        reply = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES))
-        now = chance(reply['score'], not board.turn)
-        answer = board.san(reply['pv'][0]) if reply.get('pv') else ''
-        board.pop()
+        lines = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES * count), multipv=count)
+    lines = {line['pv'][0].uci(): (chance(line['score'], board.turn), line['pv']) for line in lines}
+    top = max(value for value, _ in lines.values())
+    good = [uci for uci, (value, _) in lines.items() if top - value <= 5]
+    now, line = lines[played]
     if len(good) > 2 or top - now < 25:
         return None
-    return {'day': day(end), 'fen': fen, 'move': ply // 2 + 1, 'played': [played, board.san(chess.Move.from_uci(played))],
-            'good': [[m.uci(), board.san(m)] for m in good], 'reply': answer,
-            'before': round(top), 'after': round(now), 'legal': [m.uci() for m in board.legal_moves]}
+
+    def named(uci):
+        return [uci, board.san(chess.Move.from_uci(uci))]
+    after = board.copy()
+    after.push(line[0])
+    return {'day': day(end), 'fen': fen, 'move': ply // 2 + 1, 'played': named(played), 'good': [named(m) for m in good],
+            'reply': after.san(line[1]) if len(line) > 1 else '', 'before': round(top), 'after': round(now),
+            'moves': {uci: round(value) for uci, (value, _) in lines.items()}}
+
+
+def local(stamp):
+    return dt.datetime.fromtimestamp(stamp, BERLIN)
 
 
 def day(stamp):
-    return dt.datetime.fromtimestamp(stamp, dt.UTC).strftime('%Y-%m-%d')
+    return local(stamp).strftime('%Y-%m-%d')
+
+
+def same(row):
+    """What identifies a saved game, since its exact time isn't saved: all but the engine's numbers."""
+    return json.dumps(row[:-1])
+
+
+def times_of_day(games, today):
+    """Games and points per time of day, for each game type and period."""
+    totals = {}
+    for cls in (0, 1):
+        for months in PERIODS:
+            slots = [[0, 0] for _ in SLOTS]
+            for g in games:
+                noon = dt.date.fromisoformat(day(g['end'])) - today
+                if g['cls'] == cls and (not months or noon.days + .5 >= 1 - months * 30.44):
+                    slot = slots[bucket(local(g['end']).hour, SLOTS) - 1]  # before 5 is night, the last one
+                    slot[0] += 1
+                    slot[1] += g['score']
+            totals[f'{cls}/{months}'] = slots
+    return totals
 
 
 # --- Putting it together -----------------------------------------------------
 
 def main():
     old = json.loads(DATA.read_text('utf-8')) if DATA.exists() else {'openings': [], 'games': [], 'puzzles': []}
-    names, rows = old['openings'], {r[0]: r for r in old['games']}
-    last = max(rows, default=0)
+    names, today = old['openings'], dt.datetime.now(BERLIN).date()
 
     if len(sys.argv) > 1:
-        saved = json.loads(Path(sys.argv[1]).read_text('utf-8'))
+        saved = json.loads(Path(sys.argv[1]).read_text())
         stats, months = saved['stats'], saved['months']
     else:
         stats = get(API + '/stats')
-        # From the month before the newest saved game, to catch anything missed
-        since = day(last - 31 * 86400)[:7].replace('-', '/') if last else ''
-        months = [get(url) for url in get(API + '/games/archives')['archives'] if url[-7:] >= since]
+        months = [get(url) for url in get(API + '/games/archives')['archives']]
 
     games = sorted(filter(None, (read(g) for month in months for g in month['games'])), key=lambda g: g['end'])
-    fresh = [g for g in games if g['end'] not in rows]
-    if not fresh:
-        print('No new games, so nothing was changed.')
-        return
 
     # chess.com only gives ratings after the game. Mine before it is the one from my previous game of that
     # kind, and the opponent's moved by about as much in the other direction.
-    rating = {r[1]: r[6] for r in sorted(rows.values())}
-    for g in fresh:
-        before = rating.get(g['cls'], g['rating'])
-        rating[g['cls']] = g['rating']
+    rows, last = [], {}
+    for g in games:
+        before, end, run, score = last.get(g['cls'], (g['rating'], 0, 0, None))
+        soon = g['end'] - end < 3600  # played right after the previous game
+        last[g['cls']] = g['rating'], g['end'], run + 1 if soon else 1, g['score']
         change = g['rating'] - before
         if g['opening'] not in names:
             names.append(g['opening'])
         rest = [c for c in (g['clock'][0::2] if g['white'] else g['clock'][1::2]) if c is not None]
-        rows[g['end']] = [g['end'], g['cls'], g['white'], g['score'], g['how'], before, g['rating'],
-                          g['opp'] + (change if abs(change) <= 25 else 0), names.index(g['opening']),
-                          len(g['san']), round(rest[-1]) if rest else None, g['base'], None]
+        rows.append([day(g['end']), g['cls'], g['white'], g['score'], g['how'], before, g['rating'],
+                     g['opp'] + (change if abs(change) <= 25 else 0), names.index(g['opening']),
+                     len(g['san']), round(rest[-1]) if rest else None, g['base'],
+                     last[g['cls']][2], score if soon else None, None])
 
-    todo = [g for g in fresh if g['cls'] < 2 and day(g['end']) >= CHECK_FROM and len(g['san']) > 1]
+    if len(rows) < len(old['games']):
+        sys.exit(f"::error::chess.com sent only {len(rows)} of the {len(old['games'])} saved games, so nothing was changed.")
+
+    # Games checked earlier keep the engine's numbers
+    known = {}
+    for row in old['games']:
+        known.setdefault(same(row), []).append(row[-1])
+    fresh = []
+    for g, row in zip(games, rows):
+        if known.get(same(row)):
+            row[-1] = known[same(row)].pop(0)
+        else:
+            fresh.append((g, row))
+    if not fresh and len(rows) == len(old['games']):
+        print('No new games, so nothing was changed.')
+        return
+
+    todo = [(g, row) for g, row in fresh if g['cls'] < 2 and row[0] >= CHECK_FROM and len(g['san']) > 1]
     candidates = []
     with ProcessPoolExecutor(WORKERS) as pool:
-        for n, (end, numbers, found) in enumerate(pool.map(check, todo), 1):
-            rows[end][12] = numbers
+        for n, ((_, row), (numbers, found)) in enumerate(zip(todo, pool.map(check, [g for g, _ in todo])), 1):
+            row[-1] = numbers
             candidates += found
             if n % 100 == 0:
                 print(f'{n} of {len(todo)} games checked', flush=True)
         # The newest positions, one per game
         newest = list({c[0]: c for c in sorted(candidates, key=lambda c: (c[0], c[4] - c[5]))}.values())[-40:]
-        puzzles = old['puzzles'] + [p for p in pool.map(puzzle, newest) if p]
+        puzzles = [p for p in old['puzzles'] if 'moves' in p]
+        saved_fens = {p['fen'] for p in puzzles}
+        puzzles += [p for p in pool.map(puzzle, newest) if p and p['fen'] not in saved_fens]
 
     keep = {}
     for name in ('rapid', 'blitz', 'bullet', 'daily'):
@@ -284,10 +331,10 @@ def main():
     if tactics:
         keep['puzzles'] = {'best': tactics['rating'], 'bestDay': day(tactics['date'])}
 
-    body = ',\n'.join(json.dumps(rows[k], separators=(',', ':')) for k in sorted(rows))
+    body = ',\n'.join(json.dumps(row, separators=(',', ':')) for row in rows)
     DATA.parent.mkdir(parents=True, exist_ok=True)
-    today = dt.datetime.now(dt.UTC).strftime('%Y-%m-%d')
-    DATA.write_text('{\n"updated": ' + json.dumps(today) + ',\n"ratings": ' + json.dumps(keep) + ',\n"openings": '
+    DATA.write_text('{\n"updated": ' + json.dumps(str(today)) + ',\n"ratings": ' + json.dumps(keep) + ',\n"hours": '
+                    + json.dumps(times_of_day(games, today)) + ',\n"openings": '
                     + json.dumps(names, ensure_ascii=False) + ',\n"puzzles": ' + json.dumps(puzzles[-PUZZLES:]) + ',\n"games": [\n' + body + '\n]\n}\n', 'utf-8')
     print(f'Done: {len(rows)} games, {len(fresh)} new, {len(todo)} checked by the engine.')
 

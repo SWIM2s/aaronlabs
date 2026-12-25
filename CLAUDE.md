@@ -4,12 +4,13 @@ This repository holds what is online at aaronlab.de. Read `README.md` first: it 
 
 ## Rules
 
-1. **Aaron decides what goes live.** The server publishes the default branch to aaronlab.de by itself within about five minutes, so every merge or push there is a release. A `site/index.html` there would replace the welcome page. Work on your own branch and open a pull request. Do not merge it or push to the default branch unless Aaron has said yes to that specific change. The only exception is the running-data refresh Aaron asked for, and it goes through the "Update running data" workflow, which saves only `site/running/data.json` and its encrypted Strava connection, `tools/strava-token.enc`.
+1. **Aaron decides what goes live.** The server publishes the default branch to aaronlab.de by itself within about five minutes, so every merge or push there is a release. A `site/index.html` there would replace the welcome page. Work on your own branch and open a pull request. Do not merge it or push to the default branch unless Aaron has said yes to that specific change. The only exceptions are the data refreshes Aaron asked for: the "Update running data" workflow, which saves only `site/running/data.json` and its encrypted Strava connection, `tools/strava-token.enc`, and the "Update chess data" workflow, which saves only `site/chess/data.json`.
 2. **Everything here is public**, including old commits, pull requests and job logs. Never add passwords, keys, tokens, sign-in names, email or postal addresses, or details about other people. Aaron enters secrets in GitHub's secret store, never in a chat or a file. The one exception is `tools/strava-token.enc`: it is encrypted and only the workflow writes it, so leave it alone.
 3. **Running data stays coarse.** Months only. The full list of what to leave out is under Privacy in `README.md`.
 4. **Only `site/` goes online.** Put website files there and everything else outside it, including notes, scripts, raw data and agent files.
 5. **Talk to Aaron in English and plain language**, even when a source or control panel is in German. Lead with the result and explain technical words.
 6. **Write numbers the European way, everywhere Aaron or a visitor reads them**: comma for decimals, point for thousands, so 1.234,5 and never 1,234.5. This covers pages, chart labels, tooltips and messages to Aaron. In JavaScript, use `toLocaleString('de-DE')` instead of `toFixed()` for visible numbers. Data files and code keep their normal format.
+7. **Leave the look of `/running` and `/chess` alone** until Aaron has approved a real brand guideline, even when the home page changes its style. Correcting data, errors and number formats is fine; restyling is not.
 
 ## Who does what
 

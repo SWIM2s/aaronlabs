@@ -135,7 +135,7 @@ const facts=[['Total distance',num(total)+' km',`${runs.length} runs since ${mon
 if(data.best10k)facts.push(['Best 10K',hms(data.best10k),miss>120?mmss(miss)+' from breaking an hour':miss>0?miss+(miss===1?' second':' seconds')+' from breaking an hour':'Under an hour']);
 const el=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;return n};
 $('facts').replaceChildren(...facts.map(([k,v,n])=>{const d=document.createElement('div');d.append(el('dt',k),el('dd',v,'n'),el('dd',n));return d}));
-$('sum').textContent=`See all ${runs.length} runs`;$('upd').textContent=', last updated '+(+data.updated.split('-')[2])+' '+month(data.updated,L);
+$('sum').textContent=`See all ${runs.length} runs`;$('upd').textContent=', updated every evening';
 $('rows').replaceChildren(...[...runs].reverse().map(r=>{const t=document.createElement('tr');t.append(...[month(r.d),num(r.km,1)+' km',mmss(r.p),r.k5?mmss(r.k5):''].map(x=>el('td',x)));return t}));
 
 function draw5(){const H=innerWidth<800?270:320,[s,W]=setup('c5',H),X=44,R=W-26,T=16,B=H-34,v0=Math.floor(z.k5/120)*120,v1=Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60;
