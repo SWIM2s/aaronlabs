@@ -49,6 +49,7 @@ code{font:400 .98rem/1.5 Figtree,system-ui,sans-serif}
 .judge .no figcaption::before{content:"Wrong";background:var(--wrong)}
 .judge svg{width:100%;height:170px;overflow:visible}
 .judge svg text{fill:var(--quiet);font:400 14px Figtree,sans-serif}
+.figures{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}.figures dt{color:var(--quiet);font-size:1rem}.figures dd{font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.1}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
 .pics img{display:block;width:100%;height:clamp(200px,30vw,420px);object-fit:cover;border-radius:clamp(26px,2.6vw,38px)}
 table{width:100%;border-collapse:collapse}
@@ -117,7 +118,7 @@ footer{margin-top:clamp(80px,9vw,136px)}
 <div class="spec"><p>Label<br>Figtree 400, quiet<br>16 px</p><p class="quiet" style="font-size:1rem">Kilometres each month</p></div>
 </div></section>
 
-<section class="part" id="space"><h2>Space and shape</h2><p class="quiet">The larger the thing, the rounder it is. Only a white window on a coloured panel casts a shadow.</p>
+<section class="part" id="space"><h2>Space and shape</h2><p class="quiet">The larger the thing, the rounder it is. Nothing casts a shadow.</p>
 <h3>Corners</h3><div class="cols" id="corners"></div>
 <h3>Distances</h3><table><thead><tr><th>Where</th><th>How much</th></tr></thead><tbody>
 <tr><td>Page width</td><td>1.400 px at most, margin 20 px on a phone, up to 64 px</td></tr>
@@ -128,8 +129,8 @@ footer{margin-top:clamp(80px,9vw,136px)}
 
 <section class="part" id="parts"><h2>Parts</h2><p class="quiet">Every page is built from these. They come from the shared files and are never drawn again by hand.</p>
 <h3>Buttons</h3><div class="cols"><div class="box"><span class="button">See my running</span><p class="quiet">Main button. One per screen</p></div><div class="box"><span class="button soft">See my chess</span><p class="quiet">Second choice, beside the main one</p></div><div class="box"><span class="button line">See my chess</span><p class="quiet">At the end of an item</p></div></div>
-<h3>A window on a coloured panel</h3><div class="stage clay"><div class="window"><dl><div><dt>Rapid rating</dt><dd class="fig">963</dd></div><div><dt>Best rating</dt><dd class="fig">1.042</dd></div><div><dt>Rated games</dt><dd class="fig">4.769</dd></div></dl></div></div>
-<p class="quiet" style="margin-top:18px;max-width:60ch">For the most important numbers of a page. One per page. The window stays light in both looks.</p>
+<h3>Key figures</h3><dl class="figures"><div><dt>Rapid rating</dt><dd class="fig">963</dd></div><div><dt>Best rating</dt><dd class="fig">1.042</dd></div><div><dt>Rated games</dt><dd class="fig">4.769</dd></div></dl>
+<p class="quiet" style="margin-top:18px;max-width:60ch">Figures and charts sit straight on the page, without a box or a coloured background.</p>
 <h3>Icons</h3><div class="cols"><div class="box"><svg class="icon" style="margin:0" viewBox="0 0 100 100" aria-hidden="true"><path class="fill" d="M27.5 66.8c8-3.6 15.6 2.7 23.8.7 8.4-2 13.6-3.6 21.5-.6l8 15.8c2.2 4.7-.6 8.200-5.400 8.300l-50.200.2c-5.200-.1-7.800-4-5.300-8.700z"/><path d="M36.500 10.800c9-.9 18.200-.5 27.300-.2M41.200 11.400c.5 9.200.2 17.600-.3 26.500L19.600 80.600c-2.700 5.600.4 10.300 6 10.500 16.500.6 33 .3 49.200-.3 5.600-.3 8.400-4.900 5.900-10L59.400 38.400c-.4-9.200-.2-18.200.2-27.300M27.300 66.900c8.100-3.800 15.800 2.500 24 .6 8.300-2 13.700-3.500 21.600-.7"/></svg></div><div class="box"><p style="max-width:34ch">Drawn by hand: one line weight, slightly imperfect curves, one area filled in grey. No emoji and no ready-made icon sets.</p></div></div>
 </section>
 
@@ -184,8 +185,8 @@ fill('s1',[
 ['page','Page','Background','#141412','#FAF7F0'],['band','Band','A lighter section','#1F1E1C','#F1ECE0'],['card','Card','A card on a band','#282724','#FFFDF8'],['line','Line','Dividers, grid lines','#3B3A36','#DCD5C6'],
 ['ink','Ink','Headlines, figures','#FAF8F2','#1C1B17'],['quiet','Quiet','Secondary text','#A19E94','#67635A'],['shade','Shade','Outlines, icon fill','#8F8C83','#CFC8B8'],['button','Button','Main button','#FAF8F2','#1C1B17'],['on-button','On button','Text on it','#1A1916','#FAF7F0'],['button-2','Button 2','Second button, hover','#2D2C29','#ECE6D8']]);
 fill('s2',[['leaf','Leaf','Green marks and lines','#A9C48A','#6F9550'],['clay','Clay','Orange marks and lines','#E08A5E','#C55A2C'],['leaf-text','Leaf text','Green words','#B9D29C','#47692F'],['clay-text','Clay text','Orange words','#EDA27B','#A8431A'],['mute','Mute','Less important marks','#6C6A62','#948B78']]);
-fill('s3',[['leaf-panel','Leaf panel','One large green area','#A9C48A'],['clay-panel','Clay panel','One large orange area','#E08A5E'],['on-panel','On panel','Text on both panels','#1D211A'],['window','Window','White window','#FFFDF8'],['right','Right','Correct answer','#2C7A3F'],['wrong','Wrong','Incorrect answer','#C3261B']]);
-document.getElementById('corners').append(...[['26 to 38 px','Picture cards and panels',38],['22 px','Menu cards, code',22],['18 px','White windows',18],['12 px','Buttons, 14 px for small pictures',12]].map(([a,b,r])=>{const s=lab.el('div','shape fig',a);s.style.borderRadius=r+'px';return lab.el('div','',s,lab.el('p','quiet',b))}));
+fill('s3',[['leaf-panel','Leaf panel','A single highlight','#A9C48A'],['clay-panel','Clay panel','A single highlight','#E08A5E'],['on-panel','On panel','Text on both panels','#1D211A'],['right','Right','Correct answer','#2C7A3F'],['wrong','Wrong','Incorrect answer','#C3261B']]);
+document.getElementById('corners').append(...[['26 to 38 px','Picture cards',38],['22 px','Menu cards, code',22],['12 px','Buttons, 14 px for small pictures',12]].map(([a,b,r])=>{const s=lab.el('div','shape fig',a);s.style.borderRadius=r+'px';return lab.el('div','',s,lab.el('p','quiet',b))}));
 document.querySelectorAll('#corners p').forEach(p=>p.style.marginTop='12px');
 </script>
 </body>
