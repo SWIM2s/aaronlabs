@@ -28,21 +28,30 @@ date_default_timezone_set('Europe/Berlin');
 /** A mistake the person can fix. Its message is shown on the page. */
 class Problem extends Exception {}
 
+/** The server does not let the desk keep its files. Its message names no folders, so it can be shown. */
+class StoreProblem extends RuntimeException {}
+
 // ---------- Storage: one JSON file per ticket, outside the website's folder ----------
 
 function store(string $path = ''): string
 {
     static $dir = null;
-    if ($dir === null) {
-        $root = realpath($_SERVER['DOCUMENT_ROOT']);
-        $dir = dirname($root) . '/abitur-private-' . basename($root);
-        foreach (['', '/tickets', '/files'] as $sub) {
-            if (!is_dir($dir . $sub) && !@mkdir($dir . $sub, 0700) && !is_dir($dir . $sub)) {
-                throw new RuntimeException('The private folder cannot be created: ' . $dir . $sub);
-            }
-        }
-    }
+    $dir ??= findStore();
     return $dir . $path;
+}
+
+/** The private folder: next to the website's folder, or one level higher if the server does not allow that. */
+function findStore(): string
+{
+    $root = realpath($_SERVER['DOCUMENT_ROOT']);
+    $site = basename(dirname($root)) . '-' . basename($root);
+    $places = [dirname($root) . '/abitur-private-' . basename($root), dirname($root, 2) . "/abitur-private-$site"];
+    foreach ($places as $dir) if (@is_dir("$dir/files")) return $dir;
+    foreach ($places as $dir) {
+        if ((@is_dir($dir) || @mkdir($dir, 0700)) && (@is_dir("$dir/tickets") || @mkdir("$dir/tickets", 0700)) && @mkdir("$dir/files", 0700)) return $dir;
+    }
+    $can = array_map(fn($dir) => @is_writable(dirname($dir)) ? 'yes' : 'no', $places);
+    throw new StoreProblem('No private folder possible (next to the website: ' . $can[0] . ', one level higher: ' . $can[1] . ', limited to certain folders: ' . (ini_get('open_basedir') ? 'yes' : 'no') . ')');
 }
 
 /** A form tells how many entries its page showed. More than that means something new arrived meanwhile. */

@@ -441,4 +441,5 @@ try {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
     echo "Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.\nSomething went wrong. Please try again later.\n";
+    if ($error instanceof StoreProblem) echo $error->getMessage(), "\n";
 }
