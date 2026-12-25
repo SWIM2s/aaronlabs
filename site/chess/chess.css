@@ -28,9 +28,8 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .rating{position:relative}
 .rating svg{width:100%;height:clamp(250px,29vw,390px);overflow:visible;touch-action:pan-y}
 .rating text{font:400 .875rem Figtree,system-ui,sans-serif;fill:var(--quiet)}
-.rating .strong{font:500 1.35rem "Source Serif",Georgia,serif;fill:var(--ink)}
+.rating .strong{font:500 1.35rem "Source Serif",Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--page);stroke-width:6px;stroke-linejoin:round}
 .grid{stroke:var(--line)}
-.area{fill:var(--clay);opacity:.1}
 .line{fill:none;stroke:var(--clay);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .dot{fill:var(--clay);stroke:var(--page);stroke-width:2}
 .peak{fill:var(--page);stroke:var(--ink);stroke-width:2}

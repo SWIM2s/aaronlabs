@@ -212,10 +212,10 @@ function drawRating() {
   for (let v = Math.ceil(v0 / step) * step; v <= v1; v += step) out += `<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X - 10}" y="${y(v) + 5}" text-anchor="end">${num(v)}</text>`;
   const n = W < 340 ? 2 : W < 560 ? 3 : 6, long = t1 - t0 > 300 * DAY;
   for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); out += `<text x="${x(t)}" y="${H - 6}" text-anchor="${i ? i === n - 1 ? 'end' : 'middle' : 'start'}">${date(t, long ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'})}</text>`; }
-  const line = days.map((d, i) => `${i ? 'L' : 'M'}${x(d.t).toFixed(1)} ${y(d.r).toFixed(1)}`).join('');
-  out += `<path class="area" d="${line}V${B}H${X}z"/><path class="line" d="${line}"/>`;
+  out += `<path class="line" d="${days.map((d, i) => `${i ? 'L' : 'M'}${x(d.t).toFixed(1)} ${y(d.r).toFixed(1)}`).join('')}"/>`;
   const last = days.at(-1), peak = days.reduce((a, b) => b.r > a.r ? b : a);
-  if (peak !== last && x(last.t) - x(peak.t) > 60) out += `<circle class="peak" cx="${x(peak.t)}" cy="${y(peak.r)}" r="5"/><text class="strong" x="${x(peak.t)}" y="${y(peak.r) - 12}" text-anchor="${x(peak.t) < X + 30 ? 'start' : 'middle'}">${num(peak.r)}</text>`;
+  const px = x(peak.t), near = x(last.t) - px <= 60; // close to the end, the label goes to the left
+  if (peak !== last) out += `<circle class="peak" cx="${x(peak.t)}" cy="${y(peak.r)}" r="5"/><text class="strong" x="${near ? px - 12 : px}" y="${y(peak.r) + (near ? 5 : -12)}" text-anchor="${near ? 'end' : px < X + 30 ? 'start' : 'middle'}">${num(peak.r)}</text>`;
   out += `<circle class="dot" cx="${x(last.t)}" cy="${y(last.r)}" r="6"/><text class="strong" x="${x(last.t) + 12}" y="${y(last.r) + 5}">${num(last.r)}</text><g id="cross"></g>`;
   svg.innerHTML = out; place = {x, y, T, B, W}; at_ = days.length - 1;
 }
