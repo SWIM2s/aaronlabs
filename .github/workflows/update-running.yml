@@ -27,7 +27,6 @@ jobs:
         env:
           STRAVA_CLIENT_ID: '312498' # public, part of every Strava sign-in link
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_CODE: ${{ inputs.code }}
       - name: Save the result
         # Also after a failure, so that a new Strava token is never lost
         if: always()
