@@ -9,6 +9,7 @@ This repository holds what is online at aaronlab.de. Read `README.md` first: it 
 3. **Running data stays coarse.** Months only. The full list of what to leave out is under Privacy in `README.md`.
 4. **Only `site/` goes online.** Put website files there and everything else outside it, including notes, scripts, raw data and agent files.
 5. **Talk to Aaron in English and plain language**, even when a source or control panel is in German. Lead with the result and explain technical words.
+6. **Write numbers the European way, everywhere Aaron or a visitor reads them**: comma for decimals, point for thousands, so 1.234,5 and never 1,234.5. This covers pages, chart labels, tooltips and messages to Aaron. In JavaScript, use `toLocaleString('de-DE')` instead of `toFixed()` for visible numbers. Data files and code keep their normal format.
 
 ## Who does what
 
