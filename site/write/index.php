@@ -6,11 +6,12 @@
 declare(strict_types=1);
 require __DIR__ . '/store.php';
 
-const HEADER = 'lab.header()';
 privateHeaders();
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-" . base64_encode(hash('sha256', HEADER, true)) . "'; "
-    . "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 $in = signedIn();
+// The menu shows this page only on devices that are signed in here
+$header = "lab.signedIn('write'," . ($in ? 'true' : 'false') . ');lab.header()';
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-" . base64_encode(hash('sha256', $header, true)) . "'; "
+    . "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 if ($in) remember($_COOKIE['write']);   // another 400 days
 $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 ?>
@@ -24,14 +25,14 @@ $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=5"></script>
+<script src="/assets/brand.js?v=6"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="write.css?v=1">
 <script type="module" src="<?= $in ? 'write' : 'locked' ?>.js?v=1"></script>
 </head>
 <body>
 <div id="home"<?= $in ? ' hidden' : '' ?>>
-<header class="bar"></header><script><?= HEADER ?></script>
+<header class="bar"></header><script><?= $header ?></script>
 <?php if (!$in) { ?>
 <main class="wrap start">
   <h1>This page is private</h1>

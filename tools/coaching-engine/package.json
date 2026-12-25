@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Collects the ready-made parts of site/coaching/engine. Run build.sh after changing a version.",
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "esbuild": "0.x",
+    "pdfjs-dist": "6.5.438"
+  }
+}

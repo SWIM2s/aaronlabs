@@ -1,123 +1,19 @@
 <?php
-// The form at /abitur/, open to everyone, with the visitor's own questions and answers below it.
-//   /abitur/              the form
-//   /abitur/#key=…        the student's private link: shows the same questions on every device
-//   /abitur/?t=7&file=…   a file, for the board and for whoever sent the question
+// This page moved to /coaching/ and the board to /coaching/desk/. Old links and bookmarks lead there.
+// The private/ folder in here still holds all questions and files (see README.md). Never delete it.
 declare(strict_types=1);
-const LANGUAGE = 'de';
-require __DIR__ . '/lib.php';
 
-function ask(array $config, string $owner): void
-{
-    // People never see this box, so only programs fill it in
-    if ($owner !== 'main' && typed('extra') !== '') throw new Problem('Das hat nicht geklappt. Bitte lade die Seite neu und versuch es noch einmal.');
-    $title = line('title', 120, 'Bitte gib ein Thema an.');
-    $due = line('due', 10, 'Bis wann brauchst du es?');
-    $date = DateTime::createFromFormat('!Y-m-d', $due);
-    if (!$date || $date->format('Y-m-d') !== $due) throw new Problem('Bitte gib ein richtiges Datum an.');
-    if (daysLeft($due) < 0) throw new Problem('Das Datum liegt schon in der Vergangenheit.');
-    if (daysLeft($due) > 750) throw new Problem('Das Datum liegt zu weit in der Zukunft.');
-    guard($owner);
-    $entry = entry('student', 'Schreib bitte deine Frage dazu oder wähle eine Datei aus.');
-    if ($owner === '') {
-        $key = bin2hex(random_bytes(24));
-        remember('abitur-me', $key);
-        $owner = hash('sha256', $key);
-    }
-    try {
-        $t = create(['owner' => $owner, 'title' => $title, 'due' => $due, 'status' => 'new', 'unread' => false, 'entries' => [$entry]]);
-    } catch (Throwable $error) { discard($entry['files']); throw $error; }
-    tell($config, $t);
-    go('?sent');
+$to = '/coaching/' . (defined('BOARD') ? 'desk/' : '');
+$query = preg_replace('/[^A-Za-z0-9=&_.-]/', '', (string) ($_SERVER['QUERY_STRING'] ?? ''));
+$secure = !preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? '');
+$cookie = fn(string $name, string $value, string $path) => setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => $path, 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
+// Whoever was signed in here stays signed in there
+foreach (['abitur-board', 'abitur-me'] as $name) {
+    $value = $_COOKIE[$name] ?? '';
+    if (is_string($value) && preg_match('/^[0-9a-f]{48}$/', $value)) { $cookie($name, $value, '/coaching/'); $cookie($name, '', '/abitur/'); }
 }
-
-function more(array $config, string $owner): void
-{
-    $id = number($_POST, 't');
-    $t = ticket($id);
-    if ($owner === '' || !$t || $t['owner'] !== $owner) throw new Problem('Diese Frage gibt es nicht mehr.');
-    guard($owner);
-    $t = append($id, entry('student', 'Schreib bitte deine Frage dazu oder wähle eine Datei aus.'), function ($t) { $t['status'] = 'new'; return $t; });
-    tell($config, $t);
-    go('?sent');
-}
-
-/** A short email with a link that opens the question on the board. */
-function tell(array $config, array $t): void
-{
-    if ($config['mail'] === '') return;
-    $entry = end($t['entries']);
-    $known = $t['owner'] === 'main';
-    $due = day($t['due'], 'en');
-    $body = "{$t['title']}\nDue $due\n\n" . ($entry['text'] === '' ? '' : "{$entry['text']}\n\n")
-        . "See it and answer:\nhttps://{$config['host']}/abitur/board/?t={$t['id']}#key={$config['board_key']}\n\n"
-        . ($known ? '' : "This was not sent through your private link, so it may be from someone else. Files are only on your board.\n\n")
-        . "The link opens your board without a password, so please don't forward this email.\n";
-    send($config, $config['mail'], (count($t['entries']) === 1 ? 'New question: ' : 'More on: ') . "{$t['title']}, due $due", $body, $known ? $entry['files'] : []);
-}
-
-run(function () {
-    $config = config();
-    $owner = owner($config);
-    $problem = null;
-    $do = typed('do');
-
-    if (isset($_GET['file'])) {
-        $t = ticket(number($_GET, 't'));
-        if ($t && is_string($_GET['file']) && (isCoach($config) || ($owner !== '' && $t['owner'] === $owner))) download($t, $_GET['file']);
-        http_response_code(404);
-        page('Nicht gefunden', function () { ?><section class="top"><h1>Diese Datei gibt es hier nicht</h1><p class="quiet"><a href="/abitur/">Zum Formular</a></p></section><?php });
-        return;
-    }
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        try {
-            checkSize();
-            if ($do === 'open') {
-                if (openLink($config, 'form')) go('');
-                throw new Problem('Dieser Link gilt nicht mehr. Lass dir bitte einen neuen schicken.');
-            }
-            if ($do === 'ask') ask($config, $owner);
-            if ($do === 'more') more($config, $owner);
-        } catch (Problem $p) { $problem = explain($p); }
-    }
-
-    $mine = $owner === '' ? [] : array_reverse(array_filter(tickets(), fn($t) => $t['owner'] === $owner));
-    usort($mine, fn($a, $b) => [$b['unread'], $b['id']] <=> [$a['unread'], $a['id']]);
-    $sent = !$problem && isset($_GET['sent']);
-
-    page('Frag Aaron', function () use ($config, $owner, $mine, $problem, $do, $sent) {
-        $asking = $do === 'ask'; ?>
-<section class="ask"><div><h1>Womit kann ich dir helfen?</h1>
-<p class="quiet">Schreib mir, was ansteht und bis wann du es brauchst. Meine Antwort findest du dann hier auf dieser Seite.</p>
-<?php foreach ($mine as $t) if ($t['unread']) { ?><p class="answered"><a href="#q<?= $t['id'] ?>">Neue Antwort: <?= e($t['title']) ?></a></p><?php }
-        if (isCoach($config)) { ?><p class="coach" lang="en">You’re on the form that others see.<br><a href="/abitur/board/">Go to your board</a></p><?php } ?></div>
-<form method="post" action="/abitur/" enctype="multipart/form-data" data-draft="ask" data-busy="Wird geschickt …">
-<?php   if ($sent) notice('Ist angekommen. ' . ($owner === 'main' ? 'Meine Antwort steht dann hier unten.' : 'Schau auf diesem Gerät wieder hier vorbei, dann steht meine Antwort unten.'), 'status');
-        if ($do !== 'more') notice($problem);
-        if (revoked($config)) notice('Dein privater Link gilt nicht mehr. Lass dir bitte einen neuen schicken.'); ?>
-<div class="field"><label for="title">Thema</label><input id="title" name="title" value="<?= e(typed('title', $asking)) ?>" placeholder="Zum Beispiel: Kurvendiskussion" required maxlength="120" autocomplete="off"></div>
-<div class="field"><label for="due">Bis wann?</label><input id="due" name="due" type="date" value="<?= e(typed('due', $asking)) ?>" required min="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d', strtotime('+2 years')) ?>"></div>
-<div class="field"><label for="text">Deine Frage</label><textarea id="text" name="text" rows="5" maxlength="10000"><?= e(typed('text', $asking)) ?></textarea></div>
-<?php filePicker('files') ?>
-<div class="trap" aria-hidden="true"><label for="extra">Bitte leer lassen</label><input id="extra" name="extra" tabindex="-1" autocomplete="off"></div>
-<button class="button" name="do" value="ask">Abschicken</button></form></section>
-<?php   if ($mine) { ?>
-<section class="list" id="fragen"><h2>Deine Fragen</h2><?php if ($do === 'more') notice($problem);
-            foreach ($mine as $t) {
-                $again = $do === 'more' && number($_POST, 't') === $t['id']; ?>
-<details class="item" id="q<?= $t['id'] ?>"<?= $t['unread'] || $again ? ' open' : '' ?>><summary><span class="what"><b><?= e($t['title']) ?></b><small>bis <?= day($t['due']) ?></small></span><span class="when"><?= $t['status'] !== 'answered' ? 'Abgeschickt' : (in_array('coach', array_column($t['entries'], 'by'), true) ? '<b class="yes">Beantwortet</b>' : 'Erledigt') ?></span></summary>
-<div class="inside"><?php talk($t) ?>
-<form method="post" action="/abitur/" enctype="multipart/form-data" data-draft="more-<?= $t['id'] ?>" data-busy="Wird geschickt …"><?php seen($t) ?>
-<div class="field"><label for="more-<?= $t['id'] ?>">Noch eine Frage dazu?</label><textarea id="more-<?= $t['id'] ?>" name="text" rows="3" maxlength="10000"><?= e(typed('text', $again)) ?></textarea></div>
-<?php filePicker('files-' . $t['id']) ?><button class="button line" name="do" value="more">Abschicken</button></form></div></details>
-<?php       } ?></section>
-<?php   }
-    });
-
-    // An answer counts as read once its page was shown
-    foreach ($mine as $t) if ($t['unread']) {
-        $read = count($t['entries']);
-        change($t['id'], function ($t) use ($read) { if (count($t['entries']) === $read) $t['unread'] = false; return $t; });
-    }
-});
+$cookie('abitur-moved', '1', '/coaching/');
+header('Cache-Control: private, no-store');
+header('X-Robots-Tag: noindex, nofollow');
+// 308 also takes along a form that was still open. The part after # in a private link stays by itself
+header('Location: ' . $to . ($query === '' ? '' : "?$query"), true, $_SERVER['REQUEST_METHOD'] === 'POST' ? 308 : 302);

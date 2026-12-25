@@ -1,13 +1,13 @@
 <?php
-// The coaching desk: storage, private links, uploads, email and shared page parts.
-// The form is in index.php, the board in board/index.php.
+// The coaching section: storage, signing in, uploads, email and shared page parts.
+// The form is in index.php, the desk in desk/index.php, the editor for files in desk/edit.php.
 // Nothing private is in this repository. Everything that people enter is kept encrypted on the
 // server only (see Storage below and README.md).
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-// SHA-256 of the key in the first link to the board. It works until someone makes new links there.
+// SHA-256 of the key in the first private link. It works only until a password is chosen.
 const STARTER_HASH = '17c1209321d43047c6de19bfffa6e15b01bd4040d09d02721ac4619031aa2c8d';
 
 const MAX_FILES = 5;
@@ -22,7 +22,8 @@ const TYPES = [
     'odt' => 'application/vnd.oasis.opendocument.text', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
     'odp' => 'application/vnd.oasis.opendocument.presentation',
 ];
-const INLINE = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
+// What the form takes, and what can be opened and edited on the desk
+const ACCEPTED = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
 
 date_default_timezone_set('Europe/Berlin');
 
@@ -30,9 +31,9 @@ date_default_timezone_set('Europe/Berlin');
 class Problem extends Exception {}
 
 // ---------- Storage ----------
-// The hosting lets PHP write only inside the website's folder, so the data is in private/ next to this
-// file. Three things keep it private: only the owner's account may read the files, not the web server
-// itself; each one is a PHP file that stops at once when its address is opened; and the content is encrypted.
+// The hosting lets PHP write only inside the website's folder, so the data is in
+// ../abitur/private/, where it was before this section moved. Three things keep it private: only the
+// owner's account may read the files, not the web server itself; each one is a PHP file that stops at once when its address is opened; and the content is encrypted.
 
 const GUARD = "<?php http_response_code(404); __halt_compiler();\n";
 
@@ -46,7 +47,7 @@ function vault(): array
 {
     static $vault = null;
     if ($vault) return $vault;
-    $base = __DIR__ . '/private';
+    $base = dirname(__DIR__) . '/abitur/private';
     if (!is_file("$base/key.php")) {
         if (!is_dir($base) && !@mkdir($base, 0700) && !is_dir($base)) throw new RuntimeException('The private folder cannot be created');
         $lock = fopen("$base/lock.php", 'c');
@@ -128,7 +129,7 @@ function locked(callable $change)
     try { return $change(); } finally { flock($lock, LOCK_UN); fclose($lock); }
 }
 
-/** The settings. The first call makes the two private keys: one opens the board, the other the student's questions. */
+/** The settings. The first call makes two private keys: one keeps the desk signed in, the other opens the student's questions. */
 function config(): array
 {
     $config = load('/config');
@@ -155,7 +156,7 @@ function ticket(int $id): ?array
 /** Tickets from the first version had more fields and one more status. */
 function currentShape(array $t): array
 {
-    $t += ['owner' => 'main', 'unread' => false];
+    $t += ['owner' => 'main', 'unread' => false, 'mail' => ''];
     if ($t['status'] === 'done') $t['status'] = 'answered';
     foreach ($t['entries'] as &$entry) {
         $entry['text'] ??= implode("\n\n", array_filter(array_map(fn($part) => $entry[$part] ?? '', ['question', 'tried', 'short', 'steps', 'exam', 'next'])));
@@ -222,7 +223,7 @@ function secureCookie(): bool { return !preg_match('/^(localhost|127\.0\.0\.1)(:
 
 function remember(string $name, string $value): void
 {
-    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => '/abitur/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
+    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => '/coaching/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
 function cookie(string $name): string
@@ -247,17 +248,10 @@ function revoked(array $config): bool
     return in_array(hash('sha256', cookie('abitur-me')), $config['revoked'] ?? [], true);
 }
 
-/** Opens a private link. Returns whether the key was right. */
-function openLink(array $config, string $page): bool
+/** Opens the student's private link. Returns whether the key was right. */
+function openLink(array $config): bool
 {
-    $key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
-    if ($page === 'board') {
-        $starter = $config['starter'] && hash_equals(STARTER_HASH, hash('sha256', $key));
-        if (!$starter && !hash_equals($config['board_key'], $key)) return false;
-        remember('abitur-board', $config['board_key']);
-        return true;
-    }
-    if (!hash_equals($config['student_key'], $key)) return false;
+    if (!hash_equals($config['student_key'], key48())) return false;
     // Questions that were sent from this device before move along
     $before = owner($config);
     if ($before !== '' && $before !== 'main') {
@@ -265,6 +259,29 @@ function openLink(array $config, string $page): bool
     }
     remember('abitur-me', $config['student_key']);
     return true;
+}
+
+/** The key of a private link, as the page sent it. */
+function key48(): string
+{
+    $key = $_POST['key'] ?? '';
+    return is_string($key) && preg_match('/^[0-9a-f]{48}$/', $key) ? $key : '';
+}
+
+/** Devices that were signed in at the old address, /abitur/, pass by there once and come back signed in. */
+function moveIn(string $old): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || isset($_COOKIE['abitur-moved']) || isset($_GET['hop']) || isset($_GET['file'])) return;
+    $query = http_build_query(['t' => number($_GET, 't') ?: null, 'hop' => 1]);
+    header("Location: /abitur/$old?$query", true, 302);
+    exit;
+}
+
+/** Names the connection someone comes from, without keeping the address. A whole IPv6 connection counts as one. */
+function visitor(): string
+{
+    $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
+    return substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, vault()['key']), 0, 24);
 }
 
 /** Counts something per name and stops it above a limit. The counts start again after some time. */
@@ -291,10 +308,7 @@ function guard(string $owner): void
         foreach (tickets() as $t) if ($t['owner'] !== 'main') foreach ($t['entries'] as $entry) $stored += array_sum(array_column($entry['files'], 'size'));
         if ($stored + $size > 200 * 1024 ** 2) throw new Problem('Dateien gehen gerade nur mit deinem privaten Link.');
     }
-    $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
-    // A whole IPv6 connection counts as one, because it has countless addresses
-    $who = substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, vault()['key']), 0, 24);
-    limited(['from-' . $who => 8, 'from-all' => 15], 86400, 'Heute sind schon viele Nachrichten angekommen. Bitte versuch es morgen wieder.');
+    limited(['from-' . visitor() => 8, 'from-all' => 15], 86400, 'Heute sind schon viele Nachrichten angekommen. Bitte versuch es morgen wieder.');
 }
 
 /** Forms only count when they come from this website. */
@@ -374,8 +388,8 @@ function uploads(): array
         if ($sent['error'][$i] !== UPLOAD_ERR_OK || !is_uploaded_file($sent['tmp_name'][$i])) {
             throw new Problem(tr("$shown kam nicht an. Bitte versuch es noch einmal.", "$shown did not arrive. Please try again."));
         }
-        if (!isset(TYPES[$ext]) || !looksLike($ext, $sent['tmp_name'][$i])) {
-            throw new Problem(tr("$shown kann ich nicht annehmen. Es gehen PDF, Fotos, Word, Excel, PowerPoint und Text.", "$shown is not accepted. PDF, photos, Word, Excel, PowerPoint and text files work."));
+        if (!in_array($ext, ACCEPTED, true) || !looksLike($ext, $sent['tmp_name'][$i])) {
+            throw new Problem(tr("$shown kann ich nicht annehmen. Es gehen PDFs und Fotos.", "$shown is not accepted. PDFs and photos work."));
         }
         $found[] = ['tmp' => $sent['tmp_name'][$i], 'name' => mb_strlen($name) > 120 ? mb_substr($name, 0, 100) . ".$ext" : $name, 'ext' => $ext, 'size' => (int) $sent['size'][$i]];
     }
@@ -397,7 +411,7 @@ function download(array $ticket, string $key): void
         header_remove('Content-Security-Policy');   // it would stop the browser's own PDF viewer
         header('Content-Type: ' . TYPES[$f['ext']]);
         header('Content-Length: ' . strlen($content));
-        header('Content-Disposition: ' . (in_array($f['ext'], INLINE, true) ? 'inline' : 'attachment') . fileName($f['name']));
+        header('Content-Disposition: ' . (in_array($f['ext'], ACCEPTED, true) ? 'inline' : 'attachment') . fileName($f['name']));
         while (ob_get_level()) ob_end_clean();
         echo $content;
         exit;
@@ -406,7 +420,7 @@ function download(array $ticket, string $key): void
 
 function fileName(string $name): string
 {
-    return '; filename="' . preg_replace('/[^A-Za-z0-9._ -]/', '_', $name) . "\"; filename*=UTF-8''" . rawurlencode($name);
+    return '; filename="' . preg_replace('/[^A-Za-z0-9._ ()-]/', '_', $name) . "\"; filename*=UTF-8''" . rawurlencode($name);
 }
 
 // ---------- Email ----------
@@ -420,10 +434,10 @@ function send(array $config, string $to, string $subject, string $body, array $f
     $message = "--$part\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
         . chunk_split(base64_encode(str_replace("\n", "\r\n", $body)));
     foreach ($files as $f) {
-        $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\""
-            . str_replace("\r\n ", '', mb_encode_mimeheader(str_replace('"', "'", $f['name']), 'UTF-8', 'B', "\r\n")) . "\"\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
+        $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; "
+            . substr(fileName($f['name']), 2) . "\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
     }
-    $headers = "From: Abitur board <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
+    $headers = "From: Aaron <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
     $subject = mb_encode_mimeheader(preg_replace('/\s+/u', ' ', $subject), 'UTF-8', 'B', "\r\n", 9);
     $ok = @mail($to, $subject, "$message--$part--\r\n", $headers, "-f$from");
     if (!$ok) error_log('abitur: the mail server did not accept an email');
@@ -466,7 +480,7 @@ function left(string $date): string
 
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
-function go(string $to): void { header('Location: /abitur/' . $to, true, 303); exit; }
+function go(string $to): void { header('Location: /coaching/' . $to, true, 303); exit; }
 
 function headers(): void
 {
@@ -514,13 +528,13 @@ function page(string $title, callable $body, ?callable $footer = null): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=4"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=6">
-<link rel="stylesheet" href="/abitur/abitur.css?v=2">
+<script src="/assets/brand.js?v=6"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=7">
+<link rel="stylesheet" href="/coaching/coaching.css?v=1">
 </head>
 <body>
 <header class="bar"></header>
-<script src="/abitur/abitur.js?v=2"></script>
+<script src="/coaching/coaching.js?v=1"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
 <main class="wrap"><?php $body() ?></main>
 <footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
 </body>
@@ -547,9 +561,9 @@ function prose(string $s): string
 function filePicker(string $id): void
 {
     $one = min(limit('upload_max_filesize'), limit('post_max_size')); ?>
-<div class="field"><label for="<?= $id ?>"><?= tr('Dateien', 'Files') ?></label>
-<div class="drop"><input type="file" id="<?= $id ?>" name="files[]" multiple accept=".<?= implode(',.', array_keys(TYPES)) ?>"
- data-max="<?= MAX_FILES ?>" data-one="<?= $one ?>" data-all="<?= limit('post_max_size') - 200000 ?>"><span aria-hidden="true"><?= tr('Foto oder Datei auswählen', 'Choose a photo or file') ?></span></div>
+<div class="field"><label for="<?= $id ?>"><?= tr('PDF oder Fotos', 'PDF or photos') ?></label>
+<div class="drop"><input type="file" id="<?= $id ?>" name="files[]" multiple accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" data-ends=".<?= implode(',.', ACCEPTED) ?>"
+ data-max="<?= MAX_FILES ?>" data-one="<?= $one ?>" data-all="<?= limit('post_max_size') - 200000 ?>"><span aria-hidden="true"><?= tr('PDF oder Foto auswählen', 'Choose a PDF or photo') ?></span></div>
 <ul class="picked" aria-live="polite"></ul></div>
 <?php }
 
@@ -561,8 +575,10 @@ function talk(array $t): void
 <article class="<?= $coach ? 'answer' : 'question' ?>"><p class="who"><b><?= $coach ? tr('Aaron', 'You') : tr('Du', 'Question') ?></b> <?= date('d.m.Y, H:i', $entry['at']) ?></p>
 <?php   if ($entry['text'] !== '') echo prose($entry['text']);
         if ($entry['files']) { ?><ul class="files"><?php foreach ($entry['files'] as $f) {
-            $link = "/abitur/?t={$t['id']}&amp;file={$f['key']}"; ?>
-<li><a href="<?= $link ?>" target="_blank"><?php if (in_array($f['ext'], ['jpg', 'jpeg', 'png', 'webp'], true)) { ?><img src="<?= $link ?>" alt="" loading="lazy"><?php } ?><span><?= e($f['name']) ?></span></a></li><?php } ?></ul><?php } ?>
+            $file = "/coaching/?t={$t['id']}&amp;file={$f['key']}";
+            // On the desk, a file opens in the editor
+            $edit = LANGUAGE === 'en' && in_array($f['ext'], ACCEPTED, true); ?>
+<li><a href="<?= $edit ? "/coaching/desk/edit.php?t={$t['id']}&amp;file={$f['key']}" : $file . '" target="_blank' ?>"><?php if (in_array($f['ext'], ['jpg', 'jpeg', 'png', 'webp'], true)) { ?><img src="<?= $file ?>" alt="" loading="lazy"><?php } ?><span><?= e($f['name']) ?></span><?php if ($edit) { ?><b class="button line">Open and edit</b><?php } ?></a></li><?php } ?></ul><?php } ?>
 </article>
 <?php }
 }
