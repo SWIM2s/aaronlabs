@@ -76,8 +76,14 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 
 .buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 
+/* Opening: headline left, text right */
+.hero{display:grid;grid-template-columns:1.5fr 1fr;align-items:end;gap:32px clamp(40px,8vw,130px);padding-block:clamp(56px,7.5vw,112px) clamp(44px,4.6vw,68px)}
+.hero .quiet{font-size:clamp(1.18rem,1.55vw,1.42rem);line-height:1.5}
+@media(max-width:1300px){.hero{grid-template-columns:1.15fr 1fr;column-gap:48px}.buttons .button{padding:0 18px}}
+@media(max-width:1020px){.hero{grid-template-columns:1fr}}
+
 /* A lighter section across the page */
-.band{background:var(--band)}
+.band{margin-top:clamp(80px,9vw,136px);background:var(--band)}
 
 /* Drawn icons: one line weight, one quiet fill */
 .icon{width:104px;margin:0 0 30px -6px;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
@@ -103,6 +109,14 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 /* A window is always light, so it uses the light colours in both looks */
 .window{--page:#fffdf8;--band:#f1ece0;--card:#fffdf8;--line:#e2dccf;--ink:#1c1b17;--quiet:#67635a;--shade:#cfc8b8;--leaf:#6f9550;--clay:#c55a2c;--leaf-text:#47692f;--clay-text:#a8431a;--mute:#948b78;--button:#1c1b17;--on-button:#faf7f0;--button-2:#ece6d8;color-scheme:light;position:relative;padding:clamp(22px,3.4vw,48px);border-radius:18px;background:var(--window);color:var(--on-window);box-shadow:0 24px 60px -24px #1d211a80}
 [hidden]{display:none!important}
+
+.window dl{display:flex;flex-wrap:wrap;gap:20px clamp(32px,6vw,92px)}
+.window dt{color:var(--quiet);font-size:1rem}
+.window dd{font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.1}
+
+/* The exact value of a chart mark: on hover, touch and keyboard focus. Fill it with <b>value</b> and a line of text */
+.tip{position:fixed;z-index:9;max-width:250px;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--page);font-size:1rem;line-height:1.4;pointer-events:none}
+.tip b{display:block;font-weight:600}
 
 /* Footer */
 footer{border-top:1px solid var(--line)}
@@ -130,6 +144,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-o
   .entry{grid-template-columns:auto 1fr;gap:16px;padding:12px;border-radius:20px}
   .thumb{grid-row:span 2;width:108px;height:100%;min-height:128px;aspect-ratio:auto}
   .about{align-self:end}.path{order:0}.now{display:flex;align-items:baseline;gap:8px;align-self:start;text-align:left}.now .fig{font-size:1.2rem}
+  .window dl{gap:18px 30px}
   .stage{padding:14px}.window{padding:22px 18px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.photo,.menu,.menu-open .menu,.menu li,.menu-open .menu li,.veil,.open svg{transition:none}.menu li{translate:none}}

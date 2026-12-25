@@ -120,7 +120,7 @@ Every page starts like this:
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <script src="/assets/brand.js?v=1"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=1">
+<link rel="stylesheet" href="/assets/brand.css?v=2">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -150,6 +150,7 @@ What `brand.js` offers a page:
 | Class | What it is |
 | --- | --- |
 | `.wrap` | Centres content at the page width |
+| `.hero` | The opening: headline left, quiet text right |
 | `.quiet` | Secondary text |
 | `.fig` | A large figure in Source Serif |
 | `.button` | Main button. One per screen |
@@ -159,6 +160,7 @@ What `brand.js` offers a page:
 | `.tabs` with `role="tablist"` | Choose between two to four views |
 | `.stage.leaf`, `.stage.clay` | A large coloured panel |
 | `.window` | A white window on a panel. It always uses the light colours, in both looks |
+| `.tip` | The small box with the exact value of a chart mark |
 | `.pic` with `.photo` | A picture card with a figure at the bottom left |
 | `.icon` | A drawn icon, 104 px, line 2,6, one quiet fill |
 
