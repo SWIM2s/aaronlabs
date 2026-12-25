@@ -1,9 +1,10 @@
 name: Update chess data
 
 on:
-  push:
-    branches: [claude/project-thread-y90m8t]
-    paths: [tools/update-chess.mjs, .github/workflows/update-chess.yml]
+  schedule:
+    # Every morning at 5:23 in Berlin. GitHub may start it a little later.
+    - cron: '23 5 * * *'
+      timezone: 'Europe/Berlin'
   workflow_dispatch:
 
 permissions:
@@ -13,16 +14,23 @@ concurrency: update-chess
 
 jobs:
   update:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04 # keeps Stockfish at the same version, so old and new games stay comparable
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: node tools/update-chess.mjs
-      - run: |
+      - name: Install the chess engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq stockfish
+          pip install --quiet --break-system-packages chess==1.11.2
+      - name: Fetch and check new games
+        run: python3 tools/update-chess.py
+      - name: Save the result
+        run: |
+          git add site/chess/data.json
+          git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tools
-          git diff --cached --quiet && exit 0
           git commit -m 'Update chess data'
           git pull --rebase
           git push

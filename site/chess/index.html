@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-colors="tangerine">
+<head>
+<meta charset="utf-8">
+<title>Aaron's chess</title>
+<meta name="description" content="Aaron's chess dashboard: rating, habits, openings and mistakes, and what to work on next.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/lab.css?v=5">
+<link rel="stylesheet" href="chess.css?v=1">
+</head>
+<body>
+<header class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a></header>
+
+<main id="main">
+<section class="wrap hero">
+  <h1 id="title">My chess</h1>
+  <p class="lead" id="lead">Loading games…</p>
+  <form class="filters" id="filters">
+    <fieldset><legend>Game type</legend>
+      <label><input type="radio" name="cls" value="0" checked><span>Rapid</span></label>
+      <label><input type="radio" name="cls" value="1"><span>Blitz</span></label>
+    </fieldset>
+    <fieldset><legend>Period</legend>
+      <label><input type="radio" name="period" value="3"><span>3 months</span></label>
+      <label><input type="radio" name="period" value="12" checked><span>12 months</span></label>
+      <label><input type="radio" name="period" value="0"><span>All time</span></label>
+    </fieldset>
+  </form>
+  <div class="rating"><svg id="rating" role="img" tabindex="0" aria-label="Rating over time. Use the arrow keys to read single days."></svg><div id="tip" role="status" hidden></div></div>
+</section>
+
+<section class="wrap" aria-label="Key figures"><dl class="facts" id="facts"></dl></section>
+
+<section class="wrap"><div class="panel">
+  <h2>Where I lose the most points</h2>
+  <p class="note" id="focusnote"></p>
+  <ol class="focus" id="focus"></ol>
+</div></section>
+
+<section class="wrap split" id="train" hidden>
+  <div>
+    <h2>Find the better move</h2>
+    <p class="note">Positions from my own recent games where I went wrong. Pick a piece, then the square it should go to.</p>
+    <p class="turn" id="turn"></p>
+    <p class="answer" id="answer" role="status"></p>
+    <div class="buttons"><button class="button" id="next" type="button">Next position</button><button class="plain" id="show" type="button">Show the answer</button></div>
+  </div>
+  <div class="board" id="board" role="group" aria-label="Chess board"></div>
+</section>
+
+<section class="wrap split">
+  <div><h2 id="phaseh">When I make big mistakes</h2><p class="note" id="phasep"></p></div>
+  <div>
+    <h3>Blunders per 100 moves</h3>
+    <div class="key"><span><i class="me"></i>Me</span><span><i class="them"></i>My opponents</span></div>
+    <div class="bars pair" id="phase"></div>
+    <h3>What the blunders were</h3>
+    <div class="bars" id="kinds"></div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div><h2 id="clockh">How I use my time</h2><p class="note" id="clockp"></p></div>
+  <div>
+    <h3>Blunders per 100 moves, by time spent on the move</h3>
+    <div class="bars" id="speed"></div>
+    <h3>Blunders per 100 moves, by time left</h3>
+    <div class="bars" id="left"></div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div><h2 id="endh">How my games end</h2><p class="note" id="endp"></p></div>
+  <div>
+    <h3>My losses</h3><div class="bars" id="losses"></div>
+    <h3>My wins</h3><div class="bars" id="wins"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 id="openh">My openings</h2><p class="note" id="openp"></p>
+  <div class="two">
+    <div><h3>With White</h3><table id="white"></table></div>
+    <div><h3>With Black</h3><table id="black"></table></div>
+  </div>
+</section>
+
+<section class="wrap split">
+  <div><h2 id="whenh">When I play best</h2><p class="note" id="whenp"></p></div>
+  <div>
+    <h3>Score by time of day</h3><div class="bars half" id="hours"></div>
+    <h3>Score by what happened just before</h3><div class="bars half" id="before"></div>
+    <h3>Score by opponent</h3><div class="bars half" id="level"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>All my ratings</h2>
+  <dl class="facts" id="ratings"></dl>
+  <details><summary id="sum">See my last 50 games</summary><div class="scroll"><table id="games"></table></div></details>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p id="updated"></p>
+  <p>Rated games from chess.com's public data. The free engine Stockfish checks every rapid and blitz game since January 2025. A blunder is a move that costs at least 15 percentage points of winning chance. Accuracy is my own calculation, so it differs from the number chess.com shows.</p>
+  <p><a href="pieces-license.txt">Chess pieces by Colin M.L. Burnett</a></p>
+</div></footer>
+<script src="chess.js?v=1"></script>
+</body>
+</html>

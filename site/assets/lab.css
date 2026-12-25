@@ -1,0 +1,38 @@
+/* The aaronlab.de look, shared by every page. */
+
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+
+/* Colours. warm marks the one thing to notice or press. green stays in the background.
+   link is the warm colour made dark enough to read as text.
+   Set data-colors on <html> to try the other two sets. */
+:root,[data-colors=tangerine]{--page:#FBF7EE;--panel:#E8EED6;--ink:#1F1A14;--quiet:#625A4F;--green:#B3CC8F;--warm:#F4712A;--on-warm:#1F1A14;--link:#A84308}
+[data-colors=tomato]{--page:#FAF6F0;--panel:#E9EDD6;--ink:#1E1815;--quiet:#625A53;--green:#B9CC92;--warm:#D43A24;--on-warm:#FFFFFF;--link:#B52E18}
+[data-colors=marigold]{--page:#F9F7F0;--panel:#E3EBD6;--ink:#1B1C17;--quiet:#5B5D53;--green:#A6C495;--warm:#F5B011;--on-warm:#1B1C17;--link:#1B1C17;--line:#DB9200}
+
+:root{color-scheme:light;--font:"Mona Sans",system-ui,sans-serif}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.55 var(--font);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--font);font-stretch:118%;font-weight:470;letter-spacing:-.045em;line-height:1.02;text-wrap:balance}
+h1{font-size:calc(clamp(2.35rem,6.6vw,5.6rem))}
+h2{font-size:calc(clamp(1.75rem,3vw,2.5rem));line-height:1.08}
+p{margin:0;max-width:60ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.09em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+[hidden]{display:none!important}
+
+.wrap{width:min(1200px,100% - clamp(40px,8vw,112px));margin-inline:auto}
+
+/* Logo: four tiles, one of them green */
+.brand{display:inline-flex;align-items:center;gap:11px;min-height:44px;font:600 1.2rem/1 var(--font);letter-spacing:-.03em;text-decoration:none}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:.18em;width:1.2em;aspect-ratio:1;transform:rotate(-8deg)}
+.mark i{border-radius:26%;background:currentColor}
+.mark i:last-child{background:var(--green)}
+
+.button{display:inline-grid;white-space:nowrap;align-items:center;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--warm);color:var(--on-warm);font:600 1rem/1 var(--font);cursor:pointer}
+.button:active{transform:scale(.97)}
+
+.quiet-text{color:var(--quiet)}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}
