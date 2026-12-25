@@ -24,17 +24,13 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .filters :checked+span{background:var(--button);color:var(--on-button)}
 .filters :focus-visible+span{outline:2px solid var(--leaf);outline-offset:3px}
 
-/* Rating: the chart in a light window, and my best next to it */
-.show{display:grid;grid-template-columns:3.4fr 1fr;gap:clamp(12px,1.4vw,20px)}
-.show .stage{padding:clamp(14px,2.6vw,40px)}
-.show .window{padding:clamp(16px,2.2vw,32px)}
-.show .photo{background-position:49% 50%}
+/* Rating: the chart sits straight on the page */
 .rating{position:relative}
 .rating svg{width:100%;height:clamp(250px,29vw,390px);overflow:visible;touch-action:pan-y}
 .rating text{font:400 .875rem Figtree,system-ui,sans-serif;fill:var(--quiet)}
-.rating .strong{font:500 1.35rem "Source Serif",Georgia,serif;fill:var(--ink)}
+.rating .strong{font:500 1.35rem "Source Serif",Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--page);stroke-width:6px;stroke-linejoin:round}
 .grid{stroke:var(--line)}
-.line{fill:none;stroke:var(--clay);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke:var(--clay);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .dot{fill:var(--clay);stroke:var(--page);stroke-width:2}
 .peak{fill:var(--page);stroke:var(--ink);stroke-width:2}
 .cross{stroke:var(--ink);stroke-opacity:.4}
@@ -125,7 +121,6 @@ footer p+p{margin-top:10px}
 @media(max-width:1300px){.hero{grid-template-columns:1.15fr 1fr;column-gap:48px}}
 @media(max-width:1020px){
   .hero,.two{grid-template-columns:1fr}.two>div:first-child{position:static}
-  .show{grid-template-columns:1fr}.show .pic{height:300px}.show .photo{background-position:50% 50%}
   .split,.pairs{grid-template-columns:minmax(0,1fr)}
   .play{justify-self:start}
 }
