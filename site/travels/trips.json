@@ -52,5 +52,14 @@
       {"file": "morocco-beach.jpg", "alt": "A wide sandy beach with palm trees, flags and a colourful playground in front"},
       {"file": "morocco-dunes.jpg", "alt": "Sand dunes and rocky cliffs that drop down to the sea", "focus": "80% 50%"}
     ]
+  },
+  {
+    "from": "2025-12",
+    "title": "Lisbon, Portugal",
+    "text": "Old trams on cobbled streets, and an empty beach by the Atlantic.",
+    "photos": [
+      {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street, with a pink church tower behind it", "focus": "50% 55%"},
+      {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky"}
+    ]
   }
 ]
