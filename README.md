@@ -13,11 +13,13 @@ The home page is not in this repository yet, so the welcome page on the server s
 
 ## From GitHub to the website
 
-Plesk watches the live branch. On every push it fetches the repository into a folder that visitors cannot reach, then copies `site/` over the website's folder. Files deleted here are not deleted on the server.
+Pages: in Plesk, open **Git** for aaronlab.de and press **Jetzt Pull ausführen**. Plesk fetches the live branch into a folder that visitors cannot reach, then copies `site/` over the website's folder. Files deleted here are not deleted on the server.
+
+Running data: a scheduled task in Plesk (**Geplante Aufgaben**) copies `site/running/data.json` from the live branch every hour, without anyone pressing anything. If the live branch is renamed, change the address in that task.
 
 ## How the running dashboard is updated
 
-Strava → GitHub Actions → `site/running/data.json` → Plesk → aaronlab.de/running
+Strava → GitHub Actions → `site/running/data.json` → hourly task in Plesk → aaronlab.de/running
 
 The [Update running data](.github/workflows/update-running.yml) workflow runs every Sunday evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
 
