@@ -45,7 +45,7 @@ function show(trips){
   const end=t=>t.to||t.from;
   trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
   if(!trips.length)$('intro').textContent='My first trips will appear here soon.';
-  if(trips.some(t=>t.example))$('intro').textContent='These trips are examples to show the design. My real ones will follow.';
+  if(trips.some(t=>t.example))$('intro').textContent=trips.every(t=>t.example)?'These trips are examples to show the design. My real ones will follow.':'The latest trip comes first. The ones marked “Example” hold the place for my next real ones.';
   list.append(...trips.map((t,i)=>{
     const words=el('div','words',el('p','quiet date',(t.example?'Example, ':'')+when(t)),el('h2','',t.title),el('p','quiet',t.text));
     const row=el('li','trip',words);

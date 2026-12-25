@@ -1,12 +1,10 @@
 [
   {
-    "example": true,
     "from": "2026-08",
-    "title": "A week by the sea",
-    "text": "Two or three short sentences go here. What it was like, and the one thing worth remembering.",
+    "title": "Galway, Ireland",
+    "text": "Green cliffs, a rocky coast and a dark beer in the pub.",
     "photos": [
-      {"file": "example-coast.jpg", "alt": "Example picture: small white houses above a sandy coast"},
-      {"file": "example-boat.jpg", "alt": "Example picture: a sailing boat with a red hull"}
+      {"file": "galway-coast.jpg", "alt": "Green hills and dark cliffs above a rocky bay under a cloudy sky"}
     ]
   },
   {
