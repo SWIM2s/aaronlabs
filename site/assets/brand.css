@@ -84,6 +84,10 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 
 /* A lighter section across the page */
 .band{margin-top:clamp(80px,9vw,136px);background:var(--band)}
+/* two columns: headline left, content right; the headline stays in view */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(40px,8vw,130px);padding-block:clamp(84px,11vw,176px)}
+.two>div:first-child{position:sticky;top:150px;align-self:start}
+@media(max-width:1020px){.two{grid-template-columns:1fr}.two>div:first-child{position:static}}
 
 /* Drawn icons: one line weight, one quiet fill */
 .icon{width:104px;margin:0 0 30px -6px;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}

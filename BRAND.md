@@ -12,6 +12,9 @@ This is the design guideline for everything on aaronlab.de. It is written so tha
 6. A visitor must understand everything at first sight. If a chart or shape needs explaining, replace it.
 7. Numbers are written 1.234,5. Times are written 26:46 or 1:00:42.
 8. The reference for how it all comes together is the home page, `site/index.html`.
+9. Section 12 shows right and wrong code side by side, and section 13 is a complete page to start from.
+
+The illustrated version of this guideline, for people, is `site/brand/index.html`. When a rule changes, change both.
 
 ## 1. Character
 
@@ -89,7 +92,7 @@ Don't:
 - Source Serif is always set with `font-variation-settings:"opsz" 20`. This keeps the letters sturdy at large sizes. `h1`, `h2`, `h3` and `.fig` already have it.
 - Both fonts are free (SIL Open Font Licence) and stored in `site/assets/fonts/`. Never load a font from another company's server.
 - Lines of text are at most 46 to 60 characters long (`max-width:46ch`).
-- Nothing on a page is smaller than 0.875rem, and that size is only for chart axes.
+- Nothing on a page is smaller than 0.875rem, and that size is only for chart axes. The one exception is the letters and numbers on the edge of the chess board.
 
 Don't use capitals for whole words, italics or bold inside headlines, a small label above every headline, a monospaced font, or centred running text.
 
@@ -120,7 +123,7 @@ Every page starts like this:
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <script src="/assets/brand.js?v=1"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=2">
+<link rel="stylesheet" href="/assets/brand.css?v=3">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -157,6 +160,7 @@ What `brand.js` offers a page:
 | `.button.soft` | Second button next to the main one |
 | `.button.line` | Small outlined button at the end of an item |
 | `.band` | A lighter section across the full width |
+| `.two` | Two columns inside a section, with the space above and below. Use it as `.wrap.two` in a `.band` |
 | `.tabs` with `role="tablist"` | Choose between two to four views |
 | `.stage.leaf`, `.stage.clay` | A large coloured panel |
 | `.window` | A white window on a panel. It always uses the light colours, in both looks |
@@ -236,8 +240,126 @@ Use one `.band` or one `.stage` to mark the most important section, not several.
 
 - [ ] Looked at the page in dark and light, at 360, 820 and 1440 px, in a real browser
 - [ ] No sideways scrolling, no cut-off text, no errors in the console
-- [ ] No colour codes in the page's own files, apart from exceptions named here
+- [ ] No colour codes in the page's own files. The one exception is the chess board: `#F1ECE0` and `#B8AC96` for its squares, in both looks
 - [ ] Every number in the 1.234,5 format
 - [ ] Works by keyboard; the look switch changes everything, charts included
 - [ ] Put next to the home page, it is clearly the same site
 - [ ] One thing removed that was not needed
+
+## 12. Right and wrong, in code
+
+**Colours come from variables.**
+
+```css
+/* right */ .note{color:var(--quiet);background:var(--band)}
+/* wrong */ .note{color:#888;background:#222}   /* invented greys, and broken in the light look */
+```
+
+**Headlines say the result and stay in one colour.**
+
+```html
+<!-- right --> <h2>Two busy months stand out</h2>
+<!-- wrong --> <p class="label">STATISTICS</p><h2>Monthly <em style="color:#a9c48a">distance</em> overview</h2>
+```
+
+**Buttons name the action.**
+
+```html
+<!-- right --> <a class="button" href="/chess/">See my chess</a>
+<!-- wrong --> <a class="button" style="background:var(--clay)" href="/chess/">Learn more →</a>
+```
+
+**Numbers go through `lab.num`.**
+
+```js
+lab.num(1234.5, 1) + ' km'      // right: 1.234,5 km
+(1234.5).toFixed(1) + ' km'     // wrong: 1234.5 km
+```
+
+**Lists use lines, not boxes.**
+
+```css
+/* right */ .item{padding:26px 0;border-top:1px solid var(--line)}
+/* wrong */ .item{padding:26px;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #0003}
+```
+
+**Text from data is set as text.** `lab.el` does this. Never put it into `innerHTML`.
+
+## 13. A complete page to start from
+
+This page follows every rule above. Save it as `site/<project>/index.html`, change the words and the data, and keep the structure. The figures are placeholders.
+
+```html
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Example | Aaron's lab</title>
+<meta name="description" content="One plain sentence about the page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<script src="/assets/brand.js?v=1"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=3">
+<style>
+.two .quiet{max-width:46ch;margin-top:18px}
+.chart{width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--quiet);font:400 14px Figtree,sans-serif}
+.chart .best{fill:var(--ink)}
+</style>
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+<main>
+  <section class="wrap hero">
+    <h1>The headline<br>says the result</h1>
+    <p class="quiet">One quiet sentence says where the numbers come from.</p>
+  </section>
+
+  <div class="wrap">
+    <div class="stage leaf"><div class="window"><dl>
+      <div><dt>First figure</dt><dd class="fig" id="first"></dd></div>
+      <div><dt>Second figure</dt><dd class="fig" id="second"></dd></div>
+    </dl></div></div>
+  </div>
+
+  <section class="band"><div class="wrap two">
+    <div>
+      <h2>One month stands out</h2>
+      <p class="quiet">Kilometres each month.</p>
+    </div>
+    <svg class="chart" viewBox="0 0 640 260" role="img" aria-label="May was the highest month with 48 kilometres" id="chart"></svg>
+  </div></section>
+</main>
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
+<script>
+first.textContent = lab.num(1234.5, 1) + ' km';
+second.textContent = lab.clock(1606);
+
+const months = [['Jan', 12], ['Feb', 18], ['Mar', 9], ['Apr', 22], ['May', 48], ['Jun', 16]];
+const svg = (name, set, text) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const k in set) n.setAttribute(k, set[k]);
+  if (text) n.textContent = text;
+  chart.append(n);
+};
+const best = Math.max(...months.map(m => m[1])), floor = 220, tall = 180;
+[0, .5, 1].forEach(p => svg('path', {d: `M0 ${floor - p * tall}H640`, stroke: 'var(--line)'}));
+months.forEach(([name, km], i) => {
+  const h = km / best * tall, x = i * 108 + 22, top = floor - h;
+  svg('path', {d: `M${x} ${floor}V${top + 6}q0-6 6-6h44q6 0 6 6V${floor}z`, fill: 'var(--leaf)'});
+  svg('text', {x: x + 28, y: 246, 'text-anchor': 'middle'}, name);
+  if (km === best) svg('text', {x: x + 28, y: top - 12, 'text-anchor': 'middle', class: 'best'}, lab.num(km) + ' km');
+});
+</script>
+</body>
+</html>
+```
+
+## 14. A brief for an AI agent
+
+Give this to an agent together with the task:
+
+> Read `CLAUDE.md` and `BRAND.md` completely before you design anything. Open the home page in a browser, in the dark and the light look, and keep it open as your reference. Start from the complete page in section 13. Use the shared files, never a copy. Do not add a colour, font, component or effect that `BRAND.md` does not name. Compare your screenshots with the home page at 360, 820 and 1440 px, go through the checklist in section 11, and remove one thing before you show it.
+
+If a task needs something this document does not cover, take the calmest solution that uses the existing parts, and tell Aaron what you added so that the rule can be written down here.
