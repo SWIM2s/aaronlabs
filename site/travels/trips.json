@@ -52,11 +52,5 @@
       {"file": "morocco-beach.jpg", "alt": "A wide sandy beach with palm trees, flags and a colourful playground in front"},
       {"file": "morocco-dunes.jpg", "alt": "Sand dunes and rocky cliffs that drop down to the sea", "focus": "80% 50%"}
     ]
-  },
-  {
-    "example": true,
-    "from": "2026-02",
-    "title": "A big moment",
-    "text": "Something that mattered can stand here without a picture, such as a race, a concert or a move."
   }
 ]
