@@ -116,8 +116,8 @@ function render() {
 
   const now = mine.at(-1).after, change = now - games[0].before, when = {3: 'in the last 3 months', 12: 'in the last 12 months', 0: `since ${month(games[0].t)}`}[months];
   $('title').textContent = `My ${type} rating is ${num(now)}`;
-  $('lead').textContent = (Math.abs(change) < 5 ? `About the same as at the start, ` : `${change > 0 ? 'Up' : 'Down'} ${num(Math.abs(change))} points `) + `${when}, over ${times(games.length, 'game')}.`;
-  $('best').textContent = num(best.best); $('bestnote').textContent = `My best ${type} rating, ${month(Date.parse(best.bestDay))}`;
+  $('lead').textContent = (Math.abs(change) < 5 ? `About the same as at the start, ` : `${change > 0 ? 'Up' : 'Down'} ${num(Math.abs(change))} points `) + `${when}, over ${times(games.length, 'game')}. My best is ${num(best.best)}, from ${month(Date.parse(best.bestDay))}.`;
+  $('rating').setAttribute('aria-label', `My ${type} rating went from ${num(games[0].before)} to ${num(now)} ${when}. Use the arrow keys to read single days.`);
 
   days = []; games.forEach(g => { const d = date(g.t, {day: 'numeric', month: 'short', year: 'numeric'}); if (days.at(-1)?.d === d) { days.at(-1).r = g.after; days.at(-1).n++; } else days.push({d, t: g.t, r: g.after, n: 1}); days.at(-1).top = Math.max(days.at(-1).top ?? 0, g.after); });
   // One point per day is its last rating, except on the best day, so that the chart shows the true peak
@@ -205,13 +205,15 @@ let place;
 function drawRating() {
   const svg = $('rating'), W = svg.clientWidth, H = svg.clientHeight; if (!W || !days.length) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); $('tip').hidden = true;
-  const rs = days.map(d => d.r), lo = Math.min(...rs), hi = Math.max(...rs), low = s => Math.floor((lo - s * .05) / s) * s, high = s => Math.ceil((hi + s * .05) / s) * s;
-  const step = [10, 20, 50, 100, 200, 250, 500].find(s => (high(s) - low(s)) / s <= 3) ?? 1000, v0 = low(step), v1 = high(step), X = 42, R = W - 46, T = 24, B = H - 32, t0 = days[0].t, t1 = Math.max(days.at(-1).t, t0 + DAY);
+  const rs = days.map(d => d.r), lo = Math.min(...rs), hi = Math.max(...rs), pad = Math.max(10, (hi - lo) * .12), v0 = Math.max(0, lo - pad), v1 = hi + pad;
+  const step = [10, 20, 50, 100, 200, 250, 500].find(s => Math.floor(v1 / s) - Math.ceil(v0 / s) < 4) ?? 1000; // at most four lines
+  const X = 42, R = W - 46, T = 24, B = H - 32, t0 = days[0].t, t1 = Math.max(days.at(-1).t, t0 + DAY);
   const x = t => X + (t - t0) / (t1 - t0) * (R - X), y = v => B - (v - v0) / (v1 - v0) * (B - T); let out = '';
-  for (let v = v0; v <= v1; v += step) out += `<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X - 10}" y="${y(v) + 5}" text-anchor="end">${num(v)}</text>`;
+  for (let v = Math.ceil(v0 / step) * step; v <= v1; v += step) out += `<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X - 10}" y="${y(v) + 5}" text-anchor="end">${num(v)}</text>`;
   const n = W < 340 ? 2 : W < 560 ? 3 : 6, long = t1 - t0 > 300 * DAY;
   for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); out += `<text x="${x(t)}" y="${H - 6}" text-anchor="${i ? i === n - 1 ? 'end' : 'middle' : 'start'}">${date(t, long ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'})}</text>`; }
-  out += `<path class="line" d="${days.map((d, i) => `${i ? 'L' : 'M'}${x(d.t).toFixed(1)} ${y(d.r).toFixed(1)}`).join('')}"/>`;
+  const line = days.map((d, i) => `${i ? 'L' : 'M'}${x(d.t).toFixed(1)} ${y(d.r).toFixed(1)}`).join('');
+  out += `<path class="area" d="${line}V${B}H${X}z"/><path class="line" d="${line}"/>`;
   const last = days.at(-1), peak = days.reduce((a, b) => b.r > a.r ? b : a);
   if (peak !== last && x(last.t) - x(peak.t) > 60) out += `<circle class="peak" cx="${x(peak.t)}" cy="${y(peak.r)}" r="5"/><text class="strong" x="${x(peak.t)}" y="${y(peak.r) - 12}" text-anchor="${x(peak.t) < X + 30 ? 'start' : 'middle'}">${num(peak.r)}</text>`;
   out += `<circle class="dot" cx="${x(last.t)}" cy="${y(last.r)}" r="6"/><text class="strong" x="${x(last.t) + 12}" y="${y(last.r) + 5}">${num(last.r)}</text><g id="cross"></g>`;
