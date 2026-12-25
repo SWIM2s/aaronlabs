@@ -89,7 +89,7 @@ async function drawMap(box,trips,when){
     tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,x-tip.offsetWidth/2))+'px';
     tip.style.top=(above>header+8?above:y+18)+'px';
   }
-  const hide=()=>{tip.hidden=true};
+  const hide=()=>{if(!tip.hidden)tip.hidden=true};
   dots.forEach((dot,i)=>{
     dot.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&choice.hidden)peek(stops[i])});
     dot.addEventListener('pointerleave',hide);

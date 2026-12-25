@@ -12,7 +12,7 @@
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/brand.js?v=6"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
-<link rel="stylesheet" href="travels.css?v=4">
+<link rel="stylesheet" href="travels.css?v=5">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -33,7 +33,7 @@
 
 <footer><div class="wrap"><span>aaronlab.de</span></div></footer>
 
-<script src="map.js?v=1"></script>
+<script src="map.js?v=2"></script>
 <script>
 const {el}=lab,$=id=>document.getElementById(id),list=$('trips');
 $('map').hidden=false;
@@ -67,27 +67,40 @@ function show(trips){
     }
     return row;
   }));
-  follow();
+  list.prepend(line);
+  // Also measures again when the map disappears or a font arrives
+  new ResizeObserver(measure).observe(document.body);
+  measure();
   drawMap($('map'),trips,when);
   openAddress();
 }
 
-// The line turns green up to the point the visitor has scrolled to
-let waiting=false;
+// The line turns green up to the point the visitor has scrolled to. It is one long line that only gets stretched, and all
+// sizes are measured beforehand, so scrolling leaves the browser almost nothing to do
+const line=el('li','line',el('span'));line.setAttribute('role','presentation');
+let rows=[],start=0,end=0,reached=-1,waiting=false;
+function measure(){
+  rows=[...list.querySelectorAll('.trip')];
+  if(!rows.length)return;
+  const tops=rows.map(row=>row.offsetTop);
+  start=list.getBoundingClientRect().top+scrollY;
+  end=document.documentElement.scrollHeight-innerHeight;
+  line.style.height=tops.at(-1)-tops[0]+'px';
+  rows.forEach((row,i)=>{row.top=tops[i]});
+  reached=-1;
+  follow();
+}
 function follow(){
   waiting=false;
   // Reading happens at 62% of the window height. Near the end of the page this moves to the bottom, so the last trip is reached too
-  const left=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY);
-  const reading=innerHeight*(1-.38*Math.min(1,left/innerHeight));
-  [...list.children].forEach((row,i)=>{
-    const top=row.getBoundingClientRect().top,length=row.offsetHeight;
-    row.classList.toggle('seen',i===0||top<reading);
-    row.style.setProperty('--seen',Math.min(1,Math.max(0,(reading-top)/length)));
-  });
+  const left=Math.max(0,end-scrollY),reading=scrollY-start+innerHeight*(1-.38*Math.min(1,left/innerHeight));
+  const length=rows.at(-1).top;
+  line.firstChild.style.transform=`scaleY(${length?Math.min(1,Math.max(0,reading/length)):0})`;
+  const now=Math.max(0,rows.findLastIndex(row=>row.top<reading));
+  if(now!==reached){reached=now;rows.forEach((row,i)=>row.classList.toggle('seen',i<=now))}
 }
-const soon=()=>{if(!waiting){waiting=true;requestAnimationFrame(follow)}};
-addEventListener('scroll',soon,{passive:true});
-addEventListener('resize',soon);
+addEventListener('scroll',()=>{if(!waiting&&rows.length){waiting=true;requestAnimationFrame(follow)}},{passive:true});
+addEventListener('resize',measure);
 
 lab.data('trips.json').then(show).catch(()=>{list.hidden=$('map').hidden=true;$('problem').hidden=false});
 </script>
