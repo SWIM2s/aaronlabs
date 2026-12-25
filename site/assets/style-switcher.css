@@ -1,29 +1,11 @@
-/* Preview only: the panel for trying out colours and fonts. Remove with style-switcher.js once a style is chosen. */
-#sw-open{position:fixed;z-index:20;right:20px;bottom:20px;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:26px;background:var(--ink);color:var(--page);font:600 1rem/1 var(--body);cursor:pointer}
-#sw-open i{width:14px;height:14px;border-radius:26%;background:var(--green)}#sw-open i+i{margin-left:-5px;background:var(--second)}
-#sw{position:fixed;z-index:21;right:20px;bottom:20px;width:340px;max-height:calc(100dvh - 40px);overflow:auto;padding:20px;border-radius:24px;background:var(--page);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 18px 50px rgb(0 0 0/.18);font:400 1rem/1.3 var(--body)}
-#sw fieldset{margin:0 0 16px;padding:0;border:0}
-#sw legend{padding:0 0 8px;font-weight:600}
-#sw .top{display:flex;justify-content:space-between;align-items:center;margin:-8px -8px 4px 0}
-#sw .top b{font-size:1.1rem}
-#sw .top button{min-width:64px;min-height:44px;border:0;border-radius:12px;background:none;color:inherit;font:600 1rem/1 var(--body);cursor:pointer}
-#sw label{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer}
-#sw label:hover{background:var(--panel)}
-#sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-#sw label:has(:checked){background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
-#sw label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
-#sw .dots{display:flex;gap:4px}#sw .dots i{width:20px;height:20px;border-radius:26%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
-#sw .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sw .modes legend{grid-column:1/-1}#sw .modes label{justify-content:center}
-#sw input[name=sw-look]~span{display:grid;gap:4px;padding:14px 0;width:100%}#sw small{color:var(--quiet);font-size:.9rem;line-height:1.3}
-#sw summary{display:flex;align-items:center;min-height:44px;margin-bottom:6px;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
-#sw .pick{margin-bottom:6px;color:var(--quiet);font-size:.95rem}
-#sw .pick b{color:var(--ink)}
-@media(max-width:760px){
-  #sw{left:0;right:0;bottom:0;width:auto;max-height:60dvh;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
-  #sw fieldset{margin-bottom:10px}#sw legend{padding-bottom:6px}
-  #sw .row:not(.modes){display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding:3px 16px;scrollbar-width:none}
-  #sw .row label{flex:none;background:var(--panel)}
-}
-/* While the panel is open, the page moves aside so every colour stays visible */
-@media(min-width:1000px){.sw-on body{padding-right:360px}}
-@media(max-width:760px){.sw-on body{padding-bottom:50dvh}}
+/* Preview only: the bar for comparing colour sets. Remove with style-switcher.js once one is chosen. */
+#sw{position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;width:max-content;max-width:calc(100% - 20px);margin:0;padding:6px;border:0;border-radius:20px;background:var(--ink)}
+#sw legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#sw label{position:relative;display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:14px;color:var(--page);font-weight:560;cursor:pointer}
+#sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#sw i{width:15px;height:15px;border-radius:26%}#sw i+i{margin:0 9px 0 3px}
+#sw label:has(:checked){background:var(--page);color:var(--ink)}
+#sw label:has(:focus-visible){outline:3px solid var(--warm);outline-offset:2px}
+@media(max-width:480px){#sw label{padding:0 9px;font-size:.95rem}#sw i{width:11px;height:11px}#sw i+i{margin:0 6px 0 2px}}
+/* On larger screens the bar sits in the empty middle of the header */
+@media(min-width:760px){#sw{top:12px;bottom:auto}}

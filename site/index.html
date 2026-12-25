@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="calm" data-scheme="leaf" data-mode="light" data-type="wide">
+<html lang="en" data-colors="tangerine">
 <head>
 <meta charset="utf-8">
 <title>Aaron's lab</title>
@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/lab.css?v=3">
-<link rel="stylesheet" href="assets/style-switcher.css?v=3">
-<script src="assets/style-switcher.js?v=3"></script>
+<link rel="stylesheet" href="assets/lab.css?v=4">
+<link rel="stylesheet" href="assets/style-switcher.css?v=4">
+<script src="assets/style-switcher.js?v=4"></script>
 <style>
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
 nav{display:flex;gap:clamp(16px,3vw,36px)}
@@ -22,58 +22,30 @@ nav a:hover{text-decoration:underline}
 #projects,#about{scroll-margin-top:24px}
 .run{display:grid;color:inherit;text-decoration:none}
 .run:hover .go{text-decoration-thickness:.16em}
-.figure{font-family:var(--head);font-stretch:var(--wide);font-weight:var(--weight);letter-spacing:-.025em;line-height:.9;font-variant-numeric:tabular-nums}
 .chart{position:relative;margin-right:4px}
 .chart svg{display:block;width:100%;overflow:visible}
-.chart path{fill:none;stroke:var(--second);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.chart b{position:absolute;font:600 1.05rem/1 var(--body);font-variant-numeric:tabular-nums}
+.chart path{fill:none;stroke:var(--line,var(--warm));stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart b{position:absolute;font:600 1.05rem/1 var(--font);font-variant-numeric:tabular-nums}
 #from{left:0;top:0}#to{right:0;bottom:0}
-dl{display:flex;flex-wrap:wrap;margin:0}dd,dt{margin:0}
-dl div{display:flex;flex-direction:column-reverse}dt{color:var(--quiet)}dd{font-variant-numeric:tabular-nums}
 #about span{color:var(--quiet)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 40px;padding-block:28px 96px}
 footer a{display:inline-grid;align-items:center;min-height:44px}
 
-/* Calm: small voice, wide margins, nothing boxed in */
-[data-look=calm] .hero{padding-block:clamp(56px,9vw,132px) clamp(40px,6vw,84px)}
-[data-look=calm] h1{font-size:calc(clamp(2.1rem,4.7vw,4rem)*var(--grow))}
-[data-look=calm] .hero p{margin-top:20px;font-size:clamp(1.05rem,1.4vw,1.2rem);color:var(--quiet)}
-[data-look=calm] :is(#projects,#about){padding-top:clamp(96px,13vw,184px)}
-[data-look=calm] h2{font:500 1.0625rem/1.5 var(--body);letter-spacing:0;color:var(--quiet);margin-bottom:28px}
-[data-look=calm] .run{grid-template-columns:1fr 1.5fr;gap:36px clamp(36px,8vw,120px);align-items:end}
-[data-look=calm] h3{font-size:calc(clamp(1.7rem,2.9vw,2.5rem)*var(--grow));margin-bottom:12px}
-[data-look=calm] .run p{margin-bottom:26px}
-[data-look=calm] .figure{display:none}
-[data-look=calm] .chart{padding-block:32px}
-[data-look=calm] .chart svg{height:clamp(120px,14vw,190px)}
-[data-look=calm] .chart path{stroke-width:2.5}
-[data-look=calm] dl{display:none}
-[data-look=calm] #about p{max-width:34ch;font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.4;letter-spacing:-.015em}
-[data-look=calm] footer{margin-top:clamp(96px,13vw,184px)}
+.hero{padding-block:clamp(56px,9vw,132px) clamp(40px,6vw,84px)}
+h1{font-size:calc(clamp(2.1rem,4.7vw,4rem))}
+.hero p{margin-top:20px;font-size:clamp(1.05rem,1.4vw,1.2rem);color:var(--quiet)}
+:is(#projects,#about){padding-top:clamp(96px,13vw,184px)}
+h2{font:500 1.0625rem/1.5 var(--font);letter-spacing:0;color:var(--quiet);margin-bottom:28px}
+.run{grid-template-columns:1fr 1.5fr;gap:36px clamp(36px,7vw,104px);align-items:end;padding:clamp(28px,5.4vw,76px);border-radius:24px;background:var(--panel)}
+h3{font-size:calc(clamp(1.7rem,2.9vw,2.5rem));margin-bottom:12px}
+.run p{margin-bottom:26px}
+.chart{padding-block:32px}
+.chart svg{height:clamp(120px,14vw,190px)}
+.chart path{stroke-width:4}
+#about p{max-width:34ch;font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.4;letter-spacing:-.015em}
+footer{margin-top:clamp(96px,13vw,184px)}
 
-/* Bold: huge type, one big number, edge to edge */
-[data-look=bold] .hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px 48px;padding-block:clamp(40px,6vw,88px) clamp(28px,3.4vw,48px)}
-[data-look=bold] h1{grid-column:1/-1;font-size:calc(clamp(3rem,10.6vw,9.6rem)*var(--grow))}
-[data-look=bold] .hero p{font-size:clamp(1.1rem,1.6vw,1.35rem);font-weight:600;color:var(--quiet)}
-[data-look=bold] #projects{width:100%;margin-top:clamp(80px,9vw,136px);padding:clamp(48px,7vw,112px) max(clamp(20px,4vw,56px),(100% - 1200px)/2);background:var(--panel)}
-[data-look=bold] #projects h2{display:none}
-[data-look=bold] .run{grid-template-columns:minmax(0,1fr);gap:clamp(24px,3vw,44px)}
-[data-look=bold] h3{font-size:calc(clamp(1.7rem,3vw,2.6rem)*var(--grow));margin-bottom:10px}
-[data-look=bold] .run .go{display:inline-grid;align-items:center;min-height:50px;margin-top:22px;padding:0 24px;border-radius:99px;background:var(--green);color:var(--on-green);text-decoration:none}
-[data-look=bold] .run:hover .go{text-decoration:underline}
-[data-look=bold] .figure{display:block;font-size:calc(clamp(6rem,24vw,21rem)*var(--grow));margin-left:-.04em}
-[data-look=bold] .chart svg{height:clamp(130px,19vw,270px)}
-[data-look=bold] .chart path{stroke-width:7}
-[data-look=bold] .chart{padding-top:30px}
-[data-look=bold] #to{display:none}
-[data-look=bold] dl{gap:24px clamp(36px,7vw,104px)}
-[data-look=bold] dd{font:700 clamp(1.7rem,3vw,2.6rem)/1.2 var(--body);letter-spacing:-.03em}
-[data-look=bold] #about{padding-top:clamp(80px,10vw,152px)}
-[data-look=bold] #about h2{display:none}
-[data-look=bold] #about p{max-width:22ch;font-weight:750;font-size:clamp(2rem,4.6vw,4.2rem);line-height:1.06;letter-spacing:-.045em}
-[data-look=bold] footer{margin-top:clamp(72px,9vw,136px)}
-
-@media(max-width:760px){[data-look] :is(.run,.hero){grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin:8px 0 0}}
+@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin:8px 0 0}}
 </style>
 </head>
 <body>
@@ -103,9 +75,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px}
       <p class="quiet-text" id="runtext">My best 5K, from June 2025 to October 2026.</p>
       <span class="go">Open the running dashboard</span>
     </div>
-    <strong class="figure" id="figure">26:46</strong>
     <div class="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div>
-    <dl id="facts"><div><dt>Total distance</dt><dd>198 km</dd></div><div><dt>Runs</dt><dd>28</dd></div><div><dt>Best 10K</dt><dd>1:00:42</dd></div></dl>
   </a>
 </section>
 
@@ -152,7 +122,7 @@ const layout=()=>{
   cv.style.height=size*rows+'px';cv.width=Math.round(W*d);cv.height=Math.round(size*rows*d);cx.setTransform(d,0,0,d,0,0);paint();
 };
 const paint=()=>{
-  const st=getComputedStyle(cv),read=n=>st.getPropertyValue(n).trim(),ink=read('--ink'),color=[,read('--tile'),read('--born'),read('--dot')],full=size*.84;
+  const st=getComputedStyle(cv),read=n=>st.getPropertyValue(n).trim(),ink=read('--ink'),color=[,read('--ink'),read('--green'),read('--warm')],full=size*.84;
   cx.clearRect(0,0,size*cols,size*rows);
   const tile=(x,y,s,color,a)=>{cx.save();cx.translate((x+.5)*size,(y+.5)*size);cx.rotate(-.14);cx.globalAlpha=a;cx.fillStyle=color;cx.beginPath();cx.roundRect(-s/2,-s/2,s,s,s*.26);cx.fill();cx.restore()};
   for(let i=0;i<cell.length;i++){const x=i%cols,y=(i-x)/cols;
@@ -175,7 +145,7 @@ const tick=t=>{
   paint();if(running||moving)wake();
 };
 const wake=()=>{frame||=requestAnimationFrame(tick)};
-$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Watch the colours: newborn tiles stand out from the ones that survived.'}label();wake()};
+$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Green tiles were just born. The dark ones survived the last step.'}label();wake()};
 $('reset').onclick=()=>{cols=0;steps=0;layout();$('note').textContent=HINT};
 let brush=null,prev=-1;
 const touch=e=>{
@@ -188,7 +158,7 @@ cv.addEventListener('pointermove',e=>{if(brush!==null)touch(e)});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>brush=null);
 const sizer=new ResizeObserver(()=>{if(Math.abs(cv.clientWidth-size*cols)>.5)layout()});
 layout();sizer.observe(cv);
-const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-scheme','data-mode']});
+const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-colors']});
 
 /* ---------- Running tile: reads the same data as the dashboard ---------- */
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -198,14 +168,12 @@ const showRuns=list=>{
   // list: [month, fastest 5 km in seconds]. Keep each new personal best.
   let best=Infinity;const line=list.map(([,s])=>best=Math.min(best,s)),hi=line[0],lo=best,y=s=>hi===lo?50:(hi-s)/(hi-lo)*100;
   $('line').setAttribute('d',line.map((s,i)=>i?`H${i/(line.length-1)*100}V${y(s)}`:`M0 ${y(s)}`).join(''));
-  $('from').textContent=mmss(hi);$('to').textContent=$('figure').textContent=mmss(lo);
+  $('from').textContent=mmss(hi);$('to').textContent=mmss(lo);
   $('runtext').textContent=`My best 5K, from ${month(list[0][0])} to ${month(list[line.indexOf(lo)][0])}.`;
 };
 // A saved copy, used only if the live data can't be loaded
 showRuns([['2025-06',1845],['2025-07',1927],['2025-07',1731],['2025-07',1791],['2025-07',1848],['2025-07',1997],['2025-08',1880],['2025-09',1667],['2025-09',1861],['2025-10',1792],['2025-10',1623],['2025-12',2039],['2026-03',1653],['2026-04',2059],['2026-04',1901],['2026-04',1859],['2026-04',1789],['2026-05',1668],['2026-08',1812],['2026-08',1898],['2026-09',1731],['2026-10',1606],['2026-11',1633],['2026-11',1611]]);
-fetch('/running/data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const l=d.runs.filter(r=>r[3]).map(r=>[String(r[0]),+r[3]]);if(l.length>1)showRuns(l);
-  const b=+d.best10k,p=n=>String(n).padStart(2,'0'),v=[Math.round(d.runs.reduce((n,r)=>n+ +r[1],0))+' km',d.runs.length,Math.floor(b/3600)+':'+p(Math.floor(b%3600/60))+':'+p(b%60)];
-  document.querySelectorAll('#facts dd').forEach((n,i)=>{if(i<2||b>=3600)n.textContent=v[i]})}).catch(()=>{});
+fetch('/running/data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const l=d.runs.filter(r=>r[3]).map(r=>[String(r[0]),+r[3]]);if(l.length>1)showRuns(l);}).catch(()=>{});
 
 }
 </script>
