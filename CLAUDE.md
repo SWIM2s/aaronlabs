@@ -10,7 +10,7 @@ This repository holds what is online at aaronlab.de. Read `README.md` first: it 
 4. **Only `site/` goes online.** Put website files there and everything else outside it, including notes, scripts, raw data and agent files.
 5. **Talk to Aaron in English and plain language**, even when a source or control panel is in German. Lead with the result and explain technical words.
 6. **Write numbers the European way, everywhere Aaron or a visitor reads them**: comma for decimals, point for thousands, so 1.234,5 and never 1,234.5. This covers pages, chart labels, tooltips and messages to Aaron. In JavaScript, use `toLocaleString('de-DE')` instead of `toFixed()` for visible numbers. Data files and code keep their normal format.
-7. **Every page follows the new look.** Aaron approved the look of the new home page on 25 December 2026 and wants `/running` and `/chess` redesigned to match it. Keep them simplistic. They share its light and dark switch, menu and footer. Show a redesign on lab.aaronlab.de first; it goes live after Aaron's yes.
+7. **Follow `BRAND.md` for everything a visitor sees.** Aaron approved this look on 25 December 2026 and wants `/running` and `/chess` redesigned to match it, and kept simplistic. Use the shared files `site/assets/brand.css` and `site/assets/brand.js`; do not copy them, and do not invent new colours, fonts or parts. Show a redesign on lab.aaronlab.de first; it goes live after Aaron's yes. `site/assets/lab.css` and Mona Sans belong to the old look and go away once no page uses them.
 
 ## Who does what
 
