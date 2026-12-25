@@ -1,0 +1,83 @@
+/* The coaching desk. Colours, fonts and buttons come from brand.css. */
+main{padding-block:clamp(48px,6vw,96px) clamp(80px,9vw,136px)}
+h1{font-size:clamp(2.5rem,4.6vw,4.4rem);overflow-wrap:anywhere;hyphens:auto}
+h2{font-size:clamp(1.9rem,2.8vw,2.7rem)}
+.ask{display:grid;grid-template-columns:1fr 1.15fr;gap:44px clamp(40px,8vw,130px)}
+.ask>div:first-child{position:sticky;top:132px;align-self:start}
+.ask .quiet{max-width:40ch;margin-top:20px;font-size:clamp(1.12rem,1.4vw,1.28rem);line-height:1.5}
+.ask .quiet.small{font-size:1rem}
+.answered{margin-top:22px}
+.answered a{display:inline-grid;align-items:center;min-height:44px;color:var(--leaf-text);font-weight:500;text-underline-offset:.3em}
+.list{margin-top:clamp(72px,8vw,120px)}
+.list>h2{margin-bottom:22px}
+
+/* Form */
+form{display:grid;justify-items:start;gap:30px}
+.field{width:100%;margin:0;padding:0;border:0}
+.field label,.field legend{display:block;padding:0;font-weight:500}
+.field small,.rows small,.files small,.picked small{color:var(--quiet);font-size:1rem}
+.field>small{display:block;line-height:1.4}
+input:not([type=radio],[type=file],[type=hidden]),textarea{display:block;width:100%;min-height:52px;margin-top:10px;padding:12px 16px;border:1px solid var(--shade);border-radius:12px;background:var(--band);color:var(--ink);font:inherit;appearance:none}
+textarea{resize:vertical;line-height:1.5}
+input[type=date]{max-width:260px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:grid;align-items:center;min-height:48px;padding:8px 18px;border:1px solid var(--shade);border-radius:12px;font-weight:400;line-height:1.3}
+.chips input:checked+span{border-color:var(--button);background:var(--button);color:var(--on-button)}
+.chips input:focus-visible+span,.drop input:focus-visible+span{outline:2px solid var(--leaf);outline-offset:3px}
+.drop{position:relative;margin-top:10px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop span{display:grid;place-items:center;min-height:92px;padding:14px;border:1px dashed var(--shade);border-radius:12px;color:var(--quiet);text-align:center}
+.picked,.files,.rows{margin:0;padding:0;list-style:none}
+.picked li:not(.notice){display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.picked button,.plain button{min-height:44px;padding:0;border:0;background:none;color:var(--quiet);font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+button.button{font:500 1.125rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
+button.button.line{font-size:1rem}
+.button[aria-disabled]{opacity:.6}
+.notice{width:100%;padding:14px 0 14px 18px;border-left:3px solid var(--clay)}
+.notice[role=status]{border-color:var(--leaf)}
+
+/* Lists of questions */
+.rows{border-bottom:1px solid var(--line)}
+.rows a{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;border-top:1px solid var(--line);text-decoration:none}
+.rows b{display:block;font-weight:500;overflow-wrap:anywhere}
+.rows small{display:block}
+.when{flex:none;text-align:right}
+.desk .rows{margin-top:44px}
+.desk>.quiet{margin-top:20px}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.list summary{display:flex;align-items:baseline;gap:14px;min-height:44px}
+.list summary h2{text-decoration:underline;text-decoration-color:var(--shade);text-decoration-thickness:1px;text-underline-offset:.2em}
+.list details .rows{margin-top:22px}
+
+/* One question */
+.ticket,.reply,main>.notice{max-width:860px}
+.back{display:inline-grid;align-items:center;min-height:44px;margin-bottom:16px;color:var(--quiet);text-underline-offset:.25em}
+.ticket>.quiet{margin-top:16px}
+.ticket>.notice{margin-top:28px}
+.talk{margin-top:44px}
+article{padding:32px 0 36px;border-top:1px solid var(--line)}
+article h3{margin-top:26px;font-size:1.45rem}
+.who{color:var(--quiet)}
+.who b{margin-right:6px;color:var(--ink);font-weight:500}
+.answer .who b{color:var(--leaf-text)}
+.prose{max-width:62ch;margin-top:10px;white-space:pre-line;overflow-wrap:anywhere}
+.files{margin-top:22px}
+.files a{display:inline-grid;align-items:center;min-height:44px;text-underline-offset:.25em;overflow-wrap:anywhere}
+article .notice{margin-top:22px}
+.reply{padding-top:40px;border-top:1px solid var(--line)}
+.reply h2+form{margin-top:14px}
+.reply form.buttons{display:flex;align-items:start;margin-top:28px}
+.reply>form.buttons:first-child{margin:0 0 12px}
+.reply details form{margin-top:30px}
+.delete p{max-width:34ch;margin:16px 0}
+.plain{display:flex;align-items:center;gap:24px}
+
+@media(hover:hover){
+  .rows a:hover b{text-decoration:underline;text-decoration-color:var(--shade);text-underline-offset:.3em}
+  .chips label:hover input:not(:checked)+span,.drop:hover span{background:var(--button-2);color:var(--ink)}
+}
+@media(max-width:1020px){.ask{grid-template-columns:1fr}.ask>div:first-child{position:static}}
+@media(max-width:640px){.rows a{gap:16px}.ask>form>.button{width:100%;text-align:center}}
