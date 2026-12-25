@@ -30,7 +30,7 @@ CLASSES = ['rapid', 'blitz', 'bullet', 'daily']
 ENDINGS = ['checkmated', 'resigned', 'timeout', 'abandoned', 'draw']
 CHECK_FROM = '2025-01-01'  # older games keep their result, but are not checked by the engine
 NODES = 25_000             # per position. Changing this makes old and new games hard to compare
-PUZZLE_NODES = 400_000
+PUZZLE_NODES = 60_000      # per possible move
 PUZZLES = 12
 BLUNDER = 15               # a move that costs this many points of winning chance (0 to 100)
 WORKERS = os.cpu_count() or 2
@@ -203,23 +203,26 @@ def check(game):
 
 
 def puzzle(candidate):
-    """Looks longer at a position where I went wrong, and keeps it if there is a clear better move."""
-    end, ply, fen, played, before, after = candidate
+    """Rates every move in a position where I went wrong, and keeps it if there is a clear better move."""
+    end, ply, fen, played, _, _ = candidate
     board = chess.Board(fen)
+    count = board.legal_moves.count()
     with chess.engine.SimpleEngine.popen_uci(ENGINE) as engine:
-        lines = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES), multipv=4)
-        top = chance(lines[0]['score'], board.turn)
-        good = [line['pv'][0] for line in lines if top - chance(line['score'], board.turn) <= 5]
-        board.push_uci(played)
-        reply = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES))
-        now = chance(reply['score'], not board.turn)
-        answer = board.san(reply['pv'][0]) if reply.get('pv') else ''
-        board.pop()
+        lines = engine.analyse(board, chess.engine.Limit(nodes=PUZZLE_NODES * count), multipv=count)
+    lines = {line['pv'][0].uci(): (chance(line['score'], board.turn), line['pv']) for line in lines}
+    top = max(value for value, _ in lines.values())
+    good = [uci for uci, (value, _) in lines.items() if top - value <= 5]
+    now, line = lines[played]
     if len(good) > 2 or top - now < 25:
         return None
-    return {'day': day(end), 'fen': fen, 'move': ply // 2 + 1, 'played': [played, board.san(chess.Move.from_uci(played))],
-            'good': [[m.uci(), board.san(m)] for m in good], 'reply': answer,
-            'before': round(top), 'after': round(now), 'legal': [m.uci() for m in board.legal_moves]}
+
+    def named(uci):
+        return [uci, board.san(chess.Move.from_uci(uci))]
+    after = board.copy()
+    after.push(line[0])
+    return {'day': day(end), 'fen': fen, 'move': ply // 2 + 1, 'played': named(played), 'good': [named(m) for m in good],
+            'reply': after.san(line[1]) if len(line) > 1 else '', 'before': round(top), 'after': round(now),
+            'moves': {uci: round(value) for uci, (value, _) in lines.items()}}
 
 
 def day(stamp):
