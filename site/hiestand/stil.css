@@ -24,7 +24,9 @@ h3 { font-size: 1.625rem; font-weight: 420; line-height: 1.2; }
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--citrin); outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ring, var(--lapis)); outline-offset: 4px; }
+.kontakt, .fuss, .offen { --ring: var(--citrin); }
+.nachricht { --ring: var(--lapis); }
 section { scroll-margin-top: 0; }
 .kapitel, .klein-titel, .beruf { font-weight: 560; }
 .kapitel { margin-bottom: 1rem; }
@@ -53,7 +55,7 @@ section { scroll-margin-top: 0; }
 h1 { margin: .5rem 0 2rem -.05em; font-size: clamp(4rem, 10.4vw, 10rem); line-height: .86; letter-spacing: -.035em; }
 h1 span { display: block; }
 .leitsatz { max-width: 26rem; margin-bottom: 2rem; font-size: 1.4375rem; line-height: 1.4; }
-.collier { position: absolute; top: 0; right: -4%; width: 60%; height: 100%; }
+.collier { position: absolute; top: 0; right: -4%; width: 62%; height: 100%; }
 .reif { position: absolute; inset: 0 0 auto; width: 100%; height: 26%; overflow: visible; fill: none; }
 .reif path { stroke: var(--gold); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .reif .glanz { stroke: #f3d48c; stroke-width: 1; }
@@ -176,7 +178,7 @@ dialog { border: 0; padding: 0; color: inherit; }
 .lupe p { position: absolute; left: var(--rand); top: 1.5rem; font-size: 1.25rem; }
 .lupe img { width: min(100vw, 60rem, calc((100dvh - 9.5rem) * var(--v))); height: auto; }
 .rund { position: absolute; width: 3.25rem; height: 3.25rem; font-size: 1.5rem; line-height: 1; background: var(--lapis); color: #fff; border-radius: 52% 48% 45% 55% / 48% 55% 45% 52%; }
-.rund:disabled { visibility: hidden; }
+.rund[aria-disabled=true] { opacity: .25; cursor: default; }
 .zu { right: var(--rand); top: .9rem; }
 .vor { left: var(--rand); bottom: 1rem; }
 .nach { right: var(--rand); bottom: 1rem; }
@@ -188,7 +190,7 @@ dialog { border: 0; padding: 0; color: inherit; }
 .recht-raster { display: grid; grid-template-columns: 15rem minmax(0, 42rem); gap: 3rem clamp(2rem, 7vw, 7rem); }
 .recht aside nav { position: sticky; top: 2rem; display: grid; justify-items: start; gap: .6rem; }
 .recht section { margin-bottom: 3.5rem; scroll-margin-top: 2rem; }
-.recht h2 { margin-bottom: 1.1rem; font-size: 2.25rem; font-weight: 320; line-height: 1.12; }
+.recht h2 { margin-bottom: 1.1rem; font-size: 2.25rem; font-weight: 320; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
 .recht h3 { margin: 1.75rem 0 .5rem; }
 .recht section p, .recht address { margin-bottom: 1rem; font-style: normal; overflow-wrap: anywhere; }
 .recht .note { margin: 2rem 0; padding: 1.75rem 2rem 2rem; background: var(--citrin); clip-path: polygon(0 0, 100% 3%, 99% 100%, 1% 97%); }
@@ -233,7 +235,7 @@ dialog { border: 0; padding: 0; color: inherit; }
   .kontakt dl div { grid-template-columns: 6.5rem 1fr; }
   .schau-bilder { gap: .5rem; }
   .schau-bilder button { flex-basis: calc(var(--v) * 8.4rem); max-width: 100%; }
-  .recht-raster { grid-template-columns: 1fr; }
+  .recht-raster { grid-template-columns: minmax(0, 1fr); }
   .recht aside nav { position: static; }
   .recht .kopf { white-space: nowrap; font-size: 1rem; }
   .recht .marke { gap: .5rem; font-size: 1rem; }

@@ -7,6 +7,7 @@ const kopf = $('kopf'), menueknopf = $('menueknopf');
 function menue(offen) {
   kopf.classList.toggle('offen', offen);
   document.body.classList.toggle('fest', offen);
+  $('main').inert = offen;
   menueknopf.setAttribute('aria-expanded', offen);
 }
 menueknopf.addEventListener('click', () => menue(!kopf.classList.contains('offen')));
@@ -141,8 +142,8 @@ function blaettere(i) {
   bild.style.setProperty('--v', (b / h).toFixed(3));
   bild.src = pfad(aktuell, i);
   bild.alt = `${aktuell.titel} – Bild ${i + 1}`;
-  $('lupe-vor').disabled = i === 0;
-  $('lupe-nach').disabled = i === aktuell.bilder.length - 1;
+  $('lupe-vor').setAttribute('aria-disabled', i === 0);
+  $('lupe-nach').setAttribute('aria-disabled', i === aktuell.bilder.length - 1);
 }
 $('lupe-zu').addEventListener('click', () => lupe.close());
 $('lupe-vor').addEventListener('click', () => blaettere(stelle - 1));
