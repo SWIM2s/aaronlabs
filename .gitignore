@@ -1,2 +1,5 @@
 # Data of the coaching desk. It belongs on the server only
 /site/abitur/private/
+# The writing space: its documents belong on the server only, its building parts are downloaded
+/site/write/private/
+/tools/write-engine/node_modules/

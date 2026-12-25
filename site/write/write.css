@@ -1,0 +1,92 @@
+/* The writing space at /write/. Colours, fonts, buttons and tabs come from brand.css */
+#home{display:flex;flex-direction:column;min-height:100dvh}
+#home main{flex:1}
+.start{padding-block:clamp(56px,7.5vw,112px) clamp(80px,9vw,136px)}
+.start>.quiet{max-width:46ch;margin-top:24px}
+button.button{font:500 1.06rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
+button.button:disabled,.tool:disabled{opacity:.55;cursor:default}
+.plain{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+
+/* The list */
+.documents{margin:clamp(44px,4.6vw,68px) 0 0;padding:0;list-style:none}
+.documents:empty{display:none}
+.documents li{border-top:1px solid var(--line)}
+.documents li:last-child{border-bottom:1px solid var(--line)}
+.documents a{display:flex;align-items:baseline;justify-content:space-between;gap:6px 32px;padding:24px 0;text-decoration:none}
+.documents .fig{font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.25;overflow-wrap:anywhere}
+.documents .quiet{flex:none;font-size:1rem}
+
+/* The desk: text at the left, finished pages at the right */
+.desk{position:fixed;inset:var(--from,0) 0 auto;height:var(--tall,100dvh);display:grid;grid-template:"top top" auto "tools pages" auto "text pages" minmax(0,1fr) "note pages" auto/minmax(0,1fr) minmax(0,1fr);background:var(--page)}
+.top{grid-area:top;display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.top .button{min-height:44px;padding:0 20px}
+.top .tabs{display:none}
+.name{flex:1;display:flex;align-items:baseline;gap:14px}
+.name h1{overflow:hidden;font-size:1.3rem;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.015em}
+.name .quiet{flex:none;font-size:.98rem}
+.tool{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.tool svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.letter{font:600 1.3rem/1 "Source Serif",Georgia,serif;font-variation-settings:"opsz" 20}
+i.letter{font-style:italic}
+.tools{grid-area:tools;display:flex;gap:4px;padding:8px 14px}
+.more{position:relative}
+.sheet{position:absolute;z-index:3;top:calc(100% + 8px);right:0;display:grid;width:200px;padding:6px;border-radius:14px;background:var(--button-2)}
+.sheet button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 1rem/1 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
+.note{grid-area:note;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;margin:0 14px 14px;padding:8px 18px;border-radius:12px;background:var(--band);font-size:1rem;line-height:1.4}
+.note span{flex:1 1 24ch;padding:6px 0}
+
+.pages{grid-area:pages;overflow:auto;padding:clamp(18px,2.4vw,36px);background:var(--band);overscroll-behavior:contain;position:relative}
+.pages:focus-visible{outline-offset:-2px}
+.sheet-of-paper{max-width:900px;margin:0 auto clamp(14px,1.6vw,24px);background:var(--window)}
+.sheet-of-paper canvas{display:block;width:100%;height:100%}
+#progress{max-width:34ch;margin:18vh auto 0}
+
+/* The text */
+.text{grid-area:text;overflow:hidden}
+.text .cm-editor{height:100%;outline:none;color:var(--ink)}
+.text .cm-scroller{overflow:auto;overscroll-behavior:contain;font:400 1.125rem/1.65 Figtree,system-ui,sans-serif}
+.text .cm-content{max-width:46rem;margin-inline:auto;padding:14px 24px 40vh;caret-color:var(--leaf)}
+.text .cm-line{padding:0}
+.text .cm-cursor{border-left:2px solid var(--leaf)}
+.text .cm-placeholder{color:var(--quiet)}
+.text .cm-editor .cm-selectionBackground,.text .cm-editor.cm-focused>.cm-scroller>.cm-selectionLayer .cm-selectionBackground{background:color-mix(in srgb,var(--leaf) 32%,transparent)}
+.t-title,.t-section,.t-part{font-family:"Source Serif",Georgia,serif;font-variation-settings:"opsz" 20;font-weight:500;letter-spacing:-.02em}
+.t-title{font-size:2rem;line-height:1.25}.t-section{font-size:1.5rem;line-height:1.4}.t-part{font-size:1.22rem}
+.t-strong{font-weight:650}.t-em{font-style:italic}
+.t-math{color:var(--leaf-text)}.t-code,.t-raw{color:var(--clay-text)}
+.t-sign,.t-comment{color:var(--quiet)}
+/* Find, opened with Cmd+F */
+.text .cm-panels{border:0;background:var(--band);color:var(--ink)}
+.text .cm-panel.cm-search{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 48px 10px 14px;font:400 1rem/1.3 Figtree,system-ui,sans-serif}
+.text .cm-search br,.text .cm-search label{display:none}
+.text .cm-search .cm-textfield{flex:1 1 140px;min-height:40px;margin:0;padding:0 12px;border:1px solid var(--shade);border-radius:9px;background:var(--page);color:var(--ink);font:inherit}
+.text .cm-search .cm-button{min-height:40px;margin:0;padding:0 12px;border:0;border-radius:9px;background:var(--button-2);color:var(--ink);font:500 1rem/1 Figtree,system-ui,sans-serif;text-transform:capitalize}
+.text .cm-search [name=select]{display:none}
+.text .cm-panel.cm-search [name=close]{top:10px;right:8px;width:36px;height:40px;color:var(--ink);font-size:1.4rem}
+.text .cm-searchMatch{background:color-mix(in srgb,var(--clay) 35%,transparent)}
+.text .cm-searchMatch-selected{background:color-mix(in srgb,var(--clay) 65%,transparent)}
+
+@media(hover:hover){
+  .tool,.sheet button{transition:background-color .2s}
+  .tool:hover{background:var(--button-2)}
+  .sheet button:hover{background:var(--card)}
+  .documents a:hover .fig{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+}
+/* On a phone: either the text or the pages, and the tools above the keyboard */
+@media(max-width:860px){
+  .desk{grid-template:"top" auto "body" minmax(0,1fr) "note" auto "tools" auto/minmax(0,1fr)}
+  .text,.pages{grid-area:body}
+  .desk[data-show=text] .pages,.desk[data-show=pages] .text,.desk[data-show=pages] .tools{display:none}
+  .top{gap:8px;padding-block:8px}
+  .top .tabs{display:inline-flex;padding:0;margin-right:auto}
+  .top .tabs button{min-height:44px;padding:0 16px;font-size:1.02rem}
+  .top .button{padding:0 16px}
+  .name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tools{justify-content:space-between;gap:0;padding:4px max(4px,env(safe-area-inset-left)) 4px;border-top:1px solid var(--line)}
+  .pages{padding:12px}
+  .note{margin:0 10px 10px}
+  .text .cm-content{padding-inline:20px}
+  .t-title{font-size:1.75rem}
+  .documents a{flex-direction:column;padding:18px 0}
+}
+@media(max-width:860px) and (display-mode:standalone){.tools{padding-bottom:env(safe-area-inset-bottom)}}

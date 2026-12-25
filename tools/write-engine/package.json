@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Builds the ready-made parts of site/write/engine. Run build.sh after changing a version.",
+  "dependencies": {
+    "@codemirror/commands": "6.x",
+    "@codemirror/language": "6.x",
+    "@codemirror/search": "6.x",
+    "@codemirror/state": "6.x",
+    "@codemirror/view": "6.x",
+    "@lezer/highlight": "1.x",
+    "@myriaddreamin/typst-ts-renderer": "0.7.0",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "esbuild": "0.x"
+  }
+}
