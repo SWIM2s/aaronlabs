@@ -28,7 +28,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .show{display:grid;grid-template-columns:3.4fr 1fr;gap:clamp(12px,1.4vw,20px)}
 .show .stage{padding:clamp(14px,2.6vw,40px)}
 .show .window{padding:clamp(16px,2.2vw,32px)}
-.show .photo{background-position:26% 50%}
+.show .photo{background-position:49% 50%}
 .rating{position:relative}
 .rating svg{width:100%;height:clamp(250px,29vw,390px);overflow:visible;touch-action:pan-y}
 .rating text{font:400 .875rem Figtree,system-ui,sans-serif;fill:var(--quiet)}
@@ -125,7 +125,7 @@ footer p+p{margin-top:10px}
 @media(max-width:1300px){.hero{grid-template-columns:1.15fr 1fr;column-gap:48px}}
 @media(max-width:1020px){
   .hero,.two{grid-template-columns:1fr}.two>div:first-child{position:static}
-  .show{grid-template-columns:1fr}.show .pic{height:220px}.show .photo{background-position:50% 62%}
+  .show{grid-template-columns:1fr}.show .pic{height:300px}.show .photo{background-position:50% 50%}
   .split,.pairs{grid-template-columns:minmax(0,1fr)}
   .play{justify-self:start}
 }
