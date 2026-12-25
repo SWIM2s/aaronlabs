@@ -1,0 +1,30 @@
+/* Only what the travel page needs on top of brand.css */
+
+.trips{--rail:clamp(38px,4.6vw,72px);--dot:16px;min-height:80vh;margin-block:0;padding:0 0 clamp(80px,9vw,136px);list-style:none}
+.trip{position:relative;display:grid;grid-template-columns:1fr 1.7fr;gap:28px clamp(40px,6vw,96px);padding:0 0 clamp(80px,9vw,136px) var(--rail)}
+.trip:last-child{padding-bottom:0}
+
+/* The line, and on top of it the part already read */
+.trip::before,.trip::after{content:"";position:absolute;left:calc(var(--dot)/2 - 1px);top:14px;width:2px;height:100%;background:var(--line)}
+.trip::after{background:var(--leaf);transform:scaleY(var(--seen,0));transform-origin:top}
+.trip:last-child::before,.trip:last-child::after{display:none}
+
+/* The dot sits level with the date */
+.words::before{content:"";position:absolute;z-index:1;left:0;top:6px;width:var(--dot);aspect-ratio:1;border-radius:50%;background:var(--mute);box-shadow:0 0 0 6px var(--page);transition:background-color .2s}
+.seen .words::before{background:var(--leaf)}
+
+.words{max-width:46ch}
+.date{font-size:1.02rem;line-height:28px}
+.words h2{margin:10px 0 14px;font-size:clamp(1.9rem,2.7vw,2.7rem);line-height:1.12}
+
+/* One picture is wide, two stand side by side */
+.photos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,1.2vw,18px);align-self:start}
+.photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:clamp(18px,2.6vw,38px);background:var(--band)}
+.photos img:only-child{aspect-ratio:8/5}
+
+@media(max-width:1020px){.trip{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .trips{--rail:34px;--dot:14px}
+  .words::before{top:7px}
+}
+@media(prefers-reduced-motion:reduce){.words::before{transition:none}}

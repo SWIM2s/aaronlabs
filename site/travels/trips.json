@@ -1,0 +1,38 @@
+[
+  {
+    "example": true,
+    "from": "2026-08",
+    "title": "A week by the sea",
+    "text": "Two or three short sentences go here. What it was like, and the one thing worth remembering.",
+    "photos": [
+      {"file": "example-coast.jpg", "alt": "Example picture: small white houses above a sandy coast"},
+      {"file": "example-boat.jpg", "alt": "Example picture: a sailing boat with a red hull"}
+    ]
+  },
+  {
+    "example": true,
+    "from": "2026-06",
+    "title": "A weekend in the city",
+    "text": "A short trip needs only one picture and one sentence.",
+    "photos": [
+      {"file": "example-city.jpg", "alt": "Example picture: a dense city around a small green park"}
+    ]
+  },
+  {
+    "example": true,
+    "from": "2026-03",
+    "title": "A big moment",
+    "text": "Something that mattered can stand here without a picture, such as a race, a concert or a move."
+  },
+  {
+    "example": true,
+    "from": "2025-12",
+    "to": "2026-01",
+    "title": "New Year in the mountains",
+    "text": "A trip that starts in one month and ends in the next shows both.",
+    "photos": [
+      {"file": "example-peaks.jpg", "alt": "Example picture: a row of snowy mountains"},
+      {"file": "example-hut.jpg", "alt": "Example picture: a small hut with a red roof below the mountains"}
+    ]
+  }
+]

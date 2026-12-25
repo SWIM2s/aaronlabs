@@ -7,6 +7,7 @@ The source of https://aaronlab.de.
 | `site/` | **Everything in here is online**, at the same path. Nothing outside it is copied to the website. |
 | `site/running/` | https://aaronlab.de/running/, the running dashboard |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
+| `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
 | `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
@@ -48,6 +49,17 @@ Games stay checked once they are in the file, so a run only takes a minute or tw
 
 chess.com asks others not to copy its board colours, pieces, sounds or move symbols.
 
+## How the travel page is updated
+
+`site/travels/trips.json` lists the trips, in any order; the page sorts them with the latest first. Each trip has:
+
+- `from`, and `to` if it ended in another month, written `2026-08`
+- `title` and `text`: a short name and one or two sentences
+- `photos`: none, one or two, each with a `file` in `site/travels/photos/` and an `alt` text that says what it shows. `focus`, for example `50% 20%`, moves the visible part when the page crops a picture
+- `example: true` for a made-up trip. It is marked as an example on the page
+
+Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
+
 ## Privacy
 
-This repository and its logs are public. Never add exact dates or times of runs, routes, places, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals.
+This repository and its logs are public. Never add exact dates or times of runs, routes, places, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.

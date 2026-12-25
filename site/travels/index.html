@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Aaron's travels</title>
+<meta name="description" content="Places I've been, the latest trip first.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Remove this line once the example trips are gone -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/brand.js?v=4"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=6">
+<link rel="stylesheet" href="travels.css?v=1">
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+
+<main>
+<section class="wrap hero">
+  <h1>Places I’ve been</h1>
+  <p class="quiet" id="intro">The latest trip comes first. Scroll down to go back in time.</p>
+</section>
+
+<ol class="wrap trips" id="trips"></ol>
+<p class="wrap quiet" id="problem" hidden>The trips could not be loaded. Please try again later.</p>
+<noscript><p class="wrap quiet">This page needs JavaScript to show the trips.</p></noscript>
+</main>
+
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
+
+<script>
+const {el}=lab,$=id=>document.getElementById(id),list=$('trips');
+
+// August 2026, June to July 2026, December 2025 to January 2026
+function when({from,to}){
+  const [year,month]=from.split('-'),name=m=>new Date(2000,m-1).toLocaleDateString('en',{month:'long'});
+  if(!to||to===from)return `${name(month)} ${year}`;
+  const [lastYear,lastMonth]=to.split('-');
+  return `${name(month)}${year===lastYear?'':' '+year} to ${name(lastMonth)} ${lastYear}`;
+}
+
+function show(trips){
+  const end=t=>t.to||t.from;
+  trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
+  if(trips.some(t=>t.example))$('intro').textContent='These trips are examples to show the design. My real ones will follow.';
+  list.append(...trips.map((t,i)=>{
+    const words=el('div','words',el('p','quiet date',(t.example?'Example, ':'')+when(t)),el('h2','',t.title),el('p','quiet',t.text));
+    const row=el('li','trip',words);
+    if(t.photos?.length){
+      row.append(el('div','photos',...t.photos.slice(0,2).map(p=>{
+        const img=el('img');
+        img.loading=i?'lazy':'eager';img.decoding='async';img.alt=p.alt;img.src='photos/'+p.file;
+        if(p.focus)img.style.objectPosition=p.focus;
+        return img;
+      })));
+    }
+    return row;
+  }));
+  follow();
+}
+
+// The line turns green up to the point the visitor has scrolled to
+let waiting=false;
+function follow(){
+  waiting=false;
+  const rows=[...list.children],reading=innerHeight*.62;
+  const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
+  rows.forEach((row,i)=>{
+    const top=row.getBoundingClientRect().top,length=row.offsetHeight;
+    row.classList.toggle('seen',i===0||atEnd||top<reading);
+    row.style.setProperty('--seen',atEnd?1:Math.min(1,Math.max(0,(reading-top)/length)));
+  });
+}
+const soon=()=>{if(!waiting){waiting=true;requestAnimationFrame(follow)}};
+addEventListener('scroll',soon,{passive:true});
+addEventListener('resize',soon);
+
+lab.data('trips.json').then(show).catch(()=>{list.hidden=true;$('problem').hidden=false});
+</script>
+</body>
+</html>
