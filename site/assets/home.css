@@ -13,6 +13,9 @@
 /* Projects: one large picture each */
 #projects{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px);padding-top:clamp(20px,3vw,48px)}
 #projects .pic{height:clamp(420px,46vw,660px)}
+/* Three projects: three columns; on a tablet the newest is wide, on top */
+@media(min-width:1021px){#projects:has(.pic:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}#projects:has(.pic:nth-child(3):last-child) .pic{height:clamp(420px,40vw,600px)}}
+@media(max-width:1020px){#projects .pic:first-child:nth-last-child(odd){grid-column:1/-1}}
 #projects .pic .fig{font-size:clamp(2.1rem,3.3vw,3.1rem)}
 #projects .pic small{font-size:1.125rem}
 
