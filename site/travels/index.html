@@ -23,9 +23,9 @@
   <p class="quiet" id="intro">The latest trip comes first. Scroll down to go back in time.</p>
 </section>
 
+<noscript><p class="wrap quiet">This page needs JavaScript to show the trips.</p></noscript>
 <ol class="wrap trips" id="trips"></ol>
 <p class="wrap quiet" id="problem" hidden>The trips could not be loaded. Please try again later.</p>
-<noscript><p class="wrap quiet">This page needs JavaScript to show the trips.</p></noscript>
 </main>
 
 <footer><div class="wrap"><span>aaronlab.de</span></div></footer>
@@ -44,6 +44,7 @@ function when({from,to}){
 function show(trips){
   const end=t=>t.to||t.from;
   trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
+  if(!trips.length)$('intro').textContent='My first trips will appear here soon.';
   if(trips.some(t=>t.example))$('intro').textContent='These trips are examples to show the design. My real ones will follow.';
   list.append(...trips.map((t,i)=>{
     const words=el('div','words',el('p','quiet date',(t.example?'Example, ':'')+when(t)),el('h2','',t.title),el('p','quiet',t.text));
@@ -65,12 +66,13 @@ function show(trips){
 let waiting=false;
 function follow(){
   waiting=false;
-  const rows=[...list.children],reading=innerHeight*.62;
-  const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
-  rows.forEach((row,i)=>{
+  // Reading happens at 62% of the window height. Near the end of the page this moves to the bottom, so the last trip is reached too
+  const left=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY);
+  const reading=innerHeight*(1-.38*Math.min(1,left/innerHeight));
+  [...list.children].forEach((row,i)=>{
     const top=row.getBoundingClientRect().top,length=row.offsetHeight;
-    row.classList.toggle('seen',i===0||atEnd||top<reading);
-    row.style.setProperty('--seen',atEnd?1:Math.min(1,Math.max(0,(reading-top)/length)));
+    row.classList.toggle('seen',i===0||top<reading);
+    row.style.setProperty('--seen',Math.min(1,Math.max(0,(reading-top)/length)));
   });
 }
 const soon=()=>{if(!waiting){waiting=true;requestAnimationFrame(follow)}};
