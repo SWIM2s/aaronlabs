@@ -208,13 +208,14 @@ Use one `.band` or one `.stage` to mark the most important section, not several.
 
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, deep greens, clay red and warm wood.
 - Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). Save them as variables in `brand.css`, like `--track`.
+- **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
 - No stock photos, no real people, no text inside pictures, no pictures of other brands' products.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
 
 ## 8. Movement
 
 - Movement answers something the visitor did: a menu that opens, a tab, a hover. One exception: list items light up softly as they scroll into view.
-- Opening and closing takes 0.5 s with `cubic-bezier(.2,.8,.2,1)`. Colour changes take 0.2 s. Things that arrive together follow each other by 0.07 s.
+- Opening and closing takes 0.5 s with `cubic-bezier(.2,.8,.2,1)`. Colour changes take 0.2 s. On the home page, night fades to day in 0.9 s when the look changes. Things that arrive together follow each other by 0.07 s.
 - Nothing bounces, spins, loops or counts up.
 - All movement is off under `prefers-reduced-motion: reduce`.
 
