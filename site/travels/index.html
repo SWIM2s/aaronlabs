@@ -12,7 +12,7 @@
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/brand.js?v=4"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=6">
-<link rel="stylesheet" href="travels.css?v=1">
+<link rel="stylesheet" href="travels.css?v=2">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -45,12 +45,12 @@ function show(trips){
   const end=t=>t.to||t.from;
   trips.sort((a,b)=>end(b).localeCompare(end(a))||b.from.localeCompare(a.from));
   if(!trips.length)$('intro').textContent='My first trips will appear here soon.';
-  if(trips.some(t=>t.example))$('intro').textContent=trips.every(t=>t.example)?'These trips are examples to show the design. My real ones will follow.':'The latest trip comes first. The ones marked “Example” hold the place for my next real ones.';
+  if(trips.some(t=>t.example))$('intro').textContent=trips.every(t=>t.example)?'These trips are examples to show the design. My real ones will follow.':'The latest trip comes first. Anything marked “Example” holds the place for my next real trip.';
   list.append(...trips.map((t,i)=>{
     const words=el('div','words',el('p','quiet date',(t.example?'Example, ':'')+when(t)),el('h2','',t.title),el('p','quiet',t.text));
     const row=el('li','trip',words);
     if(t.photos?.length){
-      row.append(el('div','photos',...t.photos.slice(0,2).map(p=>{
+      row.append(el('div','photos',...t.photos.slice(0,3).map(p=>{
         const img=el('img');
         img.loading=i?'lazy':'eager';img.decoding='async';img.alt=p.alt;img.src='photos/'+p.file;
         if(p.focus)img.style.objectPosition=p.focus;

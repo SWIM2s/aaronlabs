@@ -1,5 +1,15 @@
 [
   {
+    "from": "2026-10",
+    "title": "Fishermen’s\u00a0Trail, Portugal",
+    "text": "Hiking on sandy paths above the Atlantic, past cliffs and wide beaches.",
+    "photos": [
+      {"file": "fishermens-trail-bay.jpg", "alt": "A hiker with a backpack on a path above a bay with cliffs and waves", "focus": "50% 45%"},
+      {"file": "fishermens-trail-path.jpg", "alt": "A hiker seen from behind on a sandy path between low green and red plants", "focus": "50% 42%"},
+      {"file": "fishermens-trail-boardwalk.jpg", "alt": "A wooden walkway leading to a red cliff and a long beach", "focus": "50% 45%"}
+    ]
+  },
+  {
     "from": "2026-08",
     "title": "Galway, Ireland",
     "text": "Pale sand, old stone walls and green cliffs above the Atlantic.",
@@ -22,16 +32,5 @@
     "from": "2026-02",
     "title": "A big moment",
     "text": "Something that mattered can stand here without a picture, such as a race, a concert or a move."
-  },
-  {
-    "example": true,
-    "from": "2025-12",
-    "to": "2026-01",
-    "title": "New Year in the mountains",
-    "text": "A trip that starts in one month and ends in the next shows both.",
-    "photos": [
-      {"file": "example-peaks.jpg", "alt": "Example picture: a row of snowy mountains"},
-      {"file": "example-hut.jpg", "alt": "Example picture: a small hut with a red roof below the mountains"}
-    ]
   }
 ]

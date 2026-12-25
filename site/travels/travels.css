@@ -17,10 +17,13 @@
 .date{font-size:1.02rem;line-height:28px}
 .words h2{margin:10px 0 14px;font-size:clamp(1.9rem,2.7vw,2.7rem);line-height:1.12}
 
-/* One picture is wide, two stand side by side */
+/* One picture is wide, two stand side by side, three are one wide above two square ones */
 .photos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,1.2vw,18px);align-self:start}
 .photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:clamp(18px,2.6vw,38px);background:var(--band)}
 .photos img:only-child{aspect-ratio:8/5}
+.photos:has(img:nth-child(3)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.photos:has(img:nth-child(3)) img{aspect-ratio:1}
+.photos:has(img:nth-child(3)) img:first-child{grid-column:1/-1;aspect-ratio:8/5}
 
 @media(max-width:1020px){.trip{grid-template-columns:1fr}}
 @media(max-width:640px){
