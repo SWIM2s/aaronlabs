@@ -1,59 +1,60 @@
 /* The aaronlab.de look, shared by every page.
-   Link this file, then use the colours as var(--name) and the classes below.
-   Each colour has two values: the first for light mode, the second for dark mode. */
+   Set data-scheme, data-mode and data-type on <html> to choose colours, light or dark, and fonts. */
 
+@font-face{font-family:"Mona Sans";src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:"Funnel Display";src:url(fonts/funnel-display.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Funnel Sans";src:url(fonts/funnel-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Anybody";src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
-:root{
-  color-scheme:light dark;
-  --bg:light-dark(#c4dfac,#102725);        /* page */
-  --ink:light-dark(#102725,#f4f6ed);       /* text */
-  --muted:light-dark(#2c4a41,#b6c8c0);     /* quieter text */
-  --block:light-dark(#102725,#c4dfac);     /* strong tile */
-  --on-block:light-dark(#f4f6ed,#102725);  /* text on a strong tile */
-  --soft:light-dark(#dcedcb,#1b3d38);      /* gentle tile */
-  --gold:#e8bd5f;                          /* the one gold tile */
-  --on-gold:#102725;                       /* text on gold */
-  --display:"Anybody",system-ui,sans-serif;
-  --text:"Hanken Grotesk",system-ui,sans-serif;
-  --radius:clamp(24px,3.4vw,44px);
-}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* Colours. green and second are accents. link is the accent for text, dark enough to read. */
+:root,[data-scheme=leaf][data-mode=light]{color-scheme:light;--page:#F8F6EF;--panel:#EEEADF;--ink:#14171A;--quiet:#5A5E60;--green:#B4DC8C;--on-green:#14171A;--second:#2B3FF2;--link:#2B3FF2}
+[data-scheme=leaf][data-mode=dark]{color-scheme:dark;--page:#111416;--panel:#1D2124;--ink:#F6F4EC;--quiet:#A6ABAD;--green:#B4DC8C;--on-green:#14171A;--second:#8794FF;--link:#A3ADFF}
+[data-scheme=fern][data-mode=light]{color-scheme:light;--page:#FAF6EE;--panel:#F0EADD;--ink:#1A1C18;--quiet:#5F6158;--green:#2F7A52;--on-green:#FFFFFF;--second:#F2A35E;--link:#2A6E4A}
+[data-scheme=fern][data-mode=dark]{color-scheme:dark;--page:#131612;--panel:#20241F;--ink:#F7F4EA;--quiet:#ABAFA3;--green:#6CC08F;--on-green:#12160F;--second:#F5B27A;--link:#7FCDA0}
+[data-scheme=pistachio][data-mode=light]{color-scheme:light;--page:#F9F6EF;--panel:#EFEAE0;--ink:#1E171D;--quiet:#645C62;--green:#C4DFAC;--on-green:#1E171D;--second:#7A2E62;--link:#7A2E62}
+[data-scheme=pistachio][data-mode=dark]{color-scheme:dark;--page:#171216;--panel:#251E24;--ink:#F7F3EC;--quiet:#B3A9B0;--green:#C4DFAC;--on-green:#1E171D;--second:#D58CBE;--link:#DFA0CB}
+[data-scheme=mint][data-mode=light]{color-scheme:light;--page:#F8F6F1;--panel:#EDEAE4;--ink:#17171F;--quiet:#5D5D69;--green:#8EDDB4;--on-green:#17171F;--second:#A78BF5;--link:#5F43B8}
+[data-scheme=mint][data-mode=dark]{color-scheme:dark;--page:#121219;--panel:#1F1F29;--ink:#F5F3EE;--quiet:#A9A9B7;--green:#8EDDB4;--on-green:#17171F;--second:#B9A3FA;--link:#C3B0FF}
+[data-scheme=pine][data-mode=light]{color-scheme:light;--page:#F9F5EC;--panel:#EFE9DB;--ink:#12211D;--quiet:#566560;--green:#1E5B49;--on-green:#FFFFFF;--second:#FF7F66;--link:#1E5B49}
+[data-scheme=pine][data-mode=dark]{color-scheme:dark;--page:#0F1916;--panel:#1B2824;--ink:#F6F3EA;--quiet:#A3B2AC;--green:#6DB89B;--on-green:#0F1916;--second:#FF937D;--link:#84CBB0}
+
+/* Fonts */
+:root,[data-type=wide]{--head:"Mona Sans",system-ui,sans-serif;--body:"Mona Sans",system-ui,sans-serif;--wide:118%;--weight:470;--track:-.045em;--lead:1.02;--grow:1}
+[data-type=funnel]{--head:"Funnel Display",system-ui,sans-serif;--body:"Funnel Sans",system-ui,sans-serif;--wide:100%;--weight:480;--track:-.035em;--lead:1.02;--grow:1.06}
+[data-type=geist]{--head:"Geist",system-ui,sans-serif;--body:"Geist",system-ui,sans-serif;--wide:100%;--weight:500;--track:-.05em;--lead:1.02;--grow:1.03}
+[data-type=serif]{--head:"Instrument Serif",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif;--wide:100%;--weight:400;--track:-.025em;--lead:.98;--grow:1.24}
+[data-type=bold]{--head:"Anybody",system-ui,sans-serif;--body:"Hanken Grotesk",system-ui,sans-serif;--wide:118%;--weight:740;--track:-.035em;--lead:1.02;--grow:.92}
 
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 var(--text);overflow-x:clip}
-h1,h2,h3{margin:0;font-family:var(--display);font-stretch:118%;text-wrap:balance}
-h1{font-size:clamp(2.35rem,6.4vw,5rem);font-weight:760;line-height:1;letter-spacing:-.035em}
-h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:720;line-height:1.05;letter-spacing:-.03em}
-h3{font-size:clamp(1.4rem,2.3vw,1.85rem);font-weight:680;line-height:1.1;letter-spacing:-.02em}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--head);font-stretch:var(--wide);font-weight:var(--weight);letter-spacing:var(--track);line-height:var(--lead);text-wrap:balance}
+h1{font-size:calc(clamp(2.35rem,6.6vw,5.6rem)*var(--grow))}
+h2{font-size:calc(clamp(1.75rem,3vw,2.5rem)*var(--grow));line-height:1.08}
 p{margin:0;max-width:60ch;text-wrap:pretty}
-a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.09em}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+[hidden]{display:none!important}
 
-.wrap{width:min(1240px,100% - clamp(36px,8vw,112px));margin-inline:auto}
+.wrap{width:min(1200px,100% - clamp(40px,8vw,112px));margin-inline:auto}
 
-/* Logo: four tiles, one of them gold */
-.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font:700 1.15rem/1 var(--display);font-stretch:110%;letter-spacing:-.02em;text-decoration:none}
-.mark{display:grid;grid-template-columns:1fr 1fr;gap:.18em;width:1.25em;aspect-ratio:1;transform:rotate(-8deg)}
+/* Logo: four tiles, one of them green */
+.brand{display:inline-flex;align-items:center;gap:11px;min-height:44px;font:600 1.2rem/1 var(--body);letter-spacing:-.03em;text-decoration:none}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:.18em;width:1.2em;aspect-ratio:1;transform:rotate(-8deg)}
 .mark i{border-radius:26%;background:currentColor}
-.mark i:last-child{background:var(--gold)}
+.mark i:last-child{background:var(--green)}
 
-/* Buttons */
-.button{min-height:48px;padding:0 22px;border:0;border-radius:15px;background:var(--block);color:var(--on-block);font:650 1rem/1 var(--text);cursor:pointer}
-.button.quiet{background:var(--soft);color:var(--ink)}
+.button{min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--green);color:var(--on-green);font:600 1rem/1 var(--body);cursor:pointer}
+.button.quiet{padding-inline:14px;background:none;color:var(--ink)}
+.button.quiet:hover{text-decoration:underline;text-underline-offset:.25em}
 .button:active{transform:scale(.97)}
 
-/* Tiles: one per project. Colour variants: plain (soft), .strong and .gold */
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
-.tile{display:flex;flex-direction:column;gap:10px;min-height:clamp(340px,36vw,460px);padding:clamp(24px,3vw,40px);border-radius:var(--radius);background:var(--soft);color:var(--ink);text-decoration:none}
-.tile.strong{background:var(--block);color:var(--on-block)}
-.tile.gold{background:var(--gold);color:var(--on-gold)}
-.tile .art{flex:1;display:grid;align-items:center;margin-top:14px}
-.tile .go{font-weight:650;text-decoration:underline}
-a.tile:hover .go{text-decoration-thickness:.16em}
+.panel{display:block;padding:clamp(24px,4vw,56px);border-radius:24px;background:var(--panel);text-decoration:none}
+.go{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:.22em}
+.quiet-text{color:var(--quiet)}
 
-@media(max-width:720px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:320px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}

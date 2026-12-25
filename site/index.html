@@ -1,58 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-scheme="leaf" data-mode="light" data-type="wide">
 <head>
 <meta charset="utf-8">
 <title>Aaron's lab</title>
-<meta name="claude:search" content="A personal home page built as a digital lab. The site name is written in tiles that visitors can paint and set running as Conway's Game of Life, followed by project tiles and a short about section. Light green with deep green and one gold accent. Also known as a portfolio or landing page.">
 <meta name="description" content="Aaron's lab: small projects and experiments on aaronlab.de.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#c4dfac" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#102725" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/lab.css?v=2">
+<link rel="stylesheet" href="assets/style-switcher.css?v=2">
+<script src="assets/style-switcher.js?v=2"></script>
 <style>
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px}
-nav{display:flex;gap:clamp(14px,3vw,32px)}
-nav a{display:grid;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
+nav{display:flex;gap:clamp(16px,3vw,36px)}
+nav a{display:grid;align-items:center;min-height:44px;text-decoration:none}
 nav a:hover{text-decoration:underline}
-.hero{display:grid;grid-template-columns:1.75fr 1fr;align-items:end;gap:20px clamp(28px,5vw,72px);padding-block:clamp(28px,5vw,64px) clamp(24px,3.4vw,44px)}
-.hero p{font-size:clamp(1.08rem,1.5vw,1.25rem);color:var(--muted)}
-#dish{display:block;width:100%;cursor:crosshair;touch-action:pan-y;color:var(--ink);caret-color:var(--gold)}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:20px clamp(64px,9vw,120px)}
-#run{min-width:12.2em}
-.controls p{flex:1 1 300px;margin-left:8px;color:var(--muted)}
+.hero{padding-block:clamp(40px,6.5vw,92px) clamp(28px,4vw,52px)}
+.hero p{margin-top:22px;font-size:clamp(1.08rem,1.5vw,1.3rem);color:var(--quiet)}
+#dish{display:block;width:100%;cursor:crosshair;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:24px clamp(80px,11vw,152px)}
+#run{min-width:12.4em}
+.controls p{flex:1 1 300px;margin-left:12px;color:var(--quiet);font-size:1rem}
 #projects,#about{scroll-margin-top:24px}
-#projects .tiles{grid-template-columns:2fr 1fr}
-#projects h2{margin-bottom:clamp(22px,3vw,36px)}
-.chart{position:relative;padding-block:30px}
-.chart svg{display:block;width:100%;height:clamp(110px,13vw,170px);overflow:visible}
-.chart path{fill:none;stroke:light-dark(var(--gold),var(--on-block));stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.chart b{position:absolute;font:700 1.3rem/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums}
+#projects h2,#about h2{margin-bottom:clamp(22px,3vw,36px)}
+.run{display:grid;grid-template-columns:1fr 1.5fr;gap:32px clamp(32px,6vw,88px);align-items:center}
+.run h3{font-size:calc(clamp(1.6rem,2.6vw,2.2rem)*var(--grow));margin-bottom:12px}
+.run p{margin-bottom:26px}
+.run:hover .go{text-decoration-thickness:.16em}
+.chart{position:relative;padding-block:34px;margin-right:4px}
+.chart svg{display:block;width:100%;height:clamp(120px,15vw,200px);overflow:visible}
+.chart path{fill:none;stroke:var(--second);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart b{position:absolute;font:600 1.15rem/1 var(--body);font-variant-numeric:tabular-nums}
 #from{left:0;top:0}#to{right:0;bottom:0}
-.hole{width:min(190px,60%);aspect-ratio:1;margin:auto;border:4px dashed currentColor;border-radius:26%;transform:rotate(-8deg);opacity:.55}
-#about{display:grid;grid-template-columns:1fr 1.4fr;gap:24px clamp(28px,6vw,96px);padding-block:clamp(72px,10vw,136px)}
-#about div{display:grid;gap:18px;font-size:clamp(1.12rem,1.6vw,1.3rem)}
-footer{background:light-dark(#102725,#0b1c1a);color:#f4f6ed}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px;padding-block:36px}
-footer :focus-visible{outline-color:#f4f6ed}
-footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
-@media(max-width:720px){#projects .tiles{grid-template-columns:minmax(0,1fr)}.hero,#about{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin-left:0}}
+#about{padding-block:clamp(80px,11vw,152px)}
+#about div{display:grid;gap:16px;font-size:clamp(1.1rem,1.5vw,1.25rem)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 40px;padding-block:28px 96px}
+footer a{display:inline-grid;align-items:center;min-height:44px}
+@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin:8px 0 0}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <a class="brand" href="#top" id="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab.de</a>
+  <a class="brand" href="#top" id="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a>
   <nav aria-label="Main"><a href="#projects">Projects</a><a href="#about">About</a></nav>
 </header>
 
 <main>
 <section class="wrap hero">
-  <h1>Hi, I'm Aaron. This is my lab.</h1>
-  <p>I build small things here and leave them out for anyone to try. The first one is right below.</p>
+  <h1>Hi, I'm Aaron.<br>This is my lab.</h1>
+  <p>I build small things here and leave them out for anyone to try.</p>
 </section>
 
-<canvas id="dish" height="360" role="img" aria-label="The name aaronlab written in square tiles, with one gold tile at the end"></canvas>
+<canvas id="dish" height="360" role="img" aria-label="The name aaronlab written in square tiles, with one coloured tile at the end"></canvas>
 <div class="wrap controls">
   <button class="button" id="run">Set the tiles running</button>
   <button class="button quiet" id="reset">Put the name back</button>
@@ -61,32 +60,26 @@ footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
 
 <section class="wrap" id="projects">
   <h2>Projects</h2>
-  <div class="tiles">
-    <a class="tile strong" href="/running/">
+  <a class="panel run" href="/running/">
+    <div>
       <h3>Running progress</h3>
-      <p id="runtext">My best 5K, from June 2025 to October 2026.</p>
-      <div class="art"><div class="chart" id="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div></div>
+      <p class="quiet-text" id="runtext">My best 5K, from June 2025 to October 2026.</p>
       <span class="go">Open the running dashboard</span>
-    </a>
-    <article class="tile gold">
-      <h3>This tile is free</h3>
-      <p>The next project goes here.</p>
-      <div class="art"><div class="hole" aria-hidden="true"></div></div>
-    </article>
-  </div>
+    </div>
+    <div class="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div>
+  </a>
 </section>
 
 <section class="wrap" id="about">
   <h2>About</h2>
   <div>
-    <p>I'm Aaron, and aaronlab.de is where I put the things I make.</p>
-    <p>Every project gets its own tile on this page. When something new is ready to try, you'll find it here.</p>
+    <p>I'm Aaron, and aaronlab.de is where I put the things I make. When something new is ready to try, you'll find it here.</p>
   </div>
 </section>
 </main>
 
 <footer><div class="wrap">
-  <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab.de</span>
+  <span class="quiet-text">aaronlab.de</span>
   <a href="https://github.com/SWIM2s/aaronlabs">See the code on GitHub</a>
 </div></footer>
 
@@ -106,11 +99,11 @@ b:['#....','#....','#.##.','##..#','#...#','#...#','####.'],
 const cv=$('dish'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)');
 const HINT=$('note').textContent;
 let cols=0,rows=0,size=0,cell=[],scale=[],running=false,steps=0,seen=[],last=0,frame=0;
-// cell: 0 empty, 1 green, 2 gold (just born)
+// cell: 0 empty, 1 ink, 2 green (just born or painted), 3 the last tile of the name
 
 const write=(word,row)=>{
   const w=[...word].reduce((n,c)=>n+LETTERS[c][0].length+1,-1);let x=Math.floor((cols-w)/2);
-  for(const c of word){LETTERS[c].forEach((line,y)=>[...line].forEach((k,i)=>{if(k!=='.')cell[(row+y)*cols+x+i]=k==='G'?2:1}));x+=LETTERS[c][0].length+1}
+  for(const c of word){LETTERS[c].forEach((line,y)=>[...line].forEach((k,i)=>{if(k!=='.')cell[(row+y)*cols+x+i]=k==='G'?3:1}));x+=LETTERS[c][0].length+1}
 };
 const layout=()=>{
   const W=cv.clientWidth,narrow=W<720,c=narrow?33:Math.max(53,Math.ceil(W/27));
@@ -120,11 +113,11 @@ const layout=()=>{
   cv.style.height=size*rows+'px';cv.width=Math.round(W*d);cv.height=Math.round(size*rows*d);cx.setTransform(d,0,0,d,0,0);paint();
 };
 const paint=()=>{
-  const st=getComputedStyle(cv),ink=st.color,gold=st.caretColor,full=size*.84;
+  const st=getComputedStyle(cv),read=n=>st.getPropertyValue(n).trim(),ink=read('--ink'),color=[,ink,read('--green'),read('--second')],full=size*.84;
   cx.clearRect(0,0,size*cols,size*rows);
   const tile=(x,y,s,color,a)=>{cx.save();cx.translate((x+.5)*size,(y+.5)*size);cx.rotate(-.14);cx.globalAlpha=a;cx.fillStyle=color;cx.beginPath();cx.roundRect(-s/2,-s/2,s,s,s*.26);cx.fill();cx.restore()};
   for(let i=0;i<cell.length;i++){const x=i%cols,y=(i-x)/cols;
-    tile(x,y,full,ink,.07);if(scale[i]>.03)tile(x,y,full*scale[i],cell[i]===2?gold:ink,1)}
+    tile(x,y,full,ink,.045);if(scale[i]>.03)tile(x,y,full*scale[i],color[cell[i]]??ink,1)}
 };
 const label=()=>$('run').textContent=running?'Pause the tiles':'Set the tiles running';
 const step=()=>{
@@ -143,7 +136,7 @@ const tick=t=>{
   paint();if(running||moving)wake();
 };
 const wake=()=>{frame||=requestAnimationFrame(tick)};
-$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Gold tiles were just born. The others survived the last step.'}label();wake()};
+$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Green tiles were just born. The others survived the last step.'}label();wake()};
 $('reset').onclick=()=>{cols=0;steps=0;layout();$('note').textContent=HINT};
 let brush=null,prev=-1;
 const touch=e=>{
@@ -156,8 +149,7 @@ cv.addEventListener('pointermove',e=>{if(brush!==null)touch(e)});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>brush=null);
 const sizer=new ResizeObserver(()=>{if(Math.abs(cv.clientWidth-size*cols)>.5)layout()});
 layout();sizer.observe(cv);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
-const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-scheme','data-mode']});
 
 /* ---------- Running tile: reads the same data as the dashboard ---------- */
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
