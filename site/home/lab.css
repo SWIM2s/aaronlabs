@@ -1,0 +1,62 @@
+/* The aaronlab.de look, shared by every page.
+   Link this file, then use the colours as var(--name) and the classes below.
+   Each colour has two values: the first for light mode, the second for dark mode. */
+
+@font-face{font-family:"Anybody";src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#c4dfac,#102725);        /* page */
+  --ink:light-dark(#102725,#f4f6ed);       /* text */
+  --muted:light-dark(#2c4a41,#b6c8c0);     /* quieter text */
+  --block:light-dark(#102725,#c4dfac);     /* strong tile */
+  --on-block:light-dark(#f4f6ed,#102725);  /* text on a strong tile */
+  --soft:light-dark(#dcedcb,#1b3d38);      /* gentle tile */
+  --gold:#e8bd5f;                          /* the one gold tile */
+  --on-gold:#102725;                       /* text on gold */
+  --display:"Anybody",system-ui,sans-serif;
+  --text:"Hanken Grotesk",system-ui,sans-serif;
+  --radius:clamp(24px,3.4vw,44px);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 var(--text);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--display);font-stretch:118%;text-wrap:balance}
+h1{font-size:clamp(2.35rem,6.4vw,5rem);font-weight:760;line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:720;line-height:1.05;letter-spacing:-.03em}
+h3{font-size:clamp(1.4rem,2.3vw,1.85rem);font-weight:680;line-height:1.1;letter-spacing:-.02em}
+p{margin:0;max-width:60ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+
+.wrap{width:min(1240px,100% - clamp(36px,8vw,112px));margin-inline:auto}
+
+/* Logo: four tiles, one of them gold */
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font:700 1.15rem/1 var(--display);font-stretch:110%;letter-spacing:-.02em;text-decoration:none}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:.18em;width:1.25em;aspect-ratio:1;transform:rotate(-8deg)}
+.mark i{border-radius:26%;background:currentColor}
+.mark i:last-child{background:var(--gold)}
+
+/* Buttons */
+.button{min-height:48px;padding:0 22px;border:0;border-radius:15px;background:var(--block);color:var(--on-block);font:650 1rem/1 var(--text);cursor:pointer}
+.button.quiet{background:var(--soft);color:var(--ink)}
+.button:active{transform:scale(.97)}
+
+/* Tiles: one per project. Colour variants: plain (soft), .strong and .gold */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.tile{display:flex;flex-direction:column;gap:10px;min-height:clamp(340px,36vw,460px);padding:clamp(24px,3vw,40px);border-radius:var(--radius);background:var(--soft);color:var(--ink);text-decoration:none}
+.tile.strong{background:var(--block);color:var(--on-block)}
+.tile.gold{background:var(--gold);color:var(--on-gold)}
+.tile .art{flex:1;display:grid;align-items:center;margin-top:14px}
+.tile .go{font-weight:650;text-decoration:underline}
+a.tile:hover .go{text-decoration-thickness:.16em}
+
+/* Text that Aaron still has to write */
+.todo{padding:.1em .4em;border-radius:.35em;background:var(--gold);color:var(--on-gold);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+@media(max-width:720px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:320px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}

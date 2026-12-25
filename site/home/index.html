@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aaron's lab</title>
+<meta name="claude:search" content="A personal home page built as a digital lab. The site name is written in tiles that visitors can paint and set running as Conway's Game of Life, followed by a grid of project tiles and a short about section. Light green with deep green and one gold accent. Also known as a portfolio or landing page.">
+<meta name="description" content="Aaron's lab: small projects and experiments on aaronlab.de.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c4dfac" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#102725" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="lab.css">
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px}
+nav{display:flex;gap:clamp(14px,3vw,32px)}
+nav a{display:grid;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.75fr 1fr;align-items:end;gap:20px clamp(28px,5vw,72px);padding-block:clamp(28px,5vw,64px) clamp(24px,3.4vw,44px)}
+.hero p{font-size:clamp(1.08rem,1.5vw,1.25rem);color:var(--muted)}
+#dish{display:block;width:100%;cursor:crosshair;touch-action:pan-y;color:var(--ink);caret-color:var(--gold)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:20px clamp(64px,9vw,120px)}
+#run{min-width:12.2em}
+.controls p{flex:1 1 300px;margin-left:8px;color:var(--muted)}
+#projects,#about{scroll-margin-top:24px}
+#projects h2{margin-bottom:clamp(22px,3vw,36px)}
+.chart{position:relative;padding-block:30px}
+.chart svg{display:block;width:100%;height:clamp(110px,13vw,170px);overflow:visible}
+.chart path{fill:none;stroke:light-dark(var(--gold),var(--on-block));stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart b{position:absolute;font:700 1.3rem/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums}
+#from{left:0;top:0}#to{right:0;bottom:0}
+.glider{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(6px,1vw,11px);width:min(250px,72%);margin:14px auto 30px;transform:rotate(-8deg)}
+.glider i{aspect-ratio:1;border-radius:26%;background:currentColor;opacity:.1}
+.glider .on{opacity:1}.glider .new{opacity:1;background:var(--gold)}
+.tablet{display:grid;place-content:center;justify-items:center;gap:6px;width:min(320px,88%);aspect-ratio:1.55;margin:auto;border:12px solid var(--ink);border-radius:26px;background:var(--bg)}
+.tablet b{font:740 clamp(2.4rem,5vw,3.6rem)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.hole{width:min(190px,54%);aspect-ratio:1;margin:auto;border:4px dashed currentColor;border-radius:26%;transform:rotate(-8deg);opacity:.55}
+#about{display:grid;grid-template-columns:1fr 1.4fr;gap:24px clamp(28px,6vw,96px);padding-block:clamp(72px,10vw,136px)}
+#about div{display:grid;gap:18px;font-size:clamp(1.12rem,1.6vw,1.3rem)}
+footer{background:light-dark(#102725,#0b1c1a);color:#f4f6ed}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px;padding-block:36px}
+footer :focus-visible{outline-color:#f4f6ed}
+footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
+@media(max-width:720px){.hero,#about{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="#top" id="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab.de</a>
+  <nav aria-label="Main"><a href="#projects">Projects</a><a href="#about">About</a></nav>
+</header>
+
+<main>
+<section class="wrap hero">
+  <h1>Hi, I'm Aaron. This is my lab.</h1>
+  <p>I build small things here and leave them out for anyone to try. The first one is right below.</p>
+</section>
+
+<canvas id="dish" height="360" role="img" aria-label="The name aaronlab written in square tiles, with one gold tile at the end"></canvas>
+<div class="wrap controls">
+  <button class="button" id="run">Set the tiles running</button>
+  <button class="button quiet" id="reset">Put the name back</button>
+  <p id="note" aria-live="polite">Paint on the tiles, then set them running. Each one lives or dies by how many neighbours it has.</p>
+</div>
+
+<section class="wrap" id="projects">
+  <h2>Projects</h2>
+  <div class="tiles">
+    <a class="tile strong" href="/running/">
+      <h3>Running progress</h3>
+      <p id="runtext">My best 5K, from June 2025 to October 2026.</p>
+      <div class="art"><div class="chart" id="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div></div>
+      <span class="go">Open the running dashboard</span>
+    </a>
+    <a class="tile" href="#dish">
+      <h3>Living tiles</h3>
+      <p>The tiles at the top follow the Game of Life, a set of rules John Conway came up with in 1970. This shape is a glider: it walks across the grid.</p>
+      <div class="art"><div class="glider" id="glider" aria-hidden="true"></div></div>
+      <span class="go">Play with the tiles</span>
+    </a>
+    <article class="tile">
+      <h3>Tablet dashboard</h3>
+      <p>An old tablet that shows the day at a glance. <span class="todo">Placeholder: an idea, not built yet</span></p>
+      <div class="art"><div class="tablet"><b id="clock">12:00</b><span id="day">Today</span></div></div>
+    </article>
+    <article class="tile gold">
+      <h3>This tile is free</h3>
+      <p>The next project goes here.</p>
+      <div class="art"><div class="hole" aria-hidden="true"></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="about">
+  <h2>About me</h2>
+  <div>
+    <p>I'm Aaron. <span class="todo">Placeholder: what you do or study, and where</span></p>
+    <p><span class="todo">Placeholder: two or three things you're into</span></p>
+    <p>This address was a Christmas present in 2026. I started with an empty page and I'm learning how to build for the web as I fill it.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab.de</span>
+  <a href="https://github.com/SWIM2s/aaronlabs">See the code on GitHub</a>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+
+/* ---------- Living tiles: Conway's Game of Life, starting from the site name ---------- */
+const LETTERS={
+a:['.....','.....','.###.','....#','.####','#...#','.####'],
+r:['.....','.....','#.##.','##..#','#....','#....','#....'],
+o:['.....','.....','.###.','#...#','#...#','#...#','.###.'],
+n:['.....','.....','#.##.','##..#','#...#','#...#','#...#'],
+l:['##.','.#.','.#.','.#.','.#.','.#.','.##'],
+b:['#....','#....','#.##.','##..#','#...#','#...#','####.'],
+'.':['.','.','.','.','.','.','G']};
+const cv=$('dish'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+const HINT=$('note').textContent;
+let cols=0,rows=0,size=0,cell=[],scale=[],running=false,steps=0,seen=[],last=0,frame=0;
+// cell: 0 empty, 1 green, 2 gold (just born)
+
+const write=(word,row)=>{
+  const w=[...word].reduce((n,c)=>n+LETTERS[c][0].length+1,-1);let x=Math.floor((cols-w)/2);
+  for(const c of word){LETTERS[c].forEach((line,y)=>[...line].forEach((k,i)=>{if(k!=='.')cell[(row+y)*cols+x+i]=k==='G'?2:1}));x+=LETTERS[c][0].length+1}
+};
+const layout=()=>{
+  const W=cv.clientWidth,narrow=W<720,c=narrow?33:Math.max(53,Math.ceil(W/27));
+  const fresh=c!==cols;
+  if(fresh){cols=c;rows=narrow?22:13;cell=Array(cols*rows).fill(0);narrow?(write('aaron',2),write('lab.',12)):write('aaronlab.',3);scale=cell.map(v=>v?1:0);running=false;label()}
+  size=W/cols;const d=Math.min(devicePixelRatio||1,2);
+  cv.style.height=size*rows+'px';cv.width=Math.round(W*d);cv.height=Math.round(size*rows*d);cx.setTransform(d,0,0,d,0,0);paint();
+};
+const paint=()=>{
+  const st=getComputedStyle(cv),ink=st.color,gold=st.caretColor,full=size*.84;
+  cx.clearRect(0,0,size*cols,size*rows);
+  const tile=(x,y,s,color,a)=>{cx.save();cx.translate((x+.5)*size,(y+.5)*size);cx.rotate(-.14);cx.globalAlpha=a;cx.fillStyle=color;cx.beginPath();cx.roundRect(-s/2,-s/2,s,s,s*.26);cx.fill();cx.restore()};
+  for(let i=0;i<cell.length;i++){const x=i%cols,y=(i-x)/cols;
+    tile(x,y,full,ink,.07);if(scale[i]>.03)tile(x,y,full*scale[i],cell[i]===2?gold:ink,1)}
+};
+const label=()=>$('run').textContent=running?'Pause the tiles':'Set the tiles running';
+const step=()=>{
+  const next=cell.map((v,i)=>{const x=i%cols,y=(i-x)/cols;let n=0;
+    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b)n+=cell[(y+a+rows)%rows*cols+(x+b+cols)%cols]?1:0;
+    return v?(n===2||n===3?1:0):(n===3?2:0)});
+  cell=next;steps++;
+  const key=next.map(v=>v?1:0).join('');
+  if(seen.includes(key)){running=false;label();$('note').textContent=next.some(Boolean)?`The tiles settled after ${steps} steps. Paint something new, or put the name back.`:`Every tile died out after ${steps} steps. Paint something new, or put the name back.`}
+  seen=[key,...seen].slice(0,6);
+};
+const tick=t=>{
+  frame=0;if(running&&t-last>(calm.matches?600:150)){last=t;step()}
+  let moving=false;
+  scale=scale.map((s,i)=>{const to=cell[i]?1:0;if(calm.matches||Math.abs(to-s)<.02)return to;moving=true;return s+(to-s)*.28});
+  paint();if(running||moving)wake();
+};
+const wake=()=>{frame||=requestAnimationFrame(tick)};
+$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Gold tiles were just born. Green ones survived the last step.'}label();wake()};
+$('reset').onclick=()=>{cols=0;steps=0;layout();$('note').textContent=HINT};
+let brush=null,prev=-1;
+const touch=e=>{
+  const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/size),y=Math.floor((e.clientY-r.top)/size),i=y*cols+x;
+  if(x<0||y<0||x>=cols||y>=rows||i===prev)return;prev=i;
+  brush??=cell[i]?0:2;cell[i]=brush;seen=[];wake();
+};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;brush=null;prev=-1;cv.setPointerCapture(e.pointerId);steps=0;touch(e)});
+cv.addEventListener('pointermove',e=>{if(brush!==null)touch(e)});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>brush=null);
+const sizer=new ResizeObserver(()=>{if(Math.abs(cv.clientWidth-size*cols)>.5)layout()});
+layout();sizer.observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- Running tile: reads the same data as the dashboard ---------- */
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const month=d=>{const[y,m]=d.split('-');return MONTHS[m-1]+' '+y};
+const showRuns=list=>{
+  // list: [month, fastest 5 km in seconds]. Keep each new personal best.
+  let best=Infinity;const line=list.map(([,s])=>best=Math.min(best,s)),hi=line[0],lo=best,y=s=>hi===lo?50:(hi-s)/(hi-lo)*100;
+  $('line').setAttribute('d',line.map((s,i)=>i?`H${i/(line.length-1)*100}V${y(s)}`:`M0 ${y(s)}`).join(''));
+  $('from').textContent=mmss(hi);$('to').textContent=mmss(lo);
+  $('runtext').textContent=`My best 5K, from ${month(list[0][0])} to ${month(list[line.indexOf(lo)][0])}.`;
+};
+// A saved copy, used only if the live data can't be loaded
+showRuns([['2025-06',1845],['2025-07',1927],['2025-07',1731],['2025-07',1791],['2025-07',1848],['2025-07',1997],['2025-08',1880],['2025-09',1667],['2025-09',1861],['2025-10',1792],['2025-10',1623],['2025-12',2039],['2026-03',1653],['2026-04',2059],['2026-04',1901],['2026-04',1859],['2026-04',1789],['2026-05',1668],['2026-08',1812],['2026-08',1898],['2026-09',1731],['2026-10',1606],['2026-11',1633],['2026-11',1611]]);
+fetch('/running/data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const l=d.runs.filter(r=>r[3]).map(r=>[String(r[0]),+r[3]]);if(l.length>1)showRuns(l)}).catch(()=>{});
+
+/* ---------- Small pictures ---------- */
+const shape=['.......','..#....','...#...','.##G...','.......'].join('');
+$('glider').innerHTML=[...shape].map(c=>`<i${c==='#'?' class="on"':c==='G'?' class="new"':''}></i>`).join('');
+const time=()=>{const n=new Date();$('clock').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('day').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})};
+time();setInterval(time,10000);
+}
+</script>
+</body>
+</html>
