@@ -114,6 +114,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-o
   .button.soft:hover,.button.line:hover{background:var(--button-2);border-color:var(--quiet)}
   a.pic:hover .photo{scale:1.035}
 }
+@media(max-width:1300px){.hero{grid-template-columns:1.15fr 1fr;column-gap:48px}.buttons .button{padding:0 18px}}
 @media(max-width:1020px){
   .hero,.two{grid-template-columns:1fr}
   .two>div:first-child{position:static}
