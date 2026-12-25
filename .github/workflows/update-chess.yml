@@ -2,9 +2,8 @@ name: Update chess data
 
 on:
   schedule:
-    # Every morning at 5:23 in Berlin. GitHub may start it a little later.
-    - cron: '23 5 * * *'
-      timezone: 'Europe/Berlin'
+    # Every hour at 23 minutes past. GitHub may start it a little later, or skip one when it is busy.
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:

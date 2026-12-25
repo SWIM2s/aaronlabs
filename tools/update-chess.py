@@ -16,6 +16,7 @@ import shutil
 import sys
 import time
 import urllib.request
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -270,7 +271,18 @@ def main():
         stats, months = saved['stats'], saved['months']
     else:
         stats = get(API + '/stats')
-        months = [get(url) for url in get(API + '/games/archives')['archives']]
+        archives = get(API + '/games/archives')['archives']
+        # The two newest months are enough to see whether there is anything new. One day is left out at their
+        # start, because chess.com and Berlin don't change months at the same moment
+        newest = [get(url) for url in archives[-2:]]
+        since = archives[-2:][0][-7:].replace('/', '-') + '-02'
+        there = Counter((day(g['end']), g['cls'], g['white'], g['score'], g['rating'])
+                        for g in map(read, (g for month in newest for g in month['games'])) if g)
+        here = Counter((*row[:4], row[6]) for row in old['games'])
+        if old['games'] and not any(key[0] >= since for key in there - here):
+            print('No new games, so nothing was changed.')
+            return
+        months = [get(url) for url in archives[:-2]] + newest
 
     games = sorted(filter(None, (read(g) for month in months for g in month['games'])), key=lambda g: g['end'])
 

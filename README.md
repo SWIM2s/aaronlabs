@@ -43,7 +43,7 @@ Strava has announced a new API address for 2027. If the workflow starts failing 
 
 chess.com → GitHub Actions → `site/chess/data.json` → the server → aaronlab.de/chess
 
-The [Update chess data](.github/workflows/update-chess.yml) workflow runs every morning, or when someone presses **Run workflow**. `tools/update-chess.py` fetches all games from chess.com's public data, which needs no key, and has Stockfish check every new rapid and blitz game. The page works out its headlines, charts and advice from the data file.
+The [Update chess data](.github/workflows/update-chess.yml) workflow runs every hour, or when someone presses **Run workflow**. `tools/update-chess.py` first checks whether there are new games, and changes nothing if there are none. Otherwise it fetches all games from chess.com's public data, which needs no key, and has Stockfish check every new rapid and blitz game. The page works out its headlines, charts and advice from the data file.
 
 Games stay checked once they are in the file, so a run only takes a minute or two. To check everything again, delete `site/chess/data.json` and run the workflow; that takes about 20 minutes.
 
