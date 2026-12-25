@@ -99,6 +99,9 @@ for (const a of found) {
 
 const runs = [...data.runs.filter(r => r[0] < from), ...fresh];
 if (!runs.length) stop('No runs left after the update, so nothing was changed.');
-const updated = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Berlin'}).format(new Date());
-writeFileSync(DATA, `{\n"updated": "${updated}",\n"best10k": ${best10k ?? null},\n"runs": [\n${runs.map(r => JSON.stringify(r)).join(',\n')}\n]\n}\n`);
+// Only the month: the job runs daily, so a full date would show the day of a run.
+const updated = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Berlin'}).format(new Date()).slice(0, 7);
+const text = `{\n"updated": "${updated}",\n"best10k": ${best10k ?? null},\n"runs": [\n${runs.map(r => JSON.stringify(r)).join(',\n')}\n]\n}\n`;
+// Without a change nothing is saved, so there is no commit
+if (text !== readFileSync(DATA, 'utf8')) writeFileSync(DATA, text);
 console.log(`Done: ${runs.length} runs in total, ${data.runs.length} before.`);

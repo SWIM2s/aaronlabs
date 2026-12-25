@@ -30,7 +30,7 @@ To undo a change, revert its commit on the branch. The server publishes the olde
 
 Strava → GitHub Actions → `site/running/data.json` → the server → aaronlab.de/running
 
-The [Update running data](.github/workflows/update-running.yml) workflow runs every Sunday evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
+The [Update running data](.github/workflows/update-running.yml) workflow runs every evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
 
 To change the schedule, edit the `cron` line in the workflow.
 
