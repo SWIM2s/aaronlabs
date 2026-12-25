@@ -11,6 +11,7 @@ const lab={
       number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.json')).runs.map(r=>r[3]||Infinity)))},
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
+    {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
   ],
 
   // Numbers: 1.234,5 and times: 26:46 or 1:00:42
