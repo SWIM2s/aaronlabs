@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
 <link rel="stylesheet" href="../assets/lab.css?v=5">
-<link rel="stylesheet" href="chess.css?v=1">
+<link rel="stylesheet" href="chess.css?v=2">
 </head>
 <body>
 <header class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a></header>
@@ -44,10 +44,13 @@
     <h2>Find the better move</h2>
     <p class="note">Positions from my own recent games where I went wrong. Pick a piece, then the square it should go to.</p>
     <p class="turn" id="turn"></p>
-    <p class="answer" id="answer" role="status"></p>
-    <div class="buttons"><button class="button" id="next" type="button">Next position</button><button class="plain" id="show" type="button">Show the answer</button></div>
+    <p id="story"></p>
   </div>
-  <div class="board" id="board" role="group" aria-label="Chess board"></div>
+  <div class="play">
+    <div class="board" id="board" role="group" aria-label="Chess board"></div>
+    <p class="say" id="say" role="status"></p>
+    <div class="buttons"><button class="button" id="help" type="button"></button><button class="button" id="next" type="button"></button></div>
+  </div>
 </section>
 
 <section class="wrap split">
@@ -108,6 +111,6 @@
   <p>Rated games from chess.com's public data. The free engine Stockfish checks every rapid and blitz game since January 2025. A blunder is a move that costs at least 15 percentage points of winning chance. Accuracy is my own calculation, so it differs from the number chess.com shows.</p>
   <p><a href="pieces-license.txt">Chess pieces by Colin M.L. Burnett</a></p>
 </div></footer>
-<script src="chess.js?v=1"></script>
+<script src="chess.js?v=3"></script>
 </body>
 </html>
