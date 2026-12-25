@@ -82,7 +82,7 @@ run(function () {
         }
         if (!isCoach($config)) {
             if ($do === 'mail') {
-                limited(['mail-link' => 3], 3600, 'The link was already sent. Please look in your inbox and spam folder.');
+                limited(['mail-link' => 3], 86400, 'The link was already sent today. Please look in your inbox and spam folder.');
                 if ($config['mail'] === '' || !send($config, $config['mail'], 'The link to your board', "Open your board:\nhttps://{$config['host']}/abitur/board/#key={$config['board_key']}\n\nThe link works without a password, so please don't forward this email.\n")) throw new Problem('The email could not be sent.');
                 go('board/?mailed');
             }
@@ -99,7 +99,7 @@ run(function () {
             go('board/');
         }
         if ($do === 'renew') {
-            $new = locked(function () { $new = newKeys() + ['starter' => false] + load('/config'); save('/config', $new); return $new; });
+            $new = locked(function () { $old = load('/config'); $new = newKeys() + ['starter' => false, 'revoked' => array_merge($old['revoked'] ?? [], [hash('sha256', $old['student_key'])])] + $old; save('/config', $new); return $new; });
             remember('abitur-board', $new['board_key']);
             go('board/');
         }

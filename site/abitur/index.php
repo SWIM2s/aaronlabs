@@ -10,7 +10,7 @@ require __DIR__ . '/lib.php';
 function ask(array $config, string $owner): void
 {
     // People never see this box, so only programs fill it in
-    if (typed('website') !== '') go('?sent');
+    if ($owner !== 'main' && typed('extra') !== '') throw new Problem('Das hat nicht geklappt. Bitte lade die Seite neu und versuch es noch einmal.');
     $title = line('title', 120, 'Bitte gib ein Thema an.');
     $due = line('due', 10, 'Bis wann brauchst du es?');
     $date = DateTime::createFromFormat('!Y-m-d', $due);
@@ -94,18 +94,19 @@ run(function () {
         if (isCoach($config)) { ?><p class="coach" lang="en">You’re on the form that others see.<br><a href="/abitur/board/">Go to your board</a></p><?php } ?></div>
 <form method="post" action="/abitur/" enctype="multipart/form-data" data-draft="ask" data-busy="Wird geschickt …">
 <?php   if ($sent) notice('Ist angekommen. ' . ($owner === 'main' ? 'Meine Antwort steht dann hier unten.' : 'Schau auf diesem Gerät wieder hier vorbei, dann steht meine Antwort unten.'), 'status');
-        if ($do !== 'more') notice($problem); ?>
+        if ($do !== 'more') notice($problem);
+        if (revoked($config)) notice('Dein privater Link gilt nicht mehr. Lass dir bitte einen neuen schicken.'); ?>
 <div class="field"><label for="title">Thema</label><input id="title" name="title" value="<?= e(typed('title', $asking)) ?>" placeholder="Zum Beispiel: Kurvendiskussion" required maxlength="120" autocomplete="off"></div>
 <div class="field"><label for="due">Bis wann?</label><input id="due" name="due" type="date" value="<?= e(typed('due', $asking)) ?>" required min="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d', strtotime('+2 years')) ?>"></div>
 <div class="field"><label for="text">Deine Frage</label><textarea id="text" name="text" rows="5" maxlength="10000"><?= e(typed('text', $asking)) ?></textarea></div>
 <?php filePicker('files') ?>
-<div class="trap" aria-hidden="true"><label for="website">Bitte leer lassen</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="trap" aria-hidden="true"><label for="extra">Bitte leer lassen</label><input id="extra" name="extra" tabindex="-1" autocomplete="off"></div>
 <button class="button" name="do" value="ask">Abschicken</button></form></section>
 <?php   if ($mine) { ?>
 <section class="list" id="fragen"><h2>Deine Fragen</h2><?php if ($do === 'more') notice($problem);
             foreach ($mine as $t) {
                 $again = $do === 'more' && number($_POST, 't') === $t['id']; ?>
-<details class="item" id="q<?= $t['id'] ?>"<?= $t['unread'] || $again ? ' open' : '' ?>><summary><span class="what"><b><?= e($t['title']) ?></b><small>bis <?= day($t['due']) ?></small></span><span class="when"><?= $t['status'] === 'answered' ? '<b class="yes">Beantwortet</b>' : 'Abgeschickt' ?></span></summary>
+<details class="item" id="q<?= $t['id'] ?>"<?= $t['unread'] || $again ? ' open' : '' ?>><summary><span class="what"><b><?= e($t['title']) ?></b><small>bis <?= day($t['due']) ?></small></span><span class="when"><?= $t['status'] !== 'answered' ? 'Abgeschickt' : (in_array('coach', array_column($t['entries'], 'by'), true) ? '<b class="yes">Beantwortet</b>' : 'Erledigt') ?></span></summary>
 <div class="inside"><?php talk($t) ?>
 <form method="post" action="/abitur/" enctype="multipart/form-data" data-draft="more-<?= $t['id'] ?>" data-busy="Wird geschickt …"><?php seen($t) ?>
 <div class="field"><label for="more-<?= $t['id'] ?>">Noch eine Frage dazu?</label><textarea id="more-<?= $t['id'] ?>" name="text" rows="3" maxlength="10000"><?= e(typed('text', $again)) ?></textarea></div>

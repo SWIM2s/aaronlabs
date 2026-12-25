@@ -149,7 +149,18 @@ function hostName(): string { return preg_replace('/[^A-Za-z0-9.:-]/', '', $_SER
 function ticket(int $id): ?array
 {
     $t = $id > 0 ? load("/tickets/$id") : null;
-    return $t ? $t + ['owner' => 'main', 'unread' => false] : null;
+    return $t ? currentShape($t) : null;
+}
+
+/** Tickets from the first version had more fields and one more status. */
+function currentShape(array $t): array
+{
+    $t += ['owner' => 'main', 'unread' => false];
+    if ($t['status'] === 'done') $t['status'] = 'answered';
+    foreach ($t['entries'] as &$entry) {
+        $entry['text'] ??= implode("\n\n", array_filter(array_map(fn($part) => $entry[$part] ?? '', ['question', 'tried', 'short', 'steps', 'exam', 'next'])));
+    }
+    return $t;
 }
 
 /** Changes a saved ticket and returns it. */
@@ -171,7 +182,7 @@ function tickets(): array
     foreach (glob(store('/tickets/*')) ?: [] as $file) {
         // One damaged file must not hide all the others
         try { $t = load('/tickets/' . basename($file, '.php')); } catch (RuntimeException $error) { error_log('abitur: ' . $error->getMessage()); $t = null; }
-        if ($t) $all[] = $t + ['owner' => 'main', 'unread' => false];
+        if ($t) $all[] = currentShape($t);
     }
     usort($all, fn($a, $b) => [$a['due'], $a['id']] <=> [$b['due'], $b['id']]);
     return $all;
@@ -226,8 +237,14 @@ function isCoach(array $config): bool { return hash_equals($config['board_key'],
 function owner(array $config): string
 {
     $key = cookie('abitur-me');
-    if ($key === '') return '';
+    if ($key === '' || revoked($config)) return '';
     return hash_equals($config['student_key'], $key) ? 'main' : hash('sha256', $key);
+}
+
+/** Does this device still use a student link that was replaced? It then counts as nobody, like everyone else who has it. */
+function revoked(array $config): bool
+{
+    return in_array(hash('sha256', cookie('abitur-me')), $config['revoked'] ?? [], true);
 }
 
 /** Opens a private link. Returns whether the key was right. */
@@ -267,6 +284,13 @@ function limited(array $limits, int $seconds, string $message): void
 function guard(string $owner): void
 {
     if ($owner === 'main') return;
+    $size = array_sum((array) ($_FILES['files']['size'] ?? []));
+    if ($size > 10 * 1024 ** 2) throw new Problem('Ohne deinen privaten Link gehen zusammen höchstens 10 MB.');
+    if ($size > 0) {
+        $stored = 0;
+        foreach (tickets() as $t) if ($t['owner'] !== 'main') foreach ($t['entries'] as $entry) $stored += array_sum(array_column($entry['files'], 'size'));
+        if ($stored + $size > 200 * 1024 ** 2) throw new Problem('Dateien gehen gerade nur mit deinem privaten Link.');
+    }
     $raw = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '') ?: '';
     // A whole IPv6 connection counts as one, because it has countless addresses
     $who = substr(hash_hmac('sha256', strlen($raw) === 16 ? substr($raw, 0, 8) : $raw, vault()['key']), 0, 24);
@@ -535,7 +559,7 @@ function talk(array $t): void
     foreach ($t['entries'] as $entry) {
         $coach = $entry['by'] === 'coach'; ?>
 <article class="<?= $coach ? 'answer' : 'question' ?>"><p class="who"><b><?= $coach ? tr('Aaron', 'You') : tr('Du', 'Question') ?></b> <?= date('d.m.Y, H:i', $entry['at']) ?></p>
-<?php   if (($entry['text'] ?? '') !== '') echo prose($entry['text']);
+<?php   if ($entry['text'] !== '') echo prose($entry['text']);
         if ($entry['files']) { ?><ul class="files"><?php foreach ($entry['files'] as $f) {
             $link = "/abitur/?t={$t['id']}&amp;file={$f['key']}"; ?>
 <li><a href="<?= $link ?>" target="_blank"><?php if (in_array($f['ext'], ['jpg', 'jpeg', 'png', 'webp'], true)) { ?><img src="<?= $link ?>" alt="" loading="lazy"><?php } ?><span><?= e($f['name']) ?></span></a></li><?php } ?></ul><?php } ?>

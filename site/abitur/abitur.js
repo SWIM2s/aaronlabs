@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('form[data-draft]').forEach(form => {
-    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && f.name !== 'website' && !['file', 'hidden', 'submit'].includes(f.type));
+    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && f.name !== 'extra' && !['file', 'hidden', 'submit'].includes(f.type));
     const saved = drafts.get(name);
     fields().forEach(f => {
       if (!(f.name in saved)) return;
