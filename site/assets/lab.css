@@ -22,8 +22,12 @@
 [data-scheme=pine][data-mode=light]{color-scheme:light;--page:#F9F5EC;--panel:#EFE9DB;--ink:#12211D;--quiet:#566560;--green:#1E5B49;--on-green:#FFFFFF;--second:#FF7F66;--link:#1E5B49}
 [data-scheme=pine][data-mode=dark]{color-scheme:dark;--page:#0F1916;--panel:#1B2824;--ink:#F6F3EA;--quiet:#A3B2AC;--green:#6DB89B;--on-green:#0F1916;--second:#FF937D;--link:#84CBB0}
 
+[data-scheme=lime][data-mode=light]{color-scheme:light;--page:#F7F6F1;--panel:#ECEBE4;--ink:#0B0D0C;--quiet:#5A605C;--green:#A5E573;--on-green:#0B0D0C;--second:#F08A3C;--link:#33691B}
+[data-scheme=lime][data-mode=dark]{color-scheme:dark;--page:#0A0C0B;--panel:#151917;--ink:#FFFFFF;--quiet:#8F9892;--green:#B4F084;--on-green:#0A0C0B;--second:#FFB067;--link:#B4F084}
+
 /* Fonts */
-:root,[data-type=wide]{--head:"Mona Sans",system-ui,sans-serif;--body:"Mona Sans",system-ui,sans-serif;--wide:118%;--weight:470;--track:-.045em;--lead:1.02;--grow:1}
+[data-type=heavy]{--head:"Mona Sans",system-ui,sans-serif;--body:"Mona Sans",system-ui,sans-serif;--wide:104%;--weight:800;--track:-.05em;--lead:.92;--grow:1}
+:where(:root),[data-type=wide]{--head:"Mona Sans",system-ui,sans-serif;--body:"Mona Sans",system-ui,sans-serif;--wide:118%;--weight:470;--track:-.045em;--lead:1.02;--grow:1}
 [data-type=funnel]{--head:"Funnel Display",system-ui,sans-serif;--body:"Funnel Sans",system-ui,sans-serif;--wide:100%;--weight:480;--track:-.035em;--lead:1.02;--grow:1.06}
 [data-type=geist]{--head:"Geist",system-ui,sans-serif;--body:"Geist",system-ui,sans-serif;--wide:100%;--weight:500;--track:-.05em;--lead:1.02;--grow:1.03}
 [data-type=serif]{--head:"Instrument Serif",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif;--wide:100%;--weight:400;--track:-.025em;--lead:.98;--grow:1.24}
@@ -42,13 +46,17 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.09em}
 
 .wrap{width:min(1200px,100% - clamp(40px,8vw,112px));margin-inline:auto}
 
+/* Directions. calm is light and quiet, bold is dark and loud. They change layout, tiles and buttons. */
+:root{--tile:var(--ink);--born:var(--green);--dot:var(--second);--button:var(--green);--on-button:var(--on-green);--round:12px}
+[data-look=bold]{--tile:var(--green);--born:var(--ink);--button:var(--ink);--on-button:var(--page);--round:99px}
+
 /* Logo: four tiles, one of them green */
 .brand{display:inline-flex;align-items:center;gap:11px;min-height:44px;font:600 1.2rem/1 var(--body);letter-spacing:-.03em;text-decoration:none}
 .mark{display:grid;grid-template-columns:1fr 1fr;gap:.18em;width:1.2em;aspect-ratio:1;transform:rotate(-8deg)}
 .mark i{border-radius:26%;background:currentColor}
 .mark i:last-child{background:var(--green)}
 
-.button{min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--green);color:var(--on-green);font:600 1rem/1 var(--body);cursor:pointer}
+.button{min-height:50px;padding:0 24px;border:0;border-radius:var(--round);background:var(--button);color:var(--on-button);font:600 1rem/1 var(--body);cursor:pointer}
 .button.quiet{padding-inline:14px;background:none;color:var(--ink)}
 .button.quiet:hover{text-decoration:underline;text-underline-offset:.25em}
 .button:active{transform:scale(.97)}
