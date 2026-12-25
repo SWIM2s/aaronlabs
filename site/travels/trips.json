@@ -32,6 +32,17 @@
     ]
   },
   {
+    "from": "2026-06",
+    "title": "Barcelona, Spain",
+    "at": [41.39, 2.17],
+    "country": "Spain",
+    "photos": [
+      {"file": "barcelona-track.jpg", "alt": "Race cars lined up on the start straight of the Barcelona circuit, seen from the stands", "focus": "50% 40%"},
+      {"file": "barcelona-tapas.jpg", "alt": "A table with tapas: prawns in a small pot, green peppers and ham", "focus": "50% 85%"},
+      {"file": "barcelona-street.jpg", "alt": "A house with green tiles beside a tree with red flowers", "focus": "50% 20%"}
+    ]
+  },
+  {
     "from": "2026-05",
     "title": "IJsselmeer, Netherlands",
     "at": [52.8, 5.4],
