@@ -209,7 +209,8 @@ Use one `.band` or one `.stage` to mark the most important section, not several.
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, matte grass green and clay red. The two project pictures are a pair: running is a clay track on grass, chess is a clay board with a green diagonal, the path a bishop runs. Nothing is glossy.
 - Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). Save them as variables in `brand.css`, like `--track`.
 - **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
-- No stock photos, no real people, no text inside pictures, no pictures of other brands' products.
+- Rendered pictures: no stock photos, no real people, no text inside pictures, no pictures of other brands' products.
+- Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
 
 ## 8. Movement
