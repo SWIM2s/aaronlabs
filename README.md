@@ -54,7 +54,7 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 `site/travels/trips.json` lists the trips, in any order; the page sorts them with the latest first. Trips in the same month keep the order of the file. Each trip has:
 
 - `from`, and `to` if it ended in another month, written `2026-08`
-- `title` and `text`: a short name and one or two sentences
+- `title`: the place. Trips have no description, because Aaron wants only the place, the month and the photos
 - `photos`: none, one, two or three (the first of three is shown wide), each with a `file` in `site/travels/photos/` and an `alt` text that says what it shows. `focus`, for example `50% 20%`, moves the visible part when the page crops a picture
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.

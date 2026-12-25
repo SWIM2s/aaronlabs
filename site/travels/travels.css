@@ -15,7 +15,7 @@
 
 .words{max-width:46ch}
 .date{font-size:1.02rem;line-height:28px}
-.words h2{margin:10px 0 14px;font-size:clamp(1.9rem,2.7vw,2.7rem);line-height:1.12}
+.words h2{margin:10px 0 0;font-size:clamp(1.9rem,2.7vw,2.7rem);line-height:1.12}
 
 /* One picture is wide, two stand side by side, three are one wide above two square ones */
 .photos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,1.2vw,18px);align-self:start}
