@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aaron's lab</title>
-<meta name="claude:search" content="A personal home page built as a digital lab. The site name is written in tiles that visitors can paint and set running as Conway's Game of Life, followed by a grid of project tiles and a short about section. Light green with deep green and one gold accent. Also known as a portfolio or landing page.">
+<meta name="claude:search" content="A personal home page built as a digital lab. The site name is written in tiles that visitors can paint and set running as Conway's Game of Life, followed by project tiles and a short about section. Light green with deep green and one gold accent. Also known as a portfolio or landing page.">
 <meta name="description" content="Aaron's lab: small projects and experiments on aaronlab.de.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c4dfac" media="(prefers-color-scheme: light)">
@@ -23,25 +23,21 @@ nav a:hover{text-decoration:underline}
 #run{min-width:12.2em}
 .controls p{flex:1 1 300px;margin-left:8px;color:var(--muted)}
 #projects,#about{scroll-margin-top:24px}
+#projects .tiles{grid-template-columns:2fr 1fr}
 #projects h2{margin-bottom:clamp(22px,3vw,36px)}
 .chart{position:relative;padding-block:30px}
 .chart svg{display:block;width:100%;height:clamp(110px,13vw,170px);overflow:visible}
 .chart path{fill:none;stroke:light-dark(var(--gold),var(--on-block));stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .chart b{position:absolute;font:700 1.3rem/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums}
 #from{left:0;top:0}#to{right:0;bottom:0}
-.glider{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(6px,1vw,11px);width:min(250px,72%);margin:14px auto 30px;transform:rotate(-8deg)}
-.glider i{aspect-ratio:1;border-radius:26%;background:currentColor;opacity:.1}
-.glider .on{opacity:1}.glider .new{opacity:1;background:var(--gold)}
-.tablet{display:grid;place-content:center;justify-items:center;gap:6px;width:min(320px,88%);aspect-ratio:1.55;margin:auto;border:12px solid var(--ink);border-radius:26px;background:var(--bg)}
-.tablet b{font:740 clamp(2.4rem,5vw,3.6rem)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.hole{width:min(190px,54%);aspect-ratio:1;margin:auto;border:4px dashed currentColor;border-radius:26%;transform:rotate(-8deg);opacity:.55}
+.hole{width:min(190px,60%);aspect-ratio:1;margin:auto;border:4px dashed currentColor;border-radius:26%;transform:rotate(-8deg);opacity:.55}
 #about{display:grid;grid-template-columns:1fr 1.4fr;gap:24px clamp(28px,6vw,96px);padding-block:clamp(72px,10vw,136px)}
 #about div{display:grid;gap:18px;font-size:clamp(1.12rem,1.6vw,1.3rem)}
 footer{background:light-dark(#102725,#0b1c1a);color:#f4f6ed}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px;padding-block:36px}
 footer :focus-visible{outline-color:#f4f6ed}
 footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
-@media(max-width:720px){.hero,#about{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin-left:0}}
+@media(max-width:720px){#projects .tiles{grid-template-columns:minmax(0,1fr)}.hero,#about{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin-left:0}}
 </style>
 </head>
 <body>
@@ -60,7 +56,7 @@ footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
 <div class="wrap controls">
   <button class="button" id="run">Set the tiles running</button>
   <button class="button quiet" id="reset">Put the name back</button>
-  <p id="note" aria-live="polite">Paint on the tiles, then set them running. Each one lives or dies by how many neighbours it has.</p>
+  <p id="note" aria-live="polite">Paint on the tiles, then set them running. They follow Conway's Game of Life: each tile lives or dies by how many neighbours it has.</p>
 </div>
 
 <section class="wrap" id="projects">
@@ -72,17 +68,6 @@ footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
       <div class="art"><div class="chart" id="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div></div>
       <span class="go">Open the running dashboard</span>
     </a>
-    <a class="tile" href="#dish">
-      <h3>Living tiles</h3>
-      <p>The tiles at the top follow the Game of Life, a set of rules John Conway came up with in 1970. This shape is a glider: it walks across the grid.</p>
-      <div class="art"><div class="glider" id="glider" aria-hidden="true"></div></div>
-      <span class="go">Play with the tiles</span>
-    </a>
-    <article class="tile">
-      <h3>Tablet dashboard</h3>
-      <p>An old tablet that shows the day at a glance. <span class="todo">Placeholder: an idea, not built yet</span></p>
-      <div class="art"><div class="tablet"><b id="clock">12:00</b><span id="day">Today</span></div></div>
-    </article>
     <article class="tile gold">
       <h3>This tile is free</h3>
       <p>The next project goes here.</p>
@@ -92,11 +77,10 @@ footer a:not(.brand){display:inline-grid;align-items:center;min-height:44px}
 </section>
 
 <section class="wrap" id="about">
-  <h2>About me</h2>
+  <h2>About</h2>
   <div>
-    <p>I'm Aaron. <span class="todo">Placeholder: what you do or study, and where</span></p>
-    <p><span class="todo">Placeholder: two or three things you're into</span></p>
-    <p>This address was a Christmas present in 2026. I started with an empty page and I'm learning how to build for the web as I fill it.</p>
+    <p>I'm Aaron, and aaronlab.de is where I put the things I make.</p>
+    <p>Every project gets its own tile on this page. When something new is ready to try, you'll find it here.</p>
   </div>
 </section>
 </main>
@@ -190,11 +174,6 @@ const showRuns=list=>{
 showRuns([['2025-06',1845],['2025-07',1927],['2025-07',1731],['2025-07',1791],['2025-07',1848],['2025-07',1997],['2025-08',1880],['2025-09',1667],['2025-09',1861],['2025-10',1792],['2025-10',1623],['2025-12',2039],['2026-03',1653],['2026-04',2059],['2026-04',1901],['2026-04',1859],['2026-04',1789],['2026-05',1668],['2026-08',1812],['2026-08',1898],['2026-09',1731],['2026-10',1606],['2026-11',1633],['2026-11',1611]]);
 fetch('/running/data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const l=d.runs.filter(r=>r[3]).map(r=>[String(r[0]),+r[3]]);if(l.length>1)showRuns(l)}).catch(()=>{});
 
-/* ---------- Small pictures ---------- */
-const shape=['.......','..#....','...#...','.##G...','.......'].join('');
-$('glider').innerHTML=[...shape].map(c=>`<i${c==='#'?' class="on"':c==='G'?' class="new"':''}></i>`).join('');
-const time=()=>{const n=new Date();$('clock').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('day').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})};
-time();setInterval(time,10000);
 }
 </script>
 </body>

@@ -55,8 +55,5 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
 .tile .go{font-weight:650;text-decoration:underline}
 a.tile:hover .go{text-decoration-thickness:.16em}
 
-/* Text that Aaron still has to write */
-.todo{padding:.1em .4em;border-radius:.35em;background:var(--gold);color:var(--on-gold);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-
 @media(max-width:720px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:320px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}
