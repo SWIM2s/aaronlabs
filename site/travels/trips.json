@@ -61,5 +61,13 @@
       {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street, with a pink church tower behind it", "focus": "50% 55%"},
       {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky"}
     ]
+  },
+  {
+    "from": "2025-09",
+    "title": "Munich, Germany",
+    "text": "A day at the Oktoberfest, between beer tents, wreaths and flags.",
+    "photos": [
+      {"file": "munich-oktoberfest.jpg", "alt": "The front of a large Oktoberfest beer hall with a Schottenhamel sign, flags and tall poles with green wreaths"}
+    ]
   }
 ]
