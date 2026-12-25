@@ -25,9 +25,7 @@ a{color:#c4dfac}
 <main>
 <form id="ask">
 <h1>Connect Strava</h1>
-<p>Enter the Client ID from your Strava app. Strava then asks you to allow access to your activities.</p>
-<label for="id">Client ID</label>
-<input id="id" inputmode="numeric" pattern="[0-9]+" required autocomplete="off">
+<p>This is for the owner of this site. Strava asks you to allow access to your activities, and then you get a code for GitHub.</p>
 <button>Continue to Strava</button>
 </form>
 <section id="got" hidden>
@@ -52,7 +50,7 @@ if(q.get('error')){only('no');$('why').textContent='You cancelled on the Strava 
 else if(code&&!scope.includes('activity:read')){only('no');$('why').textContent='Access to your activities was switched off. Start again and leave that box ticked.'}
 else if(code){only('got');$('code').value=code;history.replaceState(null,'',location.pathname)}
 $('ask').addEventListener('submit',e=>{e.preventDefault();
-  location.href='https://www.strava.com/oauth/authorize?'+new URLSearchParams({client_id:$('id').value.trim(),redirect_uri:location.origin+'/running/connect/',response_type:'code',approval_prompt:'force',scope:'activity:read'})});
+  location.href='https://www.strava.com/oauth/authorize?'+new URLSearchParams({client_id:'312498',redirect_uri:location.origin+'/running/connect/',response_type:'code',approval_prompt:'force',scope:'activity:read'})});
 $('copy').addEventListener('click',async()=>{$('code').select();try{await navigator.clipboard.writeText($('code').value);$('copy').textContent='Copied'}catch{$('copy').textContent='Press Cmd+C to copy'}});
 }
 </script>

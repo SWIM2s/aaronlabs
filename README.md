@@ -23,7 +23,7 @@ The [Update running data](.github/workflows/update-running.yml) workflow runs ev
 
 To change the schedule, edit the `cron` line in the workflow.
 
-The workflow needs the Actions secrets `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
+The workflow needs the Actions secret `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
 
 Strava has announced a new API address for 2027. If the workflow starts failing then, change `API` at the top of `tools/update-runs.mjs`.
 
