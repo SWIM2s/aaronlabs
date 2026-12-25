@@ -56,10 +56,11 @@
   {
     "from": "2025-12",
     "title": "Lisbon, Portugal",
-    "text": "Old trams on cobbled streets, and an empty beach by the Atlantic.",
+    "text": "Old trams, steep stairs and an empty beach by the Atlantic.",
     "photos": [
-      {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street, with a pink church tower behind it", "focus": "50% 55%"},
-      {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky"}
+      {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky", "focus": "50% 40%"},
+      {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street", "focus": "50% 68%"},
+      {"file": "lisbon-stairs.jpg", "alt": "A person with a green bottle at the foot of long stone stairs, between yellow and red houses"}
     ]
   },
   {
@@ -67,7 +68,18 @@
     "title": "Munich, Germany",
     "text": "A day at the Oktoberfest, between beer tents, wreaths and flags.",
     "photos": [
-      {"file": "munich-oktoberfest.jpg", "alt": "The front of a large Oktoberfest beer hall with a Schottenhamel sign, flags and tall poles with green wreaths"}
+      {"file": "munich-group.jpg", "alt": "A group of friends in traditional Bavarian clothes in front of a large Oktoberfest beer hall"},
+      {"file": "munich-tent.jpg", "alt": "Three people with large beer glasses smiling in a beer tent"}
+    ]
+  },
+  {
+    "from": "2025-09",
+    "title": "Monza, Italy",
+    "text": "A yellow train, a small town square and a lake between green mountains.",
+    "photos": [
+      {"file": "monza-lake.jpg", "alt": "A wide green lake with mountains and white clouds behind it", "focus": "50% 20%"},
+      {"file": "monza-train.jpg", "alt": "A yellow train at a small station below wooded mountains", "focus": "50% 45%"},
+      {"file": "monza-square.jpg", "alt": "A town square with a mossy fountain, a street lamp and a building with a clock", "focus": "50% 55%"}
     ]
   }
 ]
