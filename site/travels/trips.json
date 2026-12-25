@@ -2,7 +2,6 @@
   {
     "from": "2026-10",
     "title": "Fishermen’s\u00a0Trail, Portugal",
-    "text": "Hiking on sandy paths above the Atlantic, past cliffs and wide beaches.",
     "photos": [
       {"file": "fishermens-trail-bay.jpg", "alt": "A hiker with a backpack on a path above a bay with cliffs and waves", "focus": "50% 45%"},
       {"file": "fishermens-trail-path.jpg", "alt": "A hiker seen from behind on a sandy path between low green and red plants", "focus": "50% 42%"},
@@ -12,7 +11,6 @@
   {
     "from": "2026-08",
     "title": "Galway, Ireland",
-    "text": "Pale sand, old stone walls and green cliffs above the Atlantic.",
     "photos": [
       {"file": "galway-beach.jpg", "alt": "A pale sandy beach beside an old stone wall, with mountains across the water", "focus": "62% 50%"},
       {"file": "galway-cliffs.jpg", "alt": "Two people on a grassy cliff above the sea and dark rocks", "focus": "54% 50%"}
@@ -21,15 +19,15 @@
   {
     "from": "2026-08",
     "title": "Groningen, Netherlands",
-    "text": "Kayaking through the city, past houseboats and old brick houses.",
     "photos": [
-      {"file": "groningen-kayak.jpg", "alt": "View from a kayak across the water to boats, trees and brick houses"}
+      {"file": "groningen-stage.jpg", "alt": "A festival stage in blue light with a glowing red sign that says House is art"},
+      {"file": "groningen-boat.jpg", "alt": "A person with a blue cap in a small green boat, seen from behind, looking at brick houses and trees across the water"},
+      {"file": "groningen-coffee.jpg", "alt": "A person with sunglasses drinking iced coffee on a sunny cobbled square"}
     ]
   },
   {
     "from": "2026-05",
     "title": "IJsselmeer, Netherlands",
-    "text": "A boat trip past green meadows and a windmill, with the sunset from the deck.",
     "photos": [
       {"file": "ijsselmeer-canal.jpg", "alt": "A boat on a wide canal with a windmill on the bank"},
       {"file": "ijsselmeer-sunset.jpg", "alt": "Two people on the deck of a boat, dark against an orange sunset over the water", "focus": "47% 50%"}
@@ -38,7 +36,6 @@
   {
     "from": "2026-05",
     "title": "Konstanz, Germany",
-    "text": "Old towers by the Rhine, and the snowy Alps on the horizon.",
     "photos": [
       {"file": "konstanz-rhine.jpg", "alt": "A wide river with old towers on the bank, a bridge and snowy mountains far behind it", "focus": "82% 50%"},
       {"file": "konstanz-selfie.jpg", "alt": "Two people smiling in a selfie under a blue sky, with a yellow house behind them", "focus": "50% 100%"}
@@ -47,7 +44,6 @@
   {
     "from": "2026-04",
     "title": "King's Day, Groningen",
-    "text": "A whole city in orange, from a rooftop above the houses to a party in the park.",
     "photos": [
       {"file": "kings-day-park.jpg", "alt": "Two people with sunglasses and beers smiling in a busy park, one in an orange T-shirt with Dutch flags painted on the cheeks"},
       {"file": "kings-day-rooftop.jpg", "alt": "Three people in orange talking on a rooftop above the city"}
@@ -56,7 +52,6 @@
   {
     "from": "2026-03",
     "title": "Morocco",
-    "text": "Wide beaches, palm trees and sand dunes that end at the sea.",
     "photos": [
       {"file": "morocco-beach.jpg", "alt": "A wide sandy beach with palm trees, flags and a colourful playground in front"},
       {"file": "morocco-dunes.jpg", "alt": "Sand dunes and rocky cliffs that drop down to the sea", "focus": "80% 50%"}
@@ -65,7 +60,6 @@
   {
     "from": "2025-12",
     "title": "Lisbon, Portugal",
-    "text": "Old trams, steep stairs and an empty beach by the Atlantic.",
     "photos": [
       {"file": "lisbon-beach.jpg", "alt": "An empty sandy beach with low waves under a blue sky", "focus": "50% 40%"},
       {"file": "lisbon-tram.jpg", "alt": "An old red, white and yellow tram on a cobbled street", "focus": "50% 68%"},
@@ -75,7 +69,6 @@
   {
     "from": "2025-09",
     "title": "Munich, Germany",
-    "text": "A day at the Oktoberfest, between beer tents, wreaths and flags.",
     "photos": [
       {"file": "munich-group.jpg", "alt": "A group of friends in traditional Bavarian clothes in front of a large Oktoberfest beer hall"},
       {"file": "munich-tent.jpg", "alt": "Three people with large beer glasses smiling in a beer tent"}
@@ -84,7 +77,6 @@
   {
     "from": "2025-09",
     "title": "Monza, Italy",
-    "text": "A yellow train, a small town square and a lake between green mountains.",
     "photos": [
       {"file": "monza-lake.jpg", "alt": "A wide green lake with mountains and white clouds behind it", "focus": "50% 20%"},
       {"file": "monza-train.jpg", "alt": "A yellow train at a small station below wooded mountains", "focus": "50% 45%"},
@@ -94,7 +86,6 @@
   {
     "from": "2025-08",
     "title": "Tannheim, Austria",
-    "text": "Hiking in the Alps, with a small blue lake below the rocks and a bench with a view.",
     "photos": [
       {"file": "tannheim-lake.jpg", "alt": "A small blue mountain lake in a green valley below steep grey rocks", "focus": "50% 55%"},
       {"file": "tannheim-bench.jpg", "alt": "Three people on a wooden bench, seen from behind, looking at a row of mountains", "focus": "92% 50%"}
@@ -103,7 +94,6 @@
   {
     "from": "2025-07",
     "title": "Berlin, Germany",
-    "text": "Beers outside a corner shop, a very fluffy dog and a street parade by the Brandenburg Gate.",
     "photos": [
       {"file": "berlin-spaeti.jpg", "alt": "Four friends and a dog sitting on the step of a corner shop with neon signs and pink flowers"},
       {"file": "berlin-dog.jpg", "alt": "A fluffy grey dog in front of two friends sitting on a step"},
@@ -113,7 +103,6 @@
   {
     "from": "2025-05",
     "title": "Cinque Terre, Italy",
-    "text": "Colourful villages between steep cliffs and the sea, and the harbour of Portofino.",
     "photos": [
       {"file": "cinque-terre-village.jpg", "alt": "A colourful village with an old stone tower on a rock above the blue sea"},
       {"file": "cinque-terre-coast.jpg", "alt": "Steep green cliffs above a calm blue sea, with yellow flowers in front"},
