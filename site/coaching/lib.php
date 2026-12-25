@@ -530,7 +530,7 @@ function page(string $title, callable $body, ?callable $footer = null): void
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <script src="/assets/brand.js?v=6"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
-<link rel="stylesheet" href="/coaching/coaching.css?v=1">
+<link rel="stylesheet" href="/coaching/coaching.css?v=2">
 </head>
 <body>
 <header class="bar"></header>

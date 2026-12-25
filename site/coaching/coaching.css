@@ -56,6 +56,13 @@ article+article{padding-top:22px;border-top:1px solid var(--line)}
 .who{color:var(--quiet)}
 .who b{margin-right:6px;color:var(--ink)}
 .answer .who b{color:var(--leaf-text)}
+/* On the desk, a line at the left joins the question and the answers, with a dot at each one */
+[lang=en] article{position:relative;margin-left:30px}
+[lang=en] article:not(:last-of-type)::before{content:"";position:absolute;left:-26px;top:.5lh;bottom:calc(-23px - .5lh);width:1px;background:var(--shade)}
+[lang=en] article+article:not(:last-of-type)::before{top:calc(22px + .5lh)}
+[lang=en] .who{position:relative}
+[lang=en] .who::before{content:"";position:absolute;left:-30px;top:calc(.5lh - 4.5px);width:9px;height:9px;border-radius:50%;background:var(--ink)}
+[lang=en] .answer .who::before{background:var(--leaf-text)}
 .prose{max-width:62ch;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
 .files{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:16px}
 .files a{display:grid;justify-items:start;gap:8px;align-content:center;min-height:44px;overflow-wrap:anywhere;text-underline-offset:.25em}
