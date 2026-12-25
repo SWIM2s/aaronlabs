@@ -236,7 +236,7 @@ $('rating').addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRi
 
 /* ---------- Training board ---------- */
 const FULL = {P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king'};
-const puzzles = [...data.puzzles].reverse(); let current = 0, picked = null, solved = false, focus = 0, misses = 0, hinted = false, back = null;
+const puzzles = data.puzzles.filter(p => p.moves).reverse(); let current = 0, picked = null, solved = false, focus = 0, misses = 0, hinted = false, back = null;
 function pieces(fen) { const map = {}; fen.split(' ')[0].split('/').forEach((row, r) => { let f = 0; for (const c of row) if (+c) f += +c; else map['abcdefgh'[f++] + (8 - r)] = c; }); return map; }
 function board(state, marks = {}) {
   const p = puzzles[current], black = p.fen.split(' ')[1] === 'b', files = black ? 'hgfedcba' : 'abcdefgh';
@@ -299,7 +299,7 @@ if (puzzles.length) {
   $('train').hidden = false; load(0);
   $('next').addEventListener('click', () => load(current + 1));
   $('help').addEventListener('click', () => {
-    const p = puzzles[current], from = p.good[0][0].slice(0, 2); if (hinted) return reveal(p, p.good[0], false);
+    const p = puzzles[current], from = p.good[0][0].slice(0, 2); if (hinted) { reveal(p, p.good[0], false); $('next').focus({preventScroll: true}); return; }
     clearTimeout(back); hinted = true; picked = null; const state = pieces(p.fen); board(state, {[from]: 'hint'}); buttons();
     say('', 'Hint', `Move the ${FULL[state[from].toUpperCase()]} on ${from}.`);
   });

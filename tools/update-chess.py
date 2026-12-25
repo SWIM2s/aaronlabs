@@ -275,7 +275,9 @@ def main():
                 print(f'{n} of {len(todo)} games checked', flush=True)
         # The newest positions, one per game
         newest = list({c[0]: c for c in sorted(candidates, key=lambda c: (c[0], c[4] - c[5]))}.values())[-40:]
-        puzzles = old['puzzles'] + [p for p in pool.map(puzzle, newest) if p]
+        puzzles = [p for p in old['puzzles'] if 'moves' in p]
+        saved_fens = {p['fen'] for p in puzzles}
+        puzzles += [p for p in pool.map(puzzle, newest) if p and p['fen'] not in saved_fens]
 
     keep = {}
     for name in ('rapid', 'blitz', 'bullet', 'daily'):
