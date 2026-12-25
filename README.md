@@ -67,13 +67,18 @@ Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It make
 
 ## How the coaching desk works
 
-`site/abitur/` is the only part of the site that runs on the server, in PHP. A student signs in with a code and sends a question with a deadline and files. The coach gets it by email with the files attached and answers in four fixed parts on the same page. The student side is in German, the coach side in English. It is not in the Projects menu and asks search engines to stay away.
+`site/abitur/` is the only part of the site that runs on the server, in PHP. It has two pages:
 
-- **Nothing private is in this repository.** Questions, files, email addresses and the scrambled codes are in `site/abitur/private/`, which exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
+- **The form**, https://aaronlab.de/abitur/, in German: topic, deadline, question and files. It is open to everyone. Below it, visitors see the questions they sent and the answers.
+- **The board**, https://aaronlab.de/abitur/board/, in English: every question with its files, answered in place. Each new question also sends a short email with a link to it.
+
+There are no passwords. Two private links, shown at the bottom of the board, sign in a device: one opens the board, the other shows the student's questions on every device. "Make new links" replaces both. Without a private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. The pages are not in the Projects menu and ask search engines to stay away.
+
+- **Nothing private is in this repository.** Questions, files, the email address and the links are in `site/abitur/private/`, which exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
 - **Never delete `private/key.php`.** Nothing can be read without it. A backup needs the whole `private/` folder.
 - **Never empty the website's folder on the server**, because this would delete all questions and answers. A normal release only adds and replaces files. Nothing is copied to GitHub, so only the hosting's own backup covers this folder.
-- **First set-up:** a one-time link opens a form for the coach's email address, a password and the student's code. The code only holds the key's fingerprint (`SETUP_HASH` in `lib.php`), and the link stops working once the desk is set up.
-- **Forgotten password:** delete `config.php` in the long-named folder inside `private/`, put the SHA-256 of a new long random key in `SETUP_HASH`, and open `/abitur/#setup=<key>`. Questions and files stay.
+- **The first link to the board** contains a key whose fingerprint is `STARTER_HASH` in `lib.php`. It works until new links are made.
+- **Lost link:** the locked board can email it to the saved address.
 - **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email links to them.
 
 To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
