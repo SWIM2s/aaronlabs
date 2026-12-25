@@ -2,9 +2,10 @@
   {
     "from": "2026-08",
     "title": "Galway, Ireland",
-    "text": "Green cliffs, a rocky coast and a dark beer in the pub.",
+    "text": "Pale sand, old stone walls and green cliffs above the Atlantic.",
     "photos": [
-      {"file": "galway-coast.jpg", "alt": "Green hills and dark cliffs above a rocky bay under a cloudy sky"}
+      {"file": "galway-beach.jpg", "alt": "A pale sandy beach beside an old stone wall, with mountains across the water", "focus": "62% 50%"},
+      {"file": "galway-cliffs.jpg", "alt": "Two people on a grassy cliff above the sea and dark rocks", "focus": "54% 50%"}
     ]
   },
   {
