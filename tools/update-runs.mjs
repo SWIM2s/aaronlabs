@@ -2,7 +2,8 @@
 // Run by .github/workflows/update-running.yml. Needs no packages.
 //
 // Environment:
-//   STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET  from the repository's Actions secrets
+//   STRAVA_CLIENT_ID                        public, set in the workflow
+//   STRAVA_CLIENT_SECRET                    from the repository's Actions secrets
 //   STRAVA_CODE                             only once, to connect Strava
 //
 // Strava replaces the refresh token from time to time. The current one is kept
@@ -25,7 +26,7 @@ const code = process.env.STRAVA_CODE?.trim();
 const stop = message => { console.log('::error::' + message); process.exit(1); };
 const mask = value => process.env.GITHUB_ACTIONS && value && console.log('::add-mask::' + value);
 
-if (!id || !secret) stop('STRAVA_CLIENT_ID or STRAVA_CLIENT_SECRET is missing in the repository secrets.');
+if (!id || !secret) stop('The repository secret STRAVA_CLIENT_SECRET is missing.');
 mask(code);
 
 const keyFor = salt => scryptSync(secret, salt, 32);
@@ -50,7 +51,7 @@ async function signIn() {
   const old = code ? null : loadToken();
   const grant = code ? {grant_type: 'authorization_code', code} : {grant_type: 'refresh_token', refresh_token: old};
   const response = await fetch(TOKEN_URL, {method: 'POST', body: new URLSearchParams({client_id: id, client_secret: secret, ...grant})});
-  if (!response.ok) stop(`Strava refused the sign-in (${response.status}). ` + (code ? 'Get a fresh code and check both secrets.' : 'Connect Strava again.'));
+  if (!response.ok) stop(`Strava refused the sign-in (${response.status}). ` + (code ? 'Get a fresh code and check the client secret.' : 'Connect Strava again.'));
   const answer = await response.json();
   mask(answer.access_token); mask(answer.refresh_token);
   if (answer.refresh_token !== old) saveToken(answer.refresh_token);

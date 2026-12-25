@@ -25,7 +25,7 @@ jobs:
       - name: Fetch new runs from Strava
         run: node tools/update-runs.mjs
         env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_ID: '312498' # public, part of every Strava sign-in link
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_CODE: ${{ inputs.code }}
       - name: Save the result
