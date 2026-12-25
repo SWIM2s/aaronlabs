@@ -251,7 +251,7 @@ function saveSettings(?array $config): void
     foreach ($codes as $who => $code) $new[$who . '_code'] = password_hash($code, PASSWORD_BCRYPT);
     locked(function () use ($config, $new) {
         if (!$config && config()) throw new Problem('This desk is already set up.');
-        save('/config.json', $new);
+        save('/config', $new);
     });
     signIn($new, 'coach');
     $ok = send($new, $new['coach_mail'], 'Your coaching desk works', "This is the test email from your coaching desk.\n\nNew questions will arrive like this one, with the files attached.\n\nYour desk: https://{$new['host']}/abitur/\n");
@@ -311,7 +311,7 @@ function ask(array $config): void
     $t['entries'] = [$entry];
     try { $t = create($t); } catch (Throwable $error) { discard($entry['files']); throw $error; }
     if ($mail !== ($config['student_mail'] ?? '')) {
-        $config = locked(function () use ($mail) { $c = config(); $c['student_mail'] = $mail; save('/config.json', $c); return $c; });
+        $config = locked(function () use ($mail) { $c = config(); $c['student_mail'] = $mail; save('/config', $c); return $c; });
     }
     tellCoach($config, $t);
     go("?t={$t['id']}&sent");
@@ -441,5 +441,4 @@ try {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
     echo "Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.\nSomething went wrong. Please try again later.\n";
-    if ($error instanceof StoreProblem) echo $error->getMessage(), "\n";
 }

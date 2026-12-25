@@ -69,12 +69,14 @@ Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It make
 
 `site/abitur/` is the only part of the site that runs on the server, in PHP. A student signs in with a code and sends a question with a deadline and files. The coach gets it by email with the files attached and answers in four fixed parts on the same page. The student side is in German, the coach side in English. It is not in the Projects menu and asks search engines to stay away.
 
-- **Nothing private is in this repository.** Questions, files, email addresses and the scrambled codes are in `abitur-private-httpdocs`, a folder next to the website's folder on the server. No web address leads to it, and a release does not touch it. It is not copied to GitHub, so only the hosting's own backup covers it.
+- **Nothing private is in this repository.** Questions, files, email addresses and the scrambled codes are in `site/abitur/private/`, which exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
+- **Never delete `private/key.php`.** Nothing can be read without it. A backup needs the whole `private/` folder.
+- **Never empty the website's folder on the server**, because this would delete all questions and answers. A normal release only adds and replaces files. Nothing is copied to GitHub, so only the hosting's own backup covers this folder.
 - **First set-up:** a one-time link opens a form for the coach's email address, a password and the student's code. The code only holds the key's fingerprint (`SETUP_HASH` in `lib.php`), and the link stops working once the desk is set up.
-- **Forgotten password:** delete `config.json` in that folder, put the SHA-256 of a new long random key in `SETUP_HASH`, and open `/abitur/#setup=<key>`. Questions and files stay.
+- **Forgotten password:** delete `config.php` in the long-named folder inside `private/`, put the SHA-256 of a new long random key in `SETUP_HASH`, and open `/abitur/#setup=<key>`. Questions and files stay.
 - **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email links to them.
 
-To test it, copy `site/` to a temporary folder first and run `php -S localhost:8000 -t <copy>`, because the private folder is created next to the folder that is served.
+To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
 
 ## Privacy
 
