@@ -4,8 +4,7 @@
 const $ = id => document.getElementById(id);
 const sum = (list, f) => list.reduce((total, item) => total + f(item), 0);
 const mean = (list, f) => list.length ? sum(list, f) / list.length : 0;
-// Numbers are written the European way, 1.234,5, although the text is English
-const num = (v, digits = 0) => v.toLocaleString('de-DE', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+const num = lab.num; // 1.234,5
 const pct = v => Math.round(v * 100) + '%';
 const times = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`;
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -23,7 +22,7 @@ function unpack(row, openings) {
   const [day, cls, white, score, how, before, after, opp, opening, plies, clock, base, run, prev, e] = row; // prev: result of the game right before
   const parts = i => [0, 1, 2].map(p => ({n: e[i + p * 3], acc: e[i + p * 3 + 1], bad: e[i + p * 3 + 2]}));
   const pairs = i => [0, 1, 2, 3].map(b => ({n: e[i + b * 2], bad: e[i + b * 2 + 1]}));
-  return {t: Date.parse(day + 'T12:00Z'), cls, white: !!white, score, how, before, after, opp, opening: openings[opening], moves: Math.ceil(plies / 2), clock, base, run, prev,
+  return {t: Date.parse(day + 'T12:00Z'), cls, white: !!white, score, how, before, after, opp, opening: openings[opening].replace("'", '’'), moves: Math.ceil(plies / 2), clock, base, run, prev,
     expected: 1 / (1 + 10 ** ((opp - before) / 400)),
     e: e && {me: parts(0), them: parts(9), end: e[18], max: e[19], ten: e[20], gifts: e[21], taken: e[22], kinds: e.slice(23, 27), speed: pairs(27), left: pairs(35)}};
 }
@@ -43,7 +42,7 @@ function bars(id, rows, {max, format, highlight}) {
     const name = el('span', r.name), track = el('span', undefined, 'track'), value = el('b');
     if (r.note) name.append(el('small', r.note));
     [r.value].flat().forEach((v, i, list) => {
-      const bar = el('i', undefined, list.length > 1 && !i ? 'me' : r === highlight ? 'top' : '');
+      const bar = el('i', undefined, list.length > 1 ? (i ? '' : 'me') : highlight && r !== highlight ? '' : 'me');
       bar.style.width = Math.min(100, v / top * 100) + '%'; track.append(bar);
     });
     track.setAttribute('aria-hidden', 'true');
@@ -52,7 +51,7 @@ function bars(id, rows, {max, format, highlight}) {
   }));
 }
 function facts(id, list) {
-  $(id).replaceChildren(...list.filter(Boolean).map(([name, value, ...notes]) => { const d = el('div'); d.append(el('dt', name), el('dd', value, 'n'), ...notes.filter(Boolean).map(n => el('dd', n))); return d; }));
+  $(id).replaceChildren(...list.filter(Boolean).map(([name, value, ...notes]) => { const d = el('div'); d.append(el('dt', name), el('dd', value, 'fig'), ...notes.filter(Boolean).map(n => el('dd', n))); return d; }));
 }
 function table(id, head, rows) {
   const line = (cells, tag) => { const tr = el('tr'); tr.append(...cells.map((c, i) => { const td = el(tag === 'th' || !i ? 'th' : 'td', c?.text ?? c, c?.cls); td.scope = tag === 'th' ? 'col' : 'row'; return td; })); return tr; };
@@ -117,7 +116,8 @@ function render() {
 
   const now = mine.at(-1).after, change = now - games[0].before, when = {3: 'in the last 3 months', 12: 'in the last 12 months', 0: `since ${month(games[0].t)}`}[months];
   $('title').textContent = `My ${type} rating is ${num(now)}`;
-  $('lead').textContent = (Math.abs(change) < 5 ? `About the same as at the start, ` : `${change > 0 ? 'Up' : 'Down'} ${num(Math.abs(change))} points `) + `${when}, over ${times(games.length, 'game')}. My best is ${num(best.best)}, from ${month(Date.parse(best.bestDay))}.`;
+  $('lead').textContent = (Math.abs(change) < 5 ? `About the same as at the start, ` : `${change > 0 ? 'Up' : 'Down'} ${num(Math.abs(change))} points `) + `${when}, over ${times(games.length, 'game')}.`;
+  $('best').textContent = num(best.best); $('bestnote').textContent = `My best ${type} rating, ${month(Date.parse(best.bestDay))}`;
 
   days = []; games.forEach(g => { const d = date(g.t, {day: 'numeric', month: 'short', year: 'numeric'}); if (days.at(-1)?.d === d) { days.at(-1).r = g.after; days.at(-1).n++; } else days.push({d, t: g.t, r: g.after, n: 1}); days.at(-1).top = Math.max(days.at(-1).top ?? 0, g.after); });
   // One point per day is its last rating, except on the best day, so that the chart shows the true peak
@@ -134,13 +134,12 @@ function render() {
     ['Score', pct(score), `${times(count(1), 'win')}, ${times(count(.5), 'draw')}, ${times(count(0), 'loss', 'losses')}`, versus(was === false ? false : pct(was))],
     checked.length && ['Accuracy', pct(me.acc / me.n / 100), `My opponents: ${pct(them.acc / them.n / 100)}`, versus(before ? pct(before.acc / before.n / 100) : false)],
     checked.length && ['Blunders per game', num(me.bad / checked.length, 1), `My opponents: ${num(them.bad / checked.length, 1)}`, versus(before ? num(before.bad / pastChecked.length, 1) : false)],
-    ahead.length && ['Winning positions won', pct(mean(ahead, g => +(g.score === 1))), `Of ${times(ahead.length, 'game')} where I was clearly ahead`],
-    gifts && ['Blunders punished', pct(sum(checked, g => g.e.taken) / gifts), `Of ${times(gifts, 'blunder')} by my opponents`]]);
+    ahead.length && ['Winning positions won', pct(mean(ahead, g => +(g.score === 1))), `Of ${times(ahead.length, 'game')} where I was clearly ahead`]]);
 
   // What to work on
   const list = findings(games).filter(f => f.cost >= 1).slice(0, 3);
   $('focusnote').textContent = list.length ? `A win is worth one point. Each number estimates the points that got away in ${times(checked.length, 'checked game')}: what my position was worth, minus what I got. They can overlap a little.` : 'There are too few checked games in this period to say. Choose a longer period.';
-  $('focus').replaceChildren(...list.map(f => { const li = el('li'), cost = el('div', num(f.cost), 'cost'), text = el('div'); cost.append(el('small', Math.round(f.cost) === 1 ? 'point lost' : 'points lost')); text.append(el('h3', f.title), el('p', f.text), el('p', f.todo, 'do')); li.append(cost, text); return li; }));
+  $('focus').replaceChildren(...list.map(f => { const li = el('li', undefined, 'item'), cost = el('div', num(f.cost), 'cost'), text = el('div'); cost.className = 'fig cost'; cost.append(el('small', Math.round(f.cost) === 1 ? 'point lost' : 'points lost')); text.append(el('h3', f.title), el('p', f.text, 'quiet'), el('p', f.todo, 'do')); li.append(cost, text); return li; }));
 
   // Mistakes
   const phases = PHASES.map((name, p) => ({name, note: PHASE_NOTES[p], value: [rate(add(checked, g => g.e.me[p])), rate(add(checked, g => g.e.them[p]))]}));
@@ -149,6 +148,7 @@ function render() {
   $('phaseh').textContent = `I blunder most in the ${worst.name.toLowerCase()}`;
   const gap = phases.map(p => ({p, d: p.value[0] - p.value[1]})).sort((a, b) => b.d - a.d)[0];
   $('phasep').textContent = gap.d > .3 ? `Compared with my opponents, I lose the most ground in the ${gap.p.name.toLowerCase()}.` : 'In no phase do I blunder clearly more often than my opponents.';
+  if (gifts) $('phasep').textContent += ` My opponents made ${times(gifts, 'blunder')}, and I punished ${pct(sum(checked, g => g.e.taken) / gifts)} of them.`;
   const total = sum(checked, g => sum(g.e.kinds, k => k));
   const kinds = [['Missed a chance', 'my opponent had just blundered'], ['Lost material', 'the best reply was a capture'], ['Allowed a forced mate', ''], ['Something else', 'a weaker position or plan']]
     .map(([name, note], i) => ({name, note, value: sum(checked, g => g.e.kinds[i]) / (total || 1)}));
@@ -160,7 +160,7 @@ function render() {
   bars('speed', speed, {format: v => num(v, 1)}); bars('left', left, {format: v => num(v, 1)});
   const loser = games.filter(g => g.score === 0 && g.how !== TIME && g.clock !== null && g.base), spare = mean(loser, g => g.clock / g.base);
   $('clockh').textContent = spare > .45 ? 'I lose with time to spare' : 'How I use my time';
-  $('clockp').textContent = `When I lose, I still have ${pct(spare)} of my time left on average, not counting games lost on time. I tend to think longest in hard positions, so more blunders there don't mean that thinking hurts. The bars leave out the first eight moves.`;
+  $('clockp').textContent = `When I lose, I still have ${pct(spare)} of my time left on average, not counting games lost on time. I tend to think longest in hard positions, so more blunders there don’t mean that thinking hurts. The bars leave out the first eight moves.`;
 
   // Endings
   const how = (s, names) => { const l = games.filter(g => g.score === s); return names.map((name, i) => ({name, value: l.filter(g => g.how === i).length})).sort((a, b) => b.value - a.value); };
@@ -205,11 +205,11 @@ let place;
 function drawRating() {
   const svg = $('rating'), W = svg.clientWidth, H = svg.clientHeight; if (!W || !days.length) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); $('tip').hidden = true;
-  const rs = days.map(d => d.r), lo = Math.min(...rs), hi = Math.max(...rs), step = [10, 25, 50, 100, 200, 250, 500].find(s => (hi - lo) / s <= 4.5) ?? 500;
-  const v0 = Math.floor((lo - step * .1) / step) * step, v1 = Math.ceil((hi + step * .1) / step) * step, X = 42, R = W - 50, T = 14, B = H - 32, t0 = days[0].t, t1 = Math.max(days.at(-1).t, t0 + DAY);
+  const rs = days.map(d => d.r), lo = Math.min(...rs), hi = Math.max(...rs), low = s => Math.floor((lo - s * .05) / s) * s, high = s => Math.ceil((hi + s * .05) / s) * s;
+  const step = [10, 20, 50, 100, 200, 250, 500].find(s => (high(s) - low(s)) / s <= 3) ?? 1000, v0 = low(step), v1 = high(step), X = 42, R = W - 46, T = 24, B = H - 32, t0 = days[0].t, t1 = Math.max(days.at(-1).t, t0 + DAY);
   const x = t => X + (t - t0) / (t1 - t0) * (R - X), y = v => B - (v - v0) / (v1 - v0) * (B - T); let out = '';
   for (let v = v0; v <= v1; v += step) out += `<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X - 10}" y="${y(v) + 5}" text-anchor="end">${num(v)}</text>`;
-  const n = W < 560 ? 3 : 6, long = t1 - t0 > 300 * DAY;
+  const n = W < 340 ? 2 : W < 560 ? 3 : 6, long = t1 - t0 > 300 * DAY;
   for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); out += `<text x="${x(t)}" y="${H - 6}" text-anchor="${i ? i === n - 1 ? 'end' : 'middle' : 'start'}">${date(t, long ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'})}</text>`; }
   out += `<path class="line" d="${days.map((d, i) => `${i ? 'L' : 'M'}${x(d.t).toFixed(1)} ${y(d.r).toFixed(1)}`).join('')}"/>`;
   const last = days.at(-1), peak = days.reduce((a, b) => b.r > a.r ? b : a);
@@ -258,8 +258,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const square = sq => $('board').querySelector(`[data-sq=${sq}]`);
 function say(kind, title, text) { $('say').className = 'say ' + kind; $('say').replaceChildren(el('b', title), el('span', text)); }
 function buttons() { // one button is always the main one: help after two misses, next once it is solved
-  $('help').hidden = solved; $('help').textContent = hinted ? 'Show the answer' : 'Give me a hint'; $('help').classList.toggle('calm', misses < 2);
-  $('next').textContent = solved ? 'Next position' : 'Skip'; $('next').classList.toggle('calm', !solved);
+  $('help').hidden = solved; $('help').textContent = hinted ? 'Show the answer' : 'Give me a hint'; $('help').classList.toggle('soft', misses < 2);
+  $('next').textContent = solved ? 'Next position' : 'Skip'; $('next').classList.toggle('soft', !solved);
 }
 function redraw(state, marks) { const had = $('board').contains(document.activeElement); board(state, marks); if (had) $('board').children[focus].focus({preventScroll: true}); }
 function load(i) {
@@ -312,6 +312,14 @@ if (puzzles.length) {
     const to = focus + d; if (to < 0 || to > 63) return; const c = $('board').children; c[focus].tabIndex = -1; focus = to; c[to].tabIndex = 0; c[to].focus(); });
 }
 
+/* ---------- Tabs ---------- */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function open(tab) { tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; }); }
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => open(t));
+  t.addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (!d) return; e.preventDefault(); const next = tabs.at((i + d) % tabs.length); open(next); next.focus(); });
+});
+
 /* ---------- All ratings ---------- */
 const r = data.ratings, since = d => month(Date.parse(d));
 facts('ratings', [...['rapid', 'blitz', 'bullet', 'daily'].filter(k => r[k]).map(k => [k[0].toUpperCase() + k.slice(1), num(r[k].now), r[k].best && `Best: ${num(r[k].best)}, ${since(r[k].bestDay)}`]),
@@ -323,6 +331,6 @@ let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== wi
 render();
 }
 
-fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start)
-  .catch(e => { console.error(e); $('lead').textContent = 'The games could not be loaded. Reload the page to try again.'; document.querySelectorAll('main>section:not(.hero),.filters,.rating').forEach(n => n.hidden = true); });
+lab.data('/chess/data.json').then(start)
+  .catch(e => { console.error(e); $('lead').textContent = 'The games could not be loaded. Reload the page to try again.'; document.querySelectorAll('main>section:not(.hero),.filters').forEach(n => n.hidden = true); });
 }

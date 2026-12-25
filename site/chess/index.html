@@ -1,48 +1,62 @@
 <!DOCTYPE html>
-<html lang="en" data-colors="tangerine">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Aaron's chess</title>
-<meta name="description" content="Aaron's chess dashboard: rating, habits, openings and mistakes, and what to work on next.">
+<title>Aaron’s chess</title>
+<meta name="description" content="Aaron’s chess dashboard: rating, habits, openings and mistakes, and what to work on next.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/icon-180.png">
-<link rel="stylesheet" href="../assets/lab.css?v=5">
-<link rel="stylesheet" href="chess.css?v=2">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/brand.js?v=1"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=1">
+<link rel="stylesheet" href="chess.css?v=3">
 </head>
 <body>
-<header class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a></header>
+<header class="bar"></header><script>lab.header()</script>
 
-<main id="main">
+<main>
 <section class="wrap hero">
   <h1 id="title">My chess</h1>
-  <p class="lead" id="lead">Loading games…</p>
-  <form class="filters" id="filters">
-    <fieldset><legend>Game type</legend>
-      <label><input type="radio" name="cls" value="0" checked><span>Rapid</span></label>
-      <label><input type="radio" name="cls" value="1"><span>Blitz</span></label>
-    </fieldset>
-    <fieldset><legend>Period</legend>
-      <label><input type="radio" name="period" value="3"><span>3 months</span></label>
-      <label><input type="radio" name="period" value="12" checked><span>12 months</span></label>
-      <label><input type="radio" name="period" value="0"><span>All time</span></label>
-    </fieldset>
-  </form>
-  <div class="rating"><svg id="rating" role="img" tabindex="0" aria-label="Rating over time. Use the arrow keys to read single days."></svg><div id="tip" role="status" hidden></div></div>
+  <div>
+    <p class="quiet" id="lead">Loading games…</p>
+    <form class="filters" id="filters">
+      <fieldset><legend>Game type</legend>
+        <label><input type="radio" name="cls" value="0" checked><span>Rapid</span></label>
+        <label><input type="radio" name="cls" value="1"><span>Blitz</span></label>
+      </fieldset>
+      <fieldset><legend>Period</legend>
+        <label><input type="radio" name="period" value="3"><span>3 months</span></label>
+        <label><input type="radio" name="period" value="12" checked><span>12 months</span></label>
+        <label><input type="radio" name="period" value="0"><span>All time</span></label>
+      </fieldset>
+    </form>
+  </div>
+</section>
+
+<section class="wrap show" id="show" aria-label="My rating">
+  <div class="stage clay">
+    <svg class="rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 125h1040M-20 250h1040M-20 375h1040M125-20v540M250-20v540M375-20v540M500-20v540M625-20v540M750-20v540M875-20v540" stroke-width="5"/></svg>
+    <div class="window"><div class="rating"><svg id="rating" role="img" tabindex="0" aria-label="Rating over time. Use the arrow keys to read single days."></svg><div id="tip" role="status" hidden></div></div></div>
+  </div>
+  <div class="pic" style="--photo:var(--chess)"><span class="photo"></span><span><span class="fig" id="best"></span><small id="bestnote"></small></span></div>
 </section>
 
 <section class="wrap" aria-label="Key figures"><dl class="facts" id="facts"></dl></section>
 
-<section class="wrap"><div class="panel">
-  <h2>Where I lose the most points</h2>
-  <p class="note" id="focusnote"></p>
+<section class="band"><div class="wrap two">
+  <div>
+    <svg class="icon" viewBox="0 0 100 100" aria-hidden="true"><path class="fill" d="M27.600 78.300c15.200-1.700 30-1.500 45.300.1 2.300 3.600 3.500 7.400 3.700 11.700-17.700 1.100-35.200 1.200-53.100.2.300-4.500 1.700-8.400 4.100-12z"/><path d="M50.300 10.700c9.100.1 15.700 6.900 15.500 15.500-.2 8.600-7 15.200-15.700 15.100-8.900-.1-15.400-6.900-15.200-15.700.2-8.500 6.800-15 15.400-14.900zM33.200 45.600c11.300-1.300 22.300-1.200 33.700.2M42.700 45.800c-.3 13.700-4.300 23.400-14.800 32.300M57.400 45.600c.5 13.600 4.600 23.500 15.200 32.600M27.600 78.300c15.200-1.700 30-1.500 45.300.1 2.300 3.600 3.500 7.400 3.700 11.700-17.700 1.100-35.200 1.200-53.100.2.300-4.500 1.700-8.400 4.100-12z"/></svg>
+    <h2>Where I lose<br>the most points</h2>
+    <p class="quiet note" id="focusnote"></p>
+  </div>
   <ol class="focus" id="focus"></ol>
 </div></section>
 
 <section class="wrap split" id="train" hidden>
   <div>
     <h2>Find the better move</h2>
-    <p class="note">Positions from my own recent games where I went wrong. Pick a piece, then the square it should go to.</p>
+    <p class="quiet note">Positions from my own recent games where I went wrong. Pick a piece, then the square it should go to.</p>
     <p class="turn" id="turn"></p>
     <p id="story"></p>
   </div>
@@ -53,64 +67,71 @@
   </div>
 </section>
 
-<section class="wrap split">
-  <div><h2 id="phaseh">When I make big mistakes</h2><p class="note" id="phasep"></p></div>
-  <div>
-    <h3>Blunders per 100 moves</h3>
-    <div class="key"><span><i class="me"></i>Me</span><span><i class="them"></i>My opponents</span></div>
-    <div class="bars pair" id="phase"></div>
-    <h3>What the blunders were</h3>
-    <div class="bars" id="kinds"></div>
+<section class="wrap live">
+  <h2>A closer look</h2>
+  <div class="tabs" role="tablist" aria-label="Topic">
+    <button type="button" role="tab" id="t-mistakes" aria-controls="p-mistakes" aria-selected="true">Mistakes</button>
+    <button type="button" role="tab" id="t-clock" aria-controls="p-clock" aria-selected="false" tabindex="-1">Clock</button>
+    <button type="button" role="tab" id="t-openings" aria-controls="p-openings" aria-selected="false" tabindex="-1">Openings</button>
+    <button type="button" role="tab" id="t-results" aria-controls="p-results" aria-selected="false" tabindex="-1">Results</button>
+  </div>
+  <div class="split" role="tabpanel" id="p-mistakes" aria-labelledby="t-mistakes">
+    <div><h3 id="phaseh"></h3><p class="quiet note" id="phasep"></p></div>
+    <div>
+      <h4>Blunders per 100 moves</h4>
+      <div class="key"><span><i class="me"></i>Me</span><span><i></i>My opponents</span></div>
+      <div class="scale pair" id="phase"></div>
+      <h4>What the blunders were</h4>
+      <div class="scale" id="kinds"></div>
+    </div>
+  </div>
+  <div class="split" role="tabpanel" id="p-clock" aria-labelledby="t-clock" hidden>
+    <div><h3 id="clockh"></h3><p class="quiet note" id="clockp"></p></div>
+    <div>
+      <h4>Blunders per 100 moves, by time spent on the move</h4>
+      <div class="scale" id="speed"></div>
+      <h4>Blunders per 100 moves, by time left</h4>
+      <div class="scale" id="left"></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="p-openings" aria-labelledby="t-openings" hidden>
+    <h3 id="openh"></h3><p class="quiet note" id="openp"></p>
+    <div class="pairs">
+      <div><h4>With White</h4><table id="white"></table></div>
+      <div><h4>With Black</h4><table id="black"></table></div>
+    </div>
+  </div>
+  <div role="tabpanel" id="p-results" aria-labelledby="t-results" hidden>
+    <div class="split">
+      <div><h3 id="endh"></h3><p class="quiet note" id="endp"></p></div>
+      <div>
+        <h4>My losses</h4><div class="scale" id="losses"></div>
+        <h4>My wins</h4><div class="scale" id="wins"></div>
+      </div>
+    </div>
+    <div class="split">
+      <div><h3 id="whenh"></h3><p class="quiet note" id="whenp"></p></div>
+      <div>
+        <h4>Score by time of day</h4><div class="scale half" id="hours"></div>
+        <h4>Score by what happened just before</h4><div class="scale half" id="before"></div>
+        <h4>Score by opponent</h4><div class="scale half" id="level"></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="wrap split">
-  <div><h2 id="clockh">How I use my time</h2><p class="note" id="clockp"></p></div>
-  <div>
-    <h3>Blunders per 100 moves, by time spent on the move</h3>
-    <div class="bars" id="speed"></div>
-    <h3>Blunders per 100 moves, by time left</h3>
-    <div class="bars" id="left"></div>
-  </div>
-</section>
-
-<section class="wrap split">
-  <div><h2 id="endh">How my games end</h2><p class="note" id="endp"></p></div>
-  <div>
-    <h3>My losses</h3><div class="bars" id="losses"></div>
-    <h3>My wins</h3><div class="bars" id="wins"></div>
-  </div>
-</section>
-
-<section class="wrap">
-  <h2 id="openh">My openings</h2><p class="note" id="openp"></p>
-  <div class="two">
-    <div><h3>With White</h3><table id="white"></table></div>
-    <div><h3>With Black</h3><table id="black"></table></div>
-  </div>
-</section>
-
-<section class="wrap split">
-  <div><h2 id="whenh">When I play best</h2><p class="note" id="whenp"></p></div>
-  <div>
-    <h3>Score by time of day</h3><div class="bars half" id="hours"></div>
-    <h3>Score by what happened just before</h3><div class="bars half" id="before"></div>
-    <h3>Score by opponent</h3><div class="bars half" id="level"></div>
-  </div>
-</section>
-
-<section class="wrap">
+<section class="wrap last">
   <h2>All my ratings</h2>
   <dl class="facts" id="ratings"></dl>
-  <details><summary id="sum">See my last 50 games</summary><div class="scroll"><table id="games"></table></div></details>
+  <details><summary class="button line" id="sum">See my last 50 games</summary><div class="scroll"><table id="games"></table></div></details>
 </section>
 </main>
 
 <footer><div class="wrap">
   <p id="updated"></p>
-  <p>Rated games from chess.com's public data. The free engine Stockfish checks every rapid and blitz game since January 2025. A blunder is a move that costs at least 15 percentage points of winning chance. Accuracy is my own calculation, so it differs from the number chess.com shows.</p>
+  <p>Rated games from chess.com’s public data. The free engine Stockfish checks every rapid and blitz game since January 2025. A blunder is a move that costs at least 15 percentage points of winning chance. Accuracy is my own calculation, so it differs from the number chess.com shows.</p>
   <p><a href="pieces-license.txt">Chess pieces by Colin M.L. Burnett</a></p>
 </div></footer>
-<script src="chess.js?v=4"></script>
+<script src="chess.js?v=5"></script>
 </body>
 </html>
