@@ -81,5 +81,14 @@
       {"file": "monza-train.jpg", "alt": "A yellow train at a small station below wooded mountains", "focus": "50% 45%"},
       {"file": "monza-square.jpg", "alt": "A town square with a mossy fountain, a street lamp and a building with a clock", "focus": "50% 55%"}
     ]
+  },
+  {
+    "from": "2025-08",
+    "title": "Tannheim, Austria",
+    "text": "Hiking in the Alps, with a small blue lake below the rocks and a bench with a view.",
+    "photos": [
+      {"file": "tannheim-lake.jpg", "alt": "A small blue mountain lake in a green valley below steep grey rocks", "focus": "50% 55%"},
+      {"file": "tannheim-bench.jpg", "alt": "Three people on a wooden bench, seen from behind, looking at a row of mountains", "focus": "92% 50%"}
+    ]
   }
 ]
