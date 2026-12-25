@@ -25,8 +25,13 @@ const icon = document.querySelectorAll('[data-do]');
 icon.forEach(b => {
   b.addEventListener('pointerdown', e => e.preventDefault());   // the text keeps its cursor, and a phone its keyboard
   // A quick tap right after a stroke gives no click on a phone, so touch counts when the finger lifts
-  b.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' && b.contains(document.elementFromPoint(e.clientX, e.clientY))) editor?.do(b.dataset.do); });
-  b.addEventListener('click', e => { if (e.pointerType === 'mouse' || !e.detail) editor?.do(b.dataset.do); });
+  let lifted = 0;
+  b.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse' || !b.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+    lifted = Date.now();
+    editor?.do(b.dataset.do);
+  });
+  b.addEventListener('click', e => { if (e.detail && Date.now() - lifted < 700) return; editor?.do(b.dataset.do, !e.detail); });
 });
 /** Shows which tools are on. */
 const press = on => icon.forEach(b => { if (b.dataset.do in on) b.setAttribute('aria-pressed', on[b.dataset.do]); });

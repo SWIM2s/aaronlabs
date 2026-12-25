@@ -53,7 +53,7 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
     if (p.over.width !== w || p.over.height !== h) { p.over.width = w; p.over.height = h; }
     const c = p.over.getContext('2d');
     c.clearRect(0, 0, w, h);
-    paint(c, w / 1000, items.filter(m => m.page === p.i && m !== writing?.item).concat(extra ?? []));
+    paint(c, w / 1000, items.filter(m => m.page === p.i && m !== writing?.old).concat(extra ?? []));
   }
   const near = new IntersectionObserver(all => { for (const e of all) { const p = pages.find(p => p.box === e.target); p.near = e.isIntersecting; show(p); } }, { root: area, rootMargin: '500px 0px' });
   size();
@@ -70,6 +70,7 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
     const fx = (x + a.left - was.left) / was.width, fy = (y + a.top - was.top) / was.height;
     zoom = next;
     refresh();
+    writing?.lay();
     const is = p.box.getBoundingClientRect();
     area.scrollLeft += is.left + fx * is.width - (x + a.left);
     area.scrollTop += is.top + fy * is.height - (y + a.top);
@@ -164,11 +165,12 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
     field.value = item.text;
     field.setAttribute('aria-label', 'Text on the page');
     const lay = () => {
+      item = writing?.item ?? item;
       const k = p.box.clientWidth / 1000;
       Object.assign(field.style, { left: item.x * k + 'px', top: item.y * k + 'px', width: roomFor(item) * k + 'px', fontSize: item.size * k + 'px', color: colour(item.colour) });
       field.style.height = 0; field.style.height = Math.max(field.scrollHeight, item.size * k * LINE) + 'px';
     };
-    writing = { item, field, isNew, lay, page: p, was };
+    writing = { item, old: item, field, isNew, lay, page: p, was };   // item changes with the colour, old is the mark on the page
     p.box.append(field);
     lay();
     field.addEventListener('input', () => { lay(); changed(); });
@@ -181,10 +183,10 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
   /** Ends writing and keeps the text, if there is any. */
   function done() {
     if (!writing) return;
-    const { item, field, isNew, was } = writing, text = field.value.trimEnd();
+    const { item, old, field, isNew, was } = writing, text = field.value.trimEnd();
     writing = null;
     field.remove();
-    if (isNew ? text : text !== item.text) set(items.filter(m => m !== item).concat(text ? { ...item, text } : []));
+    if (isNew ? text : text !== old.text || item !== old) set(items.filter(m => m !== old).concat(text ? { ...item, text } : []));
     else { pages.forEach(p => marks(p)); changed(); }
     // Back to the view from before the paper was made larger
     const larger = zoom !== was.zoom;
@@ -196,7 +198,7 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
   function current() {
     if (!writing) return items;
     const text = writing.field.value.trimEnd();
-    return items.filter(m => m !== writing.item).concat(text ? { ...writing.item, text } : []);
+    return items.filter(m => m !== writing.old).concat(text ? { ...writing.item, text } : []);
   }
 
   // ---------- Fingers, pen and mouse ----------
@@ -303,7 +305,7 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
   const back = (from, to) => { done(); if (from.length) { to.push(items); set(from.pop(), false); } };
   const actions = {
     undo: () => back(past, future), redo: () => back(future, past),
-    colour() { pen = (pen + 1) % COLOURS.length; tint(); if (writing) { writing.item = { ...writing.item, colour: pen, text: writing.isNew ? '' : ' ' + writing.item.text }; writing.lay(); } },
+    colour() { pen = (pen + 1) % COLOURS.length; tint(); if (writing) { writing.item = { ...writing.item, colour: pen }; writing.lay(); changed(); } },
     larger: () => zoomTo(zoom * 1.35), smaller: () => zoomTo(zoom / 1.35),
   };
   document.addEventListener('keydown', e => {
@@ -313,7 +315,14 @@ export async function open({ area, bytes, name, before, changed, press, say }) {
   choose('pen'); tint();
 
   return {
-    do: what => actions[what] ? actions[what]() : choose(what),
+    do(what, byKey) {
+      if (actions[what]) return actions[what]();
+      choose(what);
+      if (what !== 'text' || !byKey || writing) return;
+      // Without a pointer, the text starts in the middle of what is visible
+      const r = area.getBoundingClientRect(), p = at(r.left + r.width / 2, r.top + r.height / 2), [x, y] = place(p, { clientX: r.left + r.width / 3, clientY: r.top + r.height / 2 });
+      write(p, { page: p.i, kind: 'text', colour: pen, size: TEXT, x: Math.min(860, Math.max(0, Math.round(x))), y: Math.min(p.tall - TEXT, Math.max(0, Math.round(y))), text: '' }, true);
+    },
     dirty: () => current().length > 0,
     keep: () => ({ items: current() }),
     async file() {

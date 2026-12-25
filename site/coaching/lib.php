@@ -434,8 +434,8 @@ function send(array $config, string $to, string $subject, string $body, array $f
     $message = "--$part\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
         . chunk_split(base64_encode(str_replace("\n", "\r\n", $body)));
     foreach ($files as $f) {
-        $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\""
-            . str_replace("\r\n ", '', mb_encode_mimeheader(str_replace('"', "'", $f['name']), 'UTF-8', 'B', "\r\n")) . "\"\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
+        $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; "
+            . substr(fileName($f['name']), 2) . "\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
     }
     $headers = "From: Aaron <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
     $subject = mb_encode_mimeheader(preg_replace('/\s+/u', ' ', $subject), 'UTF-8', 'B', "\r\n", 9);

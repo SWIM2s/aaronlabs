@@ -35,7 +35,7 @@ function mayChoose(array $config, string $key): bool
 {
     if ($key === '') return false;
     if (!isset($config['password'])) return hash_equals($config['board_key'], $key) || ($config['starter'] && hash_equals(STARTER_HASH, hash('sha256', $key)));
-    return isset($config['reset']) && $config['reset']['until'] > time() && hash_equals($config['reset']['hash'], hash('sha256', $key));
+    return ($config['resets'][hash('sha256', $key)] ?? 0) > time();
 }
 
 /** Saves the password and signs this device in. All other devices need the new password. */
@@ -50,7 +50,7 @@ function choose(string $key): void
         $old = load('/config');
         if (!isCoach($old) && !mayChoose($old, $key)) throw new Problem('This link no longer works. You can have a new one emailed to you.');
         $new = ['password' => $hash, 'board_key' => bin2hex(random_bytes(24)), 'starter' => false] + ($mail === null ? [] : ['mail' => $mail]) + $old;
-        unset($new['reset']);
+        unset($new['resets']);
         save('/config', $new);
         return $new;
     });
@@ -156,9 +156,10 @@ run(function () {
                 go('desk/' . (($id = number($_GET, 't')) ? "?t=$id" : ''));
             }
             if ($do === 'mail' && $config['mail'] !== '') {
-                limited(['reset-' . visitor() => 3, 'reset-all' => 10], 86400, 'The link was already sent today. Please look in your inbox and spam folder.');
+                limited(['reset-' . visitor() => 3, 'reset-all' => 30], 86400, 'The link was already sent today. Please look in your inbox and spam folder.');
                 $new = bin2hex(random_bytes(24));
-                locked(function () use ($new) { save('/config', ['reset' => ['hash' => hash('sha256', $new), 'until' => time() + 3600]] + load('/config')); });
+                // Earlier links stay good, so nobody can spoil one by asking for another
+                locked(function () use ($new) { $old = load('/config'); save('/config', ['resets' => [hash('sha256', $new) => time() + 3600] + array_filter($old['resets'] ?? [], fn($until) => $until > time())] + $old); });
                 if (!send($config, $config['mail'], 'Choose a new password for your desk', "Choose a new password:\nhttps://{$config['host']}/coaching/desk/#key=" . (isset($config['password']) ? $new : $config['board_key']) . "\n\nThe link works for one hour. If you did not ask for it, you can ignore this email.\n")) throw new Problem('The email could not be sent.');
                 go('desk/?mailed');
             }
