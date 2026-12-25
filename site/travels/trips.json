@@ -9,17 +9,17 @@
     ]
   },
   {
-    "example": true,
-    "from": "2026-06",
-    "title": "A weekend in the city",
-    "text": "A short trip needs only one picture and one sentence.",
+    "from": "2026-03",
+    "title": "Morocco",
+    "text": "Wide beaches, palm trees and sand dunes that end at the sea.",
     "photos": [
-      {"file": "example-city.jpg", "alt": "Example picture: a dense city around a small green park"}
+      {"file": "morocco-beach.jpg", "alt": "A wide sandy beach with palm trees, flags and a colourful playground in front"},
+      {"file": "morocco-dunes.jpg", "alt": "Sand dunes and rocky cliffs that drop down to the sea", "focus": "80% 50%"}
     ]
   },
   {
     "example": true,
-    "from": "2026-03",
+    "from": "2026-02",
     "title": "A big moment",
     "text": "Something that mattered can stand here without a picture, such as a race, a concert or a move."
   },
