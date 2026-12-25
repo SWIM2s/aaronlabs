@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Aaron’s research</title>
+<meta name="description" content="My master’s thesis on one page: how firms change their research spending when several crises hit at once.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:site_name" content="aaronlab">
+<meta property="og:title" content="When crises pile up, firms put more into research">
+<meta property="og:description" content="My master’s thesis on one page: how firms change their research spending when several crises hit at once.">
+<meta property="og:url" content="https://aaronlab.de/research/">
+<meta property="og:image" content="https://aaronlab.de/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/brand.js?v=5"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=7">
+<link rel="stylesheet" href="research.css?v=1">
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+
+<main>
+<section class="wrap hero">
+  <h1>When crises pile up, firms put more into research</h1>
+  <p class="quiet">That is the main result of my master’s thesis. When crises are mild, it goes the other way: firms cut back.</p>
+</section>
+
+<section class="wrap" aria-label="About the thesis">
+  <dl class="paper">
+    <div><dt>Thesis</dt><dd>More Than the Sum of Its Parts: Polycrisis and Firm Innovation under Global Turbulence</dd></div>
+    <div><dt>Author</dt><dd>Aaron Schön, University of Groningen, master’s in International Business and Management, January 2026</dd></div>
+    <div><dt>Grade</dt><dd>9 out of 10</dd></div>
+  </dl>
+</section>
+
+<section class="wrap" aria-labelledby="main-h">
+  <h2 class="hidden" id="main-h">The main result</h2>
+  <figure class="main">
+    <div class="levels" id="levels"></div>
+    <div id="slopes" class="chart"></div>
+    <figcaption><b>Figure 1.</b> How spending on research and development (R&amp;D) changes when the crisis index rises by one point, in euros per 100&nbsp;€ of sales. The shaded areas show the 95% range. One point is a big step: the standard deviation of the index is 0,40.</figcaption>
+  </figure>
+  <dl class="facts">
+    <div><dt>Observations</dt><dd class="fig">32.826</dd><dd>one firm in one year each</dd></div>
+    <div><dt>Period</dt><dd class="fig">2020–2024</dd><dd>from the pandemic to the energy crisis</dd></div>
+    <div><dt>Average R&amp;D spending</dt><dd class="fig">5,8&nbsp;€</dd><dd>per 100&nbsp;€ of sales</dd></div>
+    <div><dt>Kinds of crisis</dt><dd class="fig">4</dd><dd>combined in one index</dd></div>
+  </dl>
+</section>
+
+<section class="wrap two index">
+  <div>
+    <h2>Four crises,<br>one index</h2>
+    <p class="quiet">Crises that overlap are called a polycrisis. To measure it, I put four kinds of crisis on the same scale and took the average for every country and year.</p>
+  </div>
+  <ul class="list">
+    <li><h3>Health</h3><p>How strict the COVID-19 rules were</p><p class="quiet">Oxford COVID-19 Government Response Tracker</p></li>
+    <li><h3>Supply chains</h3><p>How badly world trade was held up</p><p class="quiet">Global Supply Chain Pressure Index, New York Fed</p></li>
+    <li><h3>Energy</h3><p>How sharply energy prices moved</p><p class="quiet">Eurostat and U.S. Energy Information Administration</p></li>
+    <li><h3>Finance</h3><p>How tense credit and financial markets were</p><p class="quiet">Financial Stress Index</p></li>
+  </ul>
+</section>
+
+<section class="band flush"><div class="wrap two wide">
+  <div>
+    <h2>The link is a curve</h2>
+    <p class="quiet">A straight line shows no clear link between crises and research. A curve does: the deeper the crises, the faster research spending climbs.</p>
+  </div>
+  <figure>
+    <div id="curve" class="chart"></div>
+    <figcaption><b>Figure 2.</b> R&amp;D spending compared with a crisis index of 0, in euros per 100&nbsp;€ of sales, as estimated by the two models. The shaded strip is the usual range, one standard deviation around the average. There the curve is almost flat; values far to the right are rare.</figcaption>
+  </figure>
+</div></section>
+
+<section class="wrap two wide">
+  <div>
+    <h2>More than policy uncertainty</h2>
+    <p class="quiet">Turbulent times are often measured by how unpredictable economic policy is. I tested that against my crisis index. Only the crisis index shows a clear link with research.</p>
+  </div>
+  <figure>
+    <div class="race" id="race"></div>
+    <figcaption><b>Figure 3.</b> Strength of the evidence (size of the t-statistic). From 1,96 on, a result is unlikely to be chance, at the usual 5% level. For the crisis index, it is the curved part that is tested.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap block" aria-labelledby="hyp-h">
+  <h2 id="hyp-h">What I expected, what I found</h2>
+  <table class="journal expected">
+    <caption><b>Table 1.</b> The four hypotheses. t-statistics in brackets.</caption>
+    <thead><tr><th scope="col">I expected</th><th scope="col">I found</th><th scope="col">Coefficient</th><th scope="col">Result</th></tr></thead>
+    <tbody id="expected"></tbody>
+  </table>
+</section>
+
+<section class="wrap two limits">
+  <div><h2>What it doesn’t show</h2></div>
+  <ul class="list">
+    <li><h3>A cause</h3><p class="quiet">Crises and research spending move together within firms. That does not prove that one causes the other.</p></li>
+    <li><h3>Total amounts</h3><p class="quiet">I measured research as a share of sales. That share can also rise because sales fall.</p></li>
+    <li><h3>Success</h3><p class="quiet">I measured what firms spend on research, not what comes out of it.</p></li>
+    <li><h3>Differences between firms in one country</h3><p class="quiet">The index is measured by country and year, so firms in the same country get the same value.</p></li>
+  </ul>
+</section>
+
+<section class="wrap block last" aria-labelledby="all-h">
+  <h2 id="all-h">All the numbers</h2>
+  <div class="models" id="models" role="group" aria-label="Model to show"></div>
+  <table class="journal regression" id="regression"></table>
+  <p class="quiet under">t-statistics in brackets. * p &lt; 0,05, ** p &lt; 0,01, *** p &lt; 0,001. All models compare each firm with itself over time (firm fixed effects) and remove what changed for everyone in a year (year fixed effects). Standard errors are clustered by firm.</p>
+  <details><summary>The data at a glance</summary><table class="journal small" id="describe"></table></details>
+  <details><summary>How the variables move together</summary><table class="journal small corr" id="corr"></table><p class="quiet under">* p &lt; 0,10</p></details>
+</section>
+</main>
+
+<footer><div class="wrap"><span>aaronlab.de</span><a href="https://github.com/SWIM2s/aaronlabs">See the code on GitHub</a></div></footer>
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="research.js?v=1"></script>
+</body>
+</html>

@@ -46,8 +46,8 @@ function page(string $title, callable $body, bool $menu = true): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=4"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=6">
+<script src="/assets/brand.js?v=5"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="abitur.css?v=1">
 </head>
 <body>

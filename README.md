@@ -8,6 +8,7 @@ The source of https://aaronlab.de.
 | `site/running/` | https://aaronlab.de/running/, the running dashboard |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
+| `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
 | `site/abitur/` | https://aaronlab.de/abitur/, a private coaching desk behind a code |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
