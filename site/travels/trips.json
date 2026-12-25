@@ -27,6 +27,15 @@
     ]
   },
   {
+    "from": "2026-05",
+    "title": "IJsselmeer, Netherlands",
+    "text": "A boat trip past green meadows and a windmill, with the sunset from the deck.",
+    "photos": [
+      {"file": "ijsselmeer-canal.jpg", "alt": "A boat on a wide canal with a windmill on the bank"},
+      {"file": "ijsselmeer-sunset.jpg", "alt": "Two people on the deck of a boat, dark against an orange sunset over the water", "focus": "47% 50%"}
+    ]
+  },
+  {
     "from": "2026-03",
     "title": "Morocco",
     "text": "Wide beaches, palm trees and sand dunes that end at the sea.",
