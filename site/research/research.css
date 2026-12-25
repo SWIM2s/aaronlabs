@@ -1,0 +1,126 @@
+/* Only what the research page needs on top of the shared styles. Green stands for more research, clay for less. */
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+figure{margin:0}
+figcaption,caption,.under{color:var(--quiet);font-size:1rem;line-height:1.5}
+figcaption{max-width:74ch;margin-top:22px;text-wrap:pretty}
+figcaption b,caption b{color:var(--ink);font-weight:500}
+.two .quiet{max-width:46ch}
+.two>div>.quiet{margin-top:18px}
+.block>h2{margin-bottom:clamp(32px,3.6vw,56px)}
+.flush{margin-top:0}
+.two.wide{grid-template-columns:5fr 7fr}
+.limits{padding-top:0;margin-top:clamp(80px,9vw,136px)}
+.last{padding-bottom:clamp(84px,11vw,176px)}
+
+/* The thesis, as at the top of a journal article */
+.paper{display:grid;grid-template-columns:2fr 2fr 1fr;gap:22px clamp(24px,3.4vw,56px);padding-block:24px 28px;border-block:1px solid var(--line)}
+.paper dt{color:var(--quiet);font-size:1rem}
+.paper dd{margin-top:4px;line-height:1.45;text-wrap:pretty}
+
+/* Figure 1: three slopes on one scale */
+.main{margin-top:clamp(48px,5.4vw,84px)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);margin-left:58px}
+.levels>div{padding-right:14px}
+.levels .fig{margin:4px 0;font-size:clamp(1.55rem,4.1vw,3.9rem);line-height:1.1;white-space:nowrap}
+.levels p{line-height:1.35}
+.chart svg{width:100%;overflow:visible}
+.chart text{font:400 .875rem Figtree,system-ui,sans-serif;fill:var(--quiet)}
+.chart .strong{fill:var(--ink);font-weight:500}
+.grid{stroke:var(--line)}
+.zero{stroke:var(--mute)}
+.line{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.dot{stroke:var(--page);stroke-width:2}
+.band .dot{stroke:var(--band)}
+.less{--c:var(--clay)}.same{--c:var(--mute)}.more{--c:var(--leaf)}
+.band .same{--c:var(--quiet)}
+.less .line,.same .line,.more .line{stroke:var(--c)}
+.less .dot,.same .dot,.more .dot{fill:var(--c)}
+.range{fill:var(--c);opacity:.2}
+.usual{fill:var(--ink);opacity:.055}
+.cross{stroke:var(--ink);stroke-opacity:.4}
+
+.facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:36px clamp(20px,3vw,44px);margin-top:clamp(52px,5.4vw,84px)}
+.facts dt,.facts dd{color:var(--quiet);font-size:1rem;line-height:1.45}
+.facts .fig{margin:4px 0 6px;color:var(--ink);font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.1}
+
+/* Lists with thin lines */
+.list{margin:0;padding:0;list-style:none}
+.list li{padding-block:26px;border-top:1px solid var(--line)}
+.list li:first-child{padding-top:0;border:0}
+.list li:last-child{padding-bottom:0}
+.list p{margin-top:6px}
+
+/* Figure 3 */
+.race{position:relative;display:grid;gap:26px;padding-top:44px}
+.race p span{position:relative;z-index:1;padding-right:8px;background:var(--page)}
+.race p{display:flex;justify-content:space-between;gap:16px;line-height:1.35}
+.race b{flex:none;font-weight:500}
+.bar-line{height:14px;margin-top:9px;border-radius:0 6px 6px 0;background:var(--mute)}
+.bar-line.more{background:var(--leaf)}
+.limit{position:absolute;inset:0 auto 0 0;border-left:1px solid var(--ink);opacity:.55}
+.limit-text{position:absolute;top:0;padding-right:12px;color:var(--ink);font-size:1rem;white-space:nowrap;translate:-100%}
+
+/* Tables: three strong lines, as in a journal */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+caption{padding-bottom:16px;text-align:left}
+th,td{padding:14px 20px 14px 0;text-align:left;vertical-align:baseline;font-weight:400}
+th:last-child,td:last-child{padding-right:0}
+thead{border-block:1px solid var(--ink)}
+tbody{border-bottom:1px solid var(--ink)}
+tbody tr+tr{border-top:1px solid var(--line)}
+thead th{color:var(--quiet);font-size:1rem}
+.regression thead b,.expected td:last-child{color:var(--ink);font-weight:500}
+.regression td,.regression thead th:not(:first-child),.small td,.small thead th:not(:first-child){text-align:right}
+.regression td,.small td{color:var(--quiet)}
+.regression .clear{color:var(--ink);font-weight:500}
+.regression td small{display:block;color:var(--quiet);font-size:.94rem;font-weight:400}
+.nums{white-space:nowrap}
+.result{white-space:nowrap}
+.result::before{content:"";display:inline-block;width:11px;aspect-ratio:1;margin-right:10px;border-radius:50%;background:var(--leaf)}
+.result.no::before{background:none;border:2px solid var(--clay)}
+.under{max-width:90ch;margin-top:18px}
+.models{display:none;flex-wrap:wrap;gap:4px;margin-bottom:20px;padding:4px;border:1px solid var(--line);border-radius:12px}
+.models button{flex:1;min-height:44px;border:0;border-radius:8px;background:none;color:var(--quiet);font:500 1rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.models [aria-pressed=true]{background:var(--button);color:var(--on-button)}
+
+details{border-top:1px solid var(--line)}
+.under+details{margin-top:clamp(44px,5vw,72px)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px;font:500 clamp(1.3rem,1.7vw,1.6rem)/1.25 "Source Serif",Georgia,serif;font-variation-settings:"opsz" 20;letter-spacing:-.022em;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;aspect-ratio:1;margin:0 6px 6px 0;border:solid var(--ink);border-width:0 1.7px 1.7px 0;rotate:45deg}
+[open]>summary::after{margin-bottom:-4px;rotate:225deg}
+details table{margin-bottom:26px}
+details .under{margin:-8px 0 30px}
+
+@media(max-width:1020px){
+  .two.wide{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts{justify-content:stretch}
+  /* One model at a time */
+  .models{display:flex}
+  .regression [data-m]:not(.on){display:none}
+  .regression .on{padding-right:0}
+  .regression .unused{display:none}
+}
+@media(max-width:640px){
+  .levels{margin-left:0;gap:12px}.levels>div{padding:0}
+  .levels p{font-size:.98rem}
+  .paper{grid-template-columns:1fr}
+  .regression th,.regression td{padding-block:12px}
+  /* Each row becomes a small block */
+  .expected thead{display:none}
+  .expected tbody{border-top:1px solid var(--ink)}
+  .expected tr{display:grid;gap:4px;padding-block:20px}
+  .expected td,.expected th{padding:0}
+  .expected th{font-weight:500}
+  .expected .result{margin-top:4px}
+  .small{display:block;font-size:.95rem}
+  .small thead,.small tbody,.small caption{display:block}
+  .small tr{display:grid;grid-template-columns:repeat(4,1fr);padding-block:12px}
+  .small td,.small th{padding:0}
+  .small tbody th{grid-column:1/-1;margin-bottom:4px}
+  .small thead th:first-child{display:none}
+  .corr{font-size:.875rem;font-variant-numeric:proportional-nums;letter-spacing:-.02em}
+  .corr tr{grid-template-columns:repeat(6,1fr)}
+}

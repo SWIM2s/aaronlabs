@@ -10,14 +10,14 @@
   --page:#141412;--band:#1f1e1c;--card:#282724;--line:#3b3a36;--ink:#faf8f2;--quiet:#a19e94;
   --button:#faf8f2;--on-button:#1a1916;--button-2:#2d2c29;--shade:#8f8c83;
   --leaf:#a9c48a;--clay:#e08a5e;--leaf-text:#b9d29c;--clay-text:#eda27b;--mute:#6c6a62;
-  --track:url(track-night.jpg);--chess:url(board-night.jpg);--travel:url(travel-night.jpg);
+  --track:url(track-night.jpg);--chess:url(board-night.jpg);--travel:url(travel-night.jpg);--research:url(research-night.jpg);
 }
 [data-theme=light]{
   color-scheme:light;
   --page:#faf7f0;--band:#f1ece0;--card:#fffdf8;--line:#dcd5c6;--ink:#1c1b17;--quiet:#67635a;
   --button:#1c1b17;--on-button:#faf7f0;--button-2:#ece6d8;--shade:#cfc8b8;
   --leaf:#6f9550;--clay:#c55a2c;--leaf-text:#47692f;--clay-text:#a8431a;--mute:#948b78;
-  --track:url(track-day.jpg);--chess:url(board-day.jpg);--travel:url(travel-day.jpg);
+  --track:url(track-day.jpg);--chess:url(board-day.jpg);--travel:url(travel-day.jpg);--research:url(research-day.jpg);
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:90px}

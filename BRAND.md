@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=4"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=6">
+<script src="/assets/brand.js?v=5"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -301,8 +301,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=4"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=6">
+<script src="/assets/brand.js?v=5"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=7">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}
