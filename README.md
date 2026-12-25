@@ -8,6 +8,7 @@ The source of https://aaronlab.de.
 | `site/running/` | https://aaronlab.de/running/, the running dashboard |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
+| `site/abitur/` | https://aaronlab.de/abitur/, a private coaching desk behind a code |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
 | `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
@@ -62,6 +63,17 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 The map above the timeline places the dots by itself and moves so that all of them fit. It reaches from Iceland to the Black Sea and down to the Canary Islands; a trip outside that area needs a new map from `tools/europe-map.mjs`. The shapes come from [Natural Earth](https://www.naturalearthdata.com/) and are in the public domain.
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
+
+## How the coaching desk works
+
+`site/abitur/` is the only part of the site that runs on the server, in PHP. A student signs in with a code and sends a question with a deadline and files. The coach gets it by email with the files attached and answers in four fixed parts on the same page. The student side is in German, the coach side in English. It is not in the Projects menu and asks search engines to stay away.
+
+- **Nothing private is in this repository.** Questions, files, email addresses and the scrambled codes are in `abitur-private-httpdocs`, a folder next to the website's folder on the server. No web address leads to it, and a release does not touch it. It is not copied to GitHub, so only the hosting's own backup covers it.
+- **First set-up:** a one-time link opens a form for the coach's email address, a password and the student's code. The code only holds the key's fingerprint (`SETUP_HASH` in `lib.php`), and the link stops working once the desk is set up.
+- **Forgotten password:** delete `config.json` in that folder, put the SHA-256 of a new long random key in `SETUP_HASH`, and open `/abitur/#setup=<key>`. Questions and files stay.
+- **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email links to them.
+
+To test it, copy `site/` to a temporary folder first and run `php -S localhost:8000 -t <copy>`, because the private folder is created next to the folder that is served.
 
 ## Privacy
 

@@ -1,0 +1,130 @@
+// Header, drafts and the file picker of the coaching desk. Without this script the forms still work.
+lab.header();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const german = document.documentElement.lang === 'de';
+  const say = (de, en) => german ? de : en;
+
+  // The one-time set-up key arrives after the #, so it never shows up in the server's log
+  const key = document.querySelector('[name=key]');
+  if (key && location.hash.startsWith('#setup=')) {
+    key.value = location.hash.slice(7);
+    history.replaceState(null, '', location.pathname);
+  }
+
+  // The box for the name of another subject only shows when it is needed
+  const other = document.querySelector('.other');
+  if (other) {
+    const form = other.closest('form');
+    const show = () => {
+      const on = form.elements.subject.value === 'anderes';
+      other.hidden = !on;
+      form.elements.other.required = on;
+    };
+    form.addEventListener('change', show);
+    form.addEventListener('draft', show);
+    show();
+  }
+
+  // Text is kept in this browser until the form has arrived
+  const drafts = {
+    get(name) { try { return JSON.parse(localStorage.getItem('abitur-' + name)) || {} } catch { return {} } },
+    set(name, value) { try { value ? localStorage.setItem('abitur-' + name, JSON.stringify(value)) : localStorage.removeItem('abitur-' + name) } catch {} },
+  };
+  // After a form arrived, the page it leads to clears its draft
+  if (new URLSearchParams(location.search).has('sent')) {
+    try { drafts.set(sessionStorage.getItem('abitur-sent')); sessionStorage.removeItem('abitur-sent') } catch {}
+    const clean = new URLSearchParams(location.search); clean.delete('sent');
+    history.replaceState(null, '', '?' + clean);
+  }
+  // Signing out also removes the texts, in case someone else uses this device
+  document.querySelector('[value=out]')?.addEventListener('click', () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('abitur-')).forEach(k => localStorage.removeItem(k)) } catch {}
+  });
+
+  document.querySelectorAll('form[data-draft]').forEach(form => {
+    const name = form.dataset.draft, fields = () => [...form.elements].filter(f => f.name && !['file', 'hidden', 'submit'].includes(f.type));
+    const saved = drafts.get(name);
+    fields().forEach(f => {
+      if (!(f.name in saved)) return;
+      if (f.type === 'radio') { if (!form.querySelector(`[name=${f.name}]:checked`) || f.checked) f.checked = f.value === saved[f.name] }
+      else if (!f.value && !(f.type === 'date' && saved[f.name] < f.min)) f.value = saved[f.name];
+    });
+    form.dispatchEvent(new Event('draft'));
+    const keep = () => drafts.set(name, Object.fromEntries(fields().filter(f => f.type !== 'radio' || f.checked).map(f => [f.name, f.value])));
+    form.addEventListener('input', keep);
+
+    const picker = form.querySelector('[type=file]'), button = form.querySelector('[type=submit],button[name=do]');
+    const files = picker && filePicker(picker);
+    let sending = false;
+    form.addEventListener('submit', event => {
+      // A second press while the files are on their way does nothing; the button keeps its value for the server
+      if (sending || files?.busy()) return event.preventDefault();
+      sending = true;
+      try { sessionStorage.setItem('abitur-sent', name) } catch {}
+      button.dataset.text = button.textContent;
+      button.textContent = form.dataset.busy;
+      button.setAttribute('aria-disabled', 'true');
+    });
+    addEventListener('pageshow', event => {
+      if (!event.persisted || !sending) return;
+      sending = false;
+      button.textContent = button.dataset.text;
+      button.removeAttribute('aria-disabled');
+    });
+  });
+
+  // Collects files over several picks, makes large photos smaller and lets people remove one again
+  function filePicker(input) {
+    const list = input.closest('.field').querySelector('.picked'), max = +input.dataset.max;
+    let chosen = [], working = 0;
+    const mb = bytes => bytes < 1048576 ? lab.num(Math.max(1, bytes / 1024)) + ' KB' : lab.num(bytes / 1048576, 1) + ' MB';
+    const draw = (problem = '') => {
+      const bag = new DataTransfer();
+      chosen.forEach(f => bag.items.add(f));
+      input.files = bag.files;
+      list.replaceChildren(...chosen.map((f, i) => {
+        const remove = lab.el('button', '', say('Entfernen', 'Remove'));
+        remove.type = 'button';
+        remove.setAttribute('aria-label', say(`${f.name} entfernen`, `Remove ${f.name}`));
+        remove.addEventListener('click', () => { chosen.splice(i, 1); draw(); input.focus() });
+        return lab.el('li', '', lab.el('span', '', f.name, ' ', lab.el('small', '', mb(f.size))), remove);
+      }));
+      if (working) list.append(lab.el('li', 'quiet', say('Fotos werden vorbereitet …', 'Preparing photos …')));
+      if (problem) list.append(lab.el('li', 'notice', problem));
+    };
+    input.addEventListener('change', async () => {
+      const added = [...input.files];
+      working++; draw();
+      let problem = '';
+      for (const original of added) {
+        const file = await smaller(original);
+        if (!input.accept.split(',').some(end => file.name.toLowerCase().endsWith(end))) problem = say(`${file.name} geht hier nicht. Es gehen Fotos, PDF, Word, Excel, PowerPoint und Text.`, `${file.name} does not work here. Photos, PDF, Word, Excel, PowerPoint and text files do.`);
+        else if (chosen.length >= max) problem = say(`Es gehen höchstens ${max} Dateien auf einmal.`, `At most ${max} files at once.`);
+        else if (file.size > +input.dataset.one) problem = say(`${file.name} ist zu groß. Es gehen bis zu ${mb(+input.dataset.one)}.`, `${file.name} is too large. The limit is ${mb(+input.dataset.one)}.`);
+        else if (chosen.reduce((sum, f) => sum + f.size, file.size) > +input.dataset.all) problem = say('Die Dateien sind zusammen zu groß.', 'The files are too large together.');
+        else chosen.push(file);
+      }
+      working--; draw(problem);
+    });
+    return { busy: () => working > 0 };
+  }
+
+  // Phone photos of a page are often 5 MB; 2.400 pixels are plenty to read them
+  async function smaller(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5e6) return file;
+    try {
+      const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, 2400 / Math.max(picture.width, picture.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(picture.width * scale);
+      canvas.height = Math.round(picture.height * scale);
+      const paint = canvas.getContext('2d');
+      paint.fillStyle = 'white';
+      paint.fillRect(0, 0, canvas.width, canvas.height);
+      paint.drawImage(picture, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', .85));
+      return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch { return file }
+  }
+});
