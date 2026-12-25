@@ -420,7 +420,7 @@ function download(array $ticket, string $key): void
 
 function fileName(string $name): string
 {
-    return '; filename="' . preg_replace('/[^A-Za-z0-9._ -]/', '_', $name) . "\"; filename*=UTF-8''" . rawurlencode($name);
+    return '; filename="' . preg_replace('/[^A-Za-z0-9._ ()-]/', '_', $name) . "\"; filename*=UTF-8''" . rawurlencode($name);
 }
 
 // ---------- Email ----------
