@@ -5,37 +5,27 @@
 <title>Aaron's lab</title>
 <meta name="description" content="Aaron's lab: small projects on aaronlab.de.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#141412">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-// Use the look chosen last time, before anything is drawn
-try{if(localStorage.getItem('aaronlab-theme')==='light')document.documentElement.dataset.theme='light'}catch{}
-</script>
-<link rel="stylesheet" href="/assets/home.css?v=8">
+<script src="/assets/brand.js?v=1"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=1">
+<link rel="stylesheet" href="/assets/home.css?v=9">
 </head>
 <body>
-<header class="bar"><div class="wrap">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a>
-  <button class="open" type="button" id="menu-button" aria-expanded="false" aria-controls="menu">Projects<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
-  <noscript><a href="https://aaronlab.de/running/">Running</a> <a href="https://aaronlab.de/chess/">Chess</a></noscript>
-  <div class="switch" role="group" aria-label="Look of the page"><button type="button" data-set="light" aria-label="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><span>Light</span></button><button type="button" data-set="dark" aria-label="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/></svg><span>Dark</span></button></div>
-</div>
-<nav class="menu" id="menu" aria-label="Projects" inert><div><ul class="wrap" id="menu-list"></ul></div></nav>
-</header>
-<div class="veil" id="veil"></div>
+<header class="bar"></header><script>lab.header()</script>
+<noscript><p><a href="/running/">Running</a> <a href="/chess/">Chess</a></p></noscript>
 
 <main>
 <section class="wrap hero">
   <h1>Hi, I’m Aaron.<br>This is my lab.</h1>
   <div><p class="quiet">I build small projects here and share them as I go. Right now, one follows my running and one follows my chess.</p>
-  <div class="buttons"><a class="button" href="https://aaronlab.de/running/">See my running</a><a class="button soft" href="https://aaronlab.de/chess/">See my chess</a></div></div>
+  <div class="buttons"><a class="button" href="/running/">See my running</a><a class="button soft" href="/chess/">See my chess</a></div></div>
 </section>
 
 <section class="wrap cards" aria-label="My projects">
-  <a class="pic wide" href="https://aaronlab.de/running/" style="--photo:var(--track)"><span class="photo"></span><span><span class="fig" data-fact="km">198 km</span><small>Running since May 2025</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></a>
-  <a class="pic tall" href="https://aaronlab.de/chess/" style="--photo:var(--chess)"><span class="photo"></span><span><span class="fig" data-fact="rapid">963</span><small>Chess rating, rapid</small></span></a>
+  <a class="pic wide" href="/running/" style="--photo:var(--track)"><span class="photo"></span><span><span class="fig" data-fact="km">198 km</span><small>Running since May 2025</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></a>
+  <a class="pic tall" href="/chess/" style="--photo:var(--chess)"><span class="photo"></span><span><span class="fig" data-fact="rapid">963</span><small>Chess rating, rapid</small></span></a>
   <div class="pic flat green"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-line="five"/></svg><span><span class="fig" data-fact="five">26:46</span><small>Best 5K, down from <span data-fact="firstFive">30:45</span></small></span></div>
   <div class="pic flat clay"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-line="rapid"/></svg><span><span class="fig" data-fact="top">1.042</span><small>Best chess rating</small></span></div>
 </section>
@@ -53,12 +43,12 @@ try{if(localStorage.getItem('aaronlab-theme')==='light')document.documentElement
 <section class="wrap live">
   <h2>See how it’s going</h2>
   <div class="tabs" role="tablist" aria-label="Project"><button type="button" role="tab" id="t-running" aria-controls="p-running" aria-selected="true">Running</button><button type="button" role="tab" id="t-chess" aria-controls="p-chess" aria-selected="false" tabindex="-1">Chess</button></div>
-  <div class="stage" role="tabpanel" id="p-running" aria-labelledby="t-running">
+  <div class="stage leaf" role="tabpanel" id="p-running" aria-labelledby="t-running">
     <svg class="rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M1100 40H330a210 210 0 0 0 0 420h770M1100-20H330a270 270 0 0 0 0 540h770M1100-80H330a330 330 0 0 0 0 660h770"/></svg>
     <div class="window"><dl><div><dt>Best 5K</dt><dd class="fig" data-fact="five">26:46</dd></div><div><dt>Best 10K</dt><dd class="fig" data-fact="ten">1:00:42</dd></div><div><dt>Distance</dt><dd class="fig" data-fact="km">198 km</dd></div></dl>
     <div class="chart"><div class="bars" id="bars" role="img" aria-label="Kilometres I ran each month"></div><div class="ends"><span>May 2025</span><span>Kilometres each month</span><span id="until">November 2026</span></div></div></div>
   </div>
-  <div class="stage" role="tabpanel" id="p-chess" aria-labelledby="t-chess" hidden>
+  <div class="stage clay" role="tabpanel" id="p-chess" aria-labelledby="t-chess" hidden>
     <svg class="rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 125h1040M-20 250h1040M-20 375h1040M125-20v540M250-20v540M375-20v540M500-20v540M625-20v540M750-20v540M875-20v540" stroke-width="5"/></svg>
     <div class="window"><dl><div><dt>Rapid rating</dt><dd class="fig" data-fact="rapid">963</dd></div><div><dt>Best rating</dt><dd class="fig" data-fact="top">1.042</dd></div><div><dt>Rated games</dt><dd class="fig" data-fact="games">4.769</dd></div></dl>
     <div class="chart"><svg class="rate" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="My rapid chess rating, month by month"><path data-line="rapid"/></svg><div class="ends"><span data-fact="firstRapid">310 in May 2022</span><span data-fact="lastRapid">963 now</span></div></div></div>
@@ -71,44 +61,9 @@ try{if(localStorage.getItem('aaronlab-theme')==='light')document.documentElement
 <script>
 const $=q=>document.querySelectorAll(q);
 
-// The projects. A new one needs one entry here: it then shows up in the menu and under "What I'm working on".
-// "fact" is the live number from the bottom of this script, "photo" a picture in home.css. Both can be left out.
-const PROJECTS=[
-  {name:'Running',path:'running',short:'My distance and best times',text:'Every run I log ends up here. You can see how far I went each month and how my best times are coming down.',button:'See my running',photo:'--track',fact:'five',label:'Best 5K'},
-  {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',fact:'rapid',label:'Rapid rating'},
-];
-const el=(tag,cls,...inside)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.append(...inside);return n};
-const list=document.getElementById('menu-list'),work=document.getElementById('work'),next=work.firstElementChild;
-PROJECTS.forEach((p,i)=>{
-  const url='https://aaronlab.de/'+p.path+'/';
-  const entry=el('a','entry');entry.href=url;
-  if(p.photo){const pic=el('span','thumb');pic.style.setProperty('--photo',`var(${p.photo})`);entry.append(pic)}
-  entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
-  if(p.fact){const n=el('span','fig');n.dataset.fact=p.fact;entry.append(el('span','now',n,el('span','quiet',p.label)))}
-  const row=el('li','',entry);row.style.setProperty('--i',i);list.append(row);
-  const link=el('a','button line',p.button);link.href=url;
-  work.insertBefore(el('article','item',el('h3','',p.name),el('p','quiet',p.text),link),next);
-});
-
-// Menu: opens and closes with the button, closes with Escape, a click outside or when the focus leaves it
-const menu=document.getElementById('menu'),opener=document.getElementById('menu-button'),bar=document.querySelector('.bar');
-function setMenu(on){opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on)}
-const isOpen=()=>opener.getAttribute('aria-expanded')==='true';
-opener.addEventListener('click',()=>setMenu(!isOpen()));
-document.getElementById('veil').addEventListener('click',()=>setMenu(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){setMenu(false);opener.focus()}});
-bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))setMenu(false)});
-addEventListener('pageshow',e=>{if(e.persisted)setMenu(false)});
-
-// Light and dark
-const root=document.documentElement;
-function look(name){
-  root.dataset.theme=name;
-  $('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===name));
-  document.querySelector('[name=theme-color]').content=name==='light'?'#faf7f0':'#141412';
-}
-look(root.dataset.theme);
-$('[data-set]').forEach(b=>b.addEventListener('click',()=>{look(b.dataset.set);try{localStorage.setItem('aaronlab-theme',b.dataset.set)}catch{}}));
+// "What I'm working on" comes from the project list in brand.js
+const work=document.getElementById('work'),next=work.firstElementChild;
+lab.projects.forEach(p=>{const link=lab.el('a','button line',p.button);link.href=`/${p.path}/`;work.insertBefore(lab.el('article','item',lab.el('h3','',p.name),lab.el('p','quiet',p.text),link),next)});
 
 // Running and Chess tabs
 const tabs=[...$('[role=tab]')];
@@ -121,9 +76,7 @@ tabs.forEach((t,i)=>{
 // Numbers and lines
 const put=facts=>{for(const name in facts)$(`[data-fact=${name}]`).forEach(n=>n.textContent=facts[name])};
 const line=(name,d)=>$(`[data-line=${name}]`).forEach(p=>p.setAttribute('d',d));
-// 1.234,5: points for thousands, a comma for decimals
-const num=n=>Number(n).toLocaleString('de-DE');
-const clock=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(s%60)};
+const {num,clock}=lab;
 function showRunning({runs,best10k}){
   const times=runs.filter(r=>r[3]).map(r=>+r[3]);
   let low=Infinity;const best=times.map(t=>low=Math.min(low,t)),first=best[0];
@@ -145,10 +98,10 @@ function showChess(months,now,top,games){
 // Saved copies first, then the latest numbers
 showRunning({best10k:3642,runs:[["2025-05",4.77,0,null],["2025-05",4.12,0,null],["2025-05",4.1,0,null],["2025-06",5.18,0,1845],["2025-07",8.54,0,1927],["2025-07",6.3,0,1731],["2025-07",12,0,null],["2025-07",10.52,0,1791],["2025-07",6.49,0,1848],["2025-07",7.56,0,1997],["2025-08",10.17,0,1880],["2025-09",5.13,0,1667],["2025-09",8.15,0,1861],["2025-10",5.04,0,1792],["2025-10",5.14,0,1623],["2025-12",6.82,0,2039],["2026-03",6.22,0,1653],["2026-04",9.16,0,2059],["2026-04",8.4,0,1901],["2026-04",8.09,0,1859],["2026-04",14.27,0,1789],["2026-05",5.79,0,1668],["2026-08",5.72,0,1812],["2026-08",6.47,0,1898],["2026-09",6.03,0,1731],["2026-10",6.62,0,1606],["2026-11",5.36,0,1633],["2026-11",5.85,0,1611]]});
 showChess([["2022-05",310],["2022-06",434],["2022-07",513],["2022-08",622],["2022-09",583],["2022-10",608],["2022-11",712],["2022-12",685],["2023-01",873],["2023-02",894],["2023-03",874],["2023-05",867],["2023-06",884],["2023-07",875],["2023-08",891],["2023-09",805],["2023-10",861],["2023-11",995],["2023-12",898],["2024-01",837],["2024-02",759],["2024-03",766],["2024-04",793],["2024-05",863],["2024-06",830],["2024-07",875],["2024-08",881],["2024-09",857],["2024-10",841],["2024-11",841],["2024-12",829],["2025-01",801],["2025-02",810],["2025-03",846],["2025-04",830],["2025-05",909],["2025-06",782],["2025-07",786],["2025-08",820],["2025-09",812],["2025-10",814],["2025-11",839],["2025-12",854],["2026-01",873],["2026-02",853],["2026-03",830],["2026-04",951],["2026-05",863],["2026-06",832],["2026-07",832],["2026-08",839],["2026-09",788],["2026-10",811],["2026-11",841],["2026-12",963]],963,1042,4769);
-fetch('/running/data.json').then(r=>r.json()).then(showRunning).catch(()=>{});
-addEventListener('load',()=>fetch('/chess/data.json').then(r=>r.json()).then(d=>{
+lab.data('/running/data.json').then(showRunning).catch(()=>{});
+addEventListener('load',()=>lab.data('/chess/data.json').then(d=>{
   const months={};
-  for(const g of d.games)if(g[1]===0)months[new Date(g[0]*1000).toISOString().slice(0,7)]=g[6];
+  for(const g of d.games)if(g[1]===0)months[g[0].slice(0,7)]=g[6];
   showChess(Object.entries(months),d.ratings.rapid.now,d.ratings.rapid.best,d.games.length);
 }).catch(()=>{}));
 </script>

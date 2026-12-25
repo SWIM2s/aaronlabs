@@ -7,11 +7,11 @@ The source of https://aaronlab.de.
 | `site/` | **Everything in here is online**, at the same path. Nothing outside it is copied to the website. |
 | `site/running/` | https://aaronlab.de/running/, the running dashboard |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
-| `site/assets/` | Look and font shared by the pages |
+| `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
 | `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
 
-The home page is not in this repository yet, so the welcome page on the server stays. As soon as `site/index.html` exists on the live branch, it replaces that page.
+`site/index.html` is the home page. How everything looks and why is in [BRAND.md](BRAND.md).
 
 ## From GitHub to the website
 

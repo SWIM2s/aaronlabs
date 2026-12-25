@@ -1,0 +1,72 @@
+// The aaronlab header, projects menu and light/dark switch, the same on every page.
+// In <head>:   <script src="/assets/brand.js"></script>   (not deferred: it sets the look before anything is drawn)
+// In <body>:   <header class="bar"></header><script>lab.header()</script>
+
+// The projects. A new one needs one entry here: it then shows up in the menu and on the home page.
+// photo: a picture variable from brand.css. number: a function that returns the live figure for the menu.
+// photo, number and label can be left out.
+const lab={
+  projects:[
+    {name:'Running',path:'running',short:'My distance and best times',text:'Every run I log ends up here. You can see how far I went each month and how my best times are coming down.',button:'See my running',photo:'--track',label:'Best 5K',
+      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.json')).runs.map(r=>r[3]||Infinity)))},
+    {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
+      number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
+  ],
+
+  // Numbers: 1.234,5 and times: 26:46 or 1:00:42
+  num:(n,digits=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits}),
+  clock(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(s%60)},
+  // Loads a data file once, however many parts of the page ask for it
+  files:{},
+  data:url=>lab.files[url]??=fetch(url,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);return r.json()}),
+  el(tag,cls,...inside){const n=document.createElement(tag);if(cls)n.className=cls;n.append(...inside);return n},
+
+  look(name){
+    document.documentElement.dataset.theme=name;
+    document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===name));
+    let meta=document.querySelector('[name=theme-color]');
+    if(!meta){meta=document.createElement('meta');meta.name='theme-color';document.head.append(meta)}
+    meta.content=name==='light'?'#faf7f0':'#141412';
+    // Pages that draw with colours in JavaScript can redraw on this
+    dispatchEvent(new CustomEvent('lab:look',{detail:name}));
+  },
+
+  header(){
+    const {el}=lab,bar=document.querySelector('.bar');
+    bar.innerHTML=`<div class="wrap">
+  <a class="brand" href="/" aria-label="aaronlab, home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab</a>
+  <button class="open" type="button" id="menu-button" aria-expanded="false" aria-controls="menu">Projects<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+  <div class="switch" role="group" aria-label="Look of the page"><button type="button" data-set="light" aria-label="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><span>Light</span></button><button type="button" data-set="dark" aria-label="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/></svg><span>Dark</span></button></div>
+</div>
+<nav class="menu" id="menu" aria-label="Projects" inert><div><ul class="wrap"></ul></div></nav>`;
+    bar.after(el('div','veil'));
+    const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),here=location.pathname.split('/')[1];
+    lab.projects.forEach((p,i)=>{
+      const entry=el('a','entry');entry.href=`/${p.path}/`;
+      if(p.path===here)entry.setAttribute('aria-current','page');
+      if(p.photo){const pic=el('span','thumb');pic.style.setProperty('--photo',`var(${p.photo})`);entry.append(pic)}
+      entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
+      if(p.number)entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
+      const row=el('li','',entry);row.style.setProperty('--i',i);menu.querySelector('ul').append(row);
+    });
+
+    // Opens and closes with the button; closes with Escape, a click outside, or when the focus leaves
+    const isOpen=()=>opener.getAttribute('aria-expanded')==='true';
+    let filled=false;
+    const set=on=>{
+      opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on);
+      if(on&&!filled){filled=true;lab.projects.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
+    };
+    opener.addEventListener('click',()=>set(!isOpen()));
+    document.querySelector('.veil').addEventListener('click',()=>set(false));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){set(false);opener.focus()}});
+    bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))set(false)});
+    addEventListener('pageshow',e=>{if(e.persisted)set(false)});
+
+    bar.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{lab.look(b.dataset.set);try{localStorage.setItem('aaronlab-theme',b.dataset.set)}catch{}}));
+    lab.look(document.documentElement.dataset.theme);
+  },
+};
+
+// Use the look chosen last time; dark if there is none
+document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('aaronlab-theme')==='light'}catch{}})()?'light':'dark';
