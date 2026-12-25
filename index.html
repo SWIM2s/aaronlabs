@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aaron's running progress</title>
+<meta name="claude:search" content="A personal running dashboard. Shows the best 5K inside every run, distance per month, and pace against distance as three interactive charts, with a table of all runs. Dark green page with light green and gold marks. Also known as a running log or training tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102725">
+<style>
+:root{color-scheme:dark;--bg:#102725;--deep:#0b1f1d;--text:#f4f6ed;--muted:#b6c8c0;--accent:#c4dfac;--gold:#e4c487;--quiet:#6b9484;--line:rgba(209,233,217,.15)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1120px,100% - 64px);margin-inline:auto}
+header{padding-block:24px;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:12px;color:var(--accent);font:700 19px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:-.05em}
+.mark{display:grid;grid-template-columns:8px 8px;gap:3px;transform:rotate(-8deg)}
+.mark i{height:8px;border-radius:2px;background:var(--accent)}.mark i:last-child{background:var(--gold)}
+h1{margin:0;font-size:clamp(2.1rem,5vw,3.4rem);font-weight:740;letter-spacing:-.045em;line-height:1.05;max-width:17ch;text-wrap:balance}
+h2{margin:0;font-size:clamp(1.35rem,2.6vw,1.75rem);font-weight:680;letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
+p{margin:0;color:var(--muted);max-width:62ch}
+h1+p{margin-top:18px;font-size:1.08rem}h2+p{margin-top:10px}
+.hero{padding-block:48px 40px}
+.sub{margin-top:36px;font-weight:600;color:var(--text)}
+svg{display:block;width:100%;overflow:visible;margin-top:14px}
+svg text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--muted)}
+svg .b{fill:var(--text);font-weight:650}
+.grid{stroke:var(--line)}
+.hit{fill:transparent;outline:none;cursor:default}
+.pt:focus-within .m,.pt:hover .m{stroke:var(--text)}
+.bar:hover .m,.bar:focus-within .m{fill:var(--text)}
+.facts{background:var(--deep);border-block:1px solid var(--line)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:0 auto;padding-block:28px}
+dt{color:var(--muted);font-size:.92rem}dd{margin:0}
+.n{font-size:2rem;font-weight:700;letter-spacing:-.04em;line-height:1.25}
+dd+dd{color:var(--muted);font-size:.92rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding-block:56px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:16px;color:var(--muted);font-size:.88rem}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.log{padding-block:0 56px}
+details{border-block:1px solid var(--line)}
+summary{padding:16px 0;font-weight:650;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hit:focus-visible{outline:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:20px}
+th,td{padding:9px 0;text-align:right;border-top:1px solid var(--line);font-size:.94rem}
+th{color:var(--muted);font-weight:500}th:first-child,td:first-child{text-align:left}
+footer{border-top:1px solid var(--line);padding-block:24px 36px;font-size:.88rem;color:var(--muted)}
+footer p+p{margin-top:8px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--deep);border:1px solid var(--quiet);border-radius:8px;padding:8px 12px;font-size:.88rem;line-height:1.45;color:var(--muted);max-width:230px;display:none}
+#tip b{display:block;color:var(--text);font-size:1.02rem}
+@media(max-width:800px){.wrap{width:calc(100% - 40px)}.hero{padding-block:36px 32px}dl{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:52px;padding-block:44px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>aaronlab.de</span></div></header>
+<main>
+<section class="wrap hero">
+<h1>My 5K is almost four minutes faster</h1>
+<p>It went from 30:45 in June 2025 to 26:46 in October 2026. Three of my four fastest came in my last three runs.</p>
+<p class="sub">Fastest 5 km inside each run, in minutes</p>
+<div class="key"><span><i style="background:var(--accent)"></i>New personal best</span><span><i style="background:var(--quiet)"></i>Other runs</span></div>
+<svg id="c5" role="group" aria-label="Fastest 5 km inside each run, June 2025 to November 2026"></svg>
+</section>
+<div class="facts"><dl class="wrap" id="facts"></dl></div>
+<div class="wrap two">
+<section><h2>Two busy months, then long gaps</h2>
+<p>July 2025 and April 2026 hold 46% of all my kilometres. My longest break was about two and a half months, from May to August 2026.</p>
+<p class="sub">Kilometres per month</p>
+<svg id="cm" role="group" aria-label="Kilometres per month, May 2025 to December 2026"></svg></section>
+<section><h2>Since May, I've stuck to short runs</h2>
+<p>My last seven runs were all between 5 and 7 km. Before that, I ran up to 14 km at a slower pace.</p>
+<p class="sub">Average pace by distance (higher is faster)</p>
+<div class="key"><span><i style="background:var(--accent)"></i>Last seven runs</span><span><i style="background:var(--quiet)"></i>Earlier runs</span></div>
+<svg id="cp" role="group" aria-label="Average pace by distance for each run"></svg></section>
+</div>
+<section class="wrap log"><details><summary>See all 28 runs</summary>
+<table><thead><tr><th scope="col">Month</th><th scope="col">Distance</th><th scope="col">Pace per km</th><th scope="col">Best 5K</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+</main>
+<footer><div class="wrap"><p>Data from Strava, last updated December 2026. Runs are shown by month, not by exact day. Pace uses moving time. Best 5K includes any stops, and is blank for runs under 5 km or without a GPS track.</p></div></footer>
+<div id="tip" role="status"></div>
+<!-- One row per run, oldest first: month, kilometres, moving time in seconds, fastest 5 km in seconds -->
+<script type="application/json" id="runs">
+[
+["2025-05",4.766,1557,null],
+["2025-05",4.121,1366,null],
+["2025-05",4.097,1420,null],
+["2025-06",5.184,1884,1845],
+["2025-07",8.541,3162,1927],
+["2025-07",6.298,2187,1731],
+["2025-07",12,4743,null],
+["2025-07",10.522,3813,1791],
+["2025-07",6.487,2405,1848],
+["2025-07",7.56,2782,1997],
+["2025-08",10.174,3844,1880],
+["2025-09",5.127,1684,1667],
+["2025-09",8.154,3056,1861],
+["2025-10",5.039,1804,1792],
+["2025-10",5.137,1671,1623],
+["2025-12",6.815,2299,2039],
+["2026-03",6.216,2076,1653],
+["2026-04",9.16,3378,2059],
+["2026-04",8.396,3154,1901],
+["2026-04",8.087,2681,1859],
+["2026-04",14.265,5190,1789],
+["2026-05",5.792,1915,1668],
+["2026-08",5.719,2019,1812],
+["2026-08",6.471,2243,1898],
+["2026-09",6.027,1998,1731],
+["2026-10",6.621,2128,1606],
+["2026-11",5.356,1770,1633],
+["2026-11",5.852,1882,1611]
+]
+</script>
+<script>
+{
+const runs=JSON.parse(document.getElementById('runs').textContent).map(([d,km,s,k5])=>({d,km,s,k5,p:s/km}));
+// Only the month is known, so runs are spread evenly across it in order
+runs.forEach(r=>{const a=runs.filter(q=>q.d===r.d),[y,m]=r.d.split('-');r.t=Date.UTC(y,m-1,1)+(a.indexOf(r)+.5)/a.length*30*864e5});
+const $=i=>document.getElementById(i),mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day=d=>{const[y,m]=d.split('-');return M[m-1]+' '+y};
+const tip=$('tip');
+const show=(e,head,lines)=>{const r=e.currentTarget.getBoundingClientRect();tip.replaceChildren();const b=document.createElement('b');b.textContent=head;tip.append(b);
+  lines.forEach(l=>{const x=document.createElement('div');x.textContent=l;tip.append(x)});tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight,cx=r.left+r.width/2;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px';tip.style.top=(r.top-h-6<8?r.bottom+6:r.top-h-6)+'px'};
+const hide=()=>tip.style.display='none';
+addEventListener('scroll',hide,{passive:true});
+const wire=(svg,info)=>svg.querySelectorAll('.hit').forEach((n,i)=>{const[h,...l]=info(i);n.setAttribute('tabindex',0);n.setAttribute('role','img');n.setAttribute('aria-label',h+', '+l.join(', '));
+  ['pointerenter','focus','click'].forEach(v=>n.addEventListener(v,e=>show(e,h,l)));['pointerleave','blur'].forEach(v=>n.addEventListener(v,hide))});
+const dot=(x,y,c,r=5)=>`<g class="pt"><circle class="m" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--bg)" stroke-width="2"/><circle class="hit" cx="${x}" cy="${y}" r="13"/></g>`;
+const setup=(id,H)=>{const s=$(id),W=s.clientWidth;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);return[s,W]};
+
+const five=runs.filter(r=>r.k5);let best=1e9;five.forEach(r=>{if(r.k5<best){best=r.k5;r.pb=true}});
+function draw5(){const H=innerWidth<800?270:320,[s,W]=setup('c5',H),L=44,R=W-26,T=16,B=H-34,t0=Date.UTC(2025,5,1),t1=Date.UTC(2026,11,25);
+  const x=t=>L+(t-t0)/(t1-t0)*(R-L),y=v=>T+(v-1560)/(2100-1560)*(B-T);let o='';
+  for(let v=1560;v<=2100;v+=120)o+=`<line class="grid" x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end">${mmss(v)}</text>`;
+  [[2025,5],[2025,8],[2025,11],[2026,2],[2026,5],[2026,8],[2026,11]].forEach(([a,m],i)=>{if(W<560&&i%2)return;o+=`<text x="${x(Date.UTC(a,m,1))}" y="${H-8}" text-anchor="middle">${M[m]} ${a}</text>`});
+  const pb=five.filter(r=>r.pb);let p=`M${x(pb[0].t)} ${y(pb[0].k5)}`;pb.slice(1).forEach(r=>p+=`H${x(r.t)}V${y(r.k5)}`);p+=`H${R}`;
+  o+=`<path d="${p}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  five.forEach(r=>o+=dot(x(r.t),y(r.k5),r.pb?'var(--accent)':'var(--quiet)',r.pb?6:5));
+  const a=pb[0],z=pb.at(-1);
+  o+=`<text class="b" x="${x(a.t)}" y="${y(a.k5)+22}" text-anchor="middle">${mmss(a.k5)}</text><text class="b" x="${x(z.t)-10}" y="${y(z.k5)+22}" text-anchor="end">${mmss(z.k5)}</text>`;
+  s.innerHTML=o;wire(s,i=>{const r=five[i];return[mmss(r.k5)+' for 5 km',day(r.d)+(r.pb?', new personal best':''),'Within a '+r.km.toFixed(1)+' km run']})}
+
+const months=[];for(let y=2025,m=4;y<2026||m<12;m++){if(m>11){m=0;y++}if(y>2026)break;const k=y+'-'+String(m+1).padStart(2,'0'),a=runs.filter(r=>r.d.startsWith(k));months.push({y,m,n:a.length,km:a.reduce((q,r)=>q+r.km,0)})}
+function drawM(){const H=260,[s,W]=setup('cm',H),L=30,R=W,T=22,B=H-44,bw=(R-L)/months.length,w=Math.min(24,bw-3),y=v=>B-v/60*(B-T);let o='';
+  [0,20,40,60].forEach(v=>o+=`<line class="grid" x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  months.forEach((q,i)=>{const x=L+bw*i+(bw-w)/2,h=B-y(q.km),c=Math.min(4,h);
+    o+=`<g class="bar">${q.km?`<path class="m" fill="var(--accent)" d="M${x} ${B}V${B-h+c}q0 ${-c} ${c} ${-c}h${w-2*c}q${c} 0 ${c} ${c}V${B}z"/>`:''}<rect class="hit" x="${L+bw*i}" y="${T}" width="${bw}" height="${B-T}"/></g>`;
+    if(q.km>35)o+=`<text class="b" x="${x+w/2}" y="${y(q.km)-7}" text-anchor="middle">${Math.round(q.km)}</text>`;
+    if(i%3===2)o+=`<text x="${x+w/2}" y="${B+18}" text-anchor="middle">${M[q.m]}</text>`;
+    if(!i||q.m===0)o+=`<text class="b" x="${x}" y="${B+38}">${q.y}</text>`});
+  s.innerHTML=o;wire(s,i=>{const q=months[i];return[q.km.toFixed(1)+' km',M[q.m]+' '+q.y,q.n===1?'1 run':q.n+' runs']})}
+
+const early=runs.slice(0,-7),late=runs.slice(-7),both=[...early,...late];
+function drawP(){const H=260,[s,W]=setup('cp',H),L=42,R=W-14,T=12,B=H-44,x=v=>L+(v-3)/12*(R-L),y=v=>T+(v-315)/(405-315)*(B-T);let o='';
+  [330,360,390].forEach(v=>o+=`<line class="grid" x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end">${mmss(v)}</text>`);
+  [3,6,9,12,15].forEach(v=>o+=`<text x="${x(v)}" y="${B+20}" text-anchor="middle">${v}</text>`);
+  o+=`<text x="${(L+R)/2}" y="${H-4}" text-anchor="middle">Distance in km</text>`;
+  both.forEach((r,i)=>o+=dot(x(r.km),y(r.p),i<early.length?'var(--quiet)':'var(--accent)'));
+  s.innerHTML=o;wire(s,i=>{const r=both[i];return[mmss(r.p)+' per km',r.km.toFixed(1)+' km',day(r.d)]})}
+
+$('facts').innerHTML=[['Total distance','198 km','28 runs since May 2025'],['Average pace in 2026','5:46 /km','6:01 in 2025'],['Longest run','14.3 km','April 2026'],['Best 10K','1:00:42','43 seconds from breaking an hour']].map(a=>`<div><dt>${a[0]}</dt><dd class="n">${a[1]}</dd><dd>${a[2]}</dd></div>`).join('');
+$('rows').innerHTML=[...runs].reverse().map(r=>`<tr><td>${day(r.d)}</td><td>${r.km.toFixed(1)} km</td><td>${mmss(r.p)}</td><td>${r.k5?mmss(r.k5):''}</td></tr>`).join('');
+const all=()=>{draw5();drawM();drawP()};all();
+let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;hide();all()}});ro.observe(document.body);
+}
+</script>
+</body>
+</html>
