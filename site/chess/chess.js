@@ -328,7 +328,7 @@ $('updated').textContent = `Last updated on ${date(updated, {day: 'numeric', mon
 
 $('filters').addEventListener('change', render); $('filters').addEventListener('submit', e => e.preventDefault());
 let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; render(); } });
-render();
+render(); document.querySelector('main').classList.remove('wait');
 }
 
 lab.data('/chess/data.json').then(start)
