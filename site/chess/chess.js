@@ -12,7 +12,6 @@ const el = (tag, text, cls) => { const n = document.createElement(tag); if (text
 const DAY = 864e5;
 const date = (ms, options) => new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Berlin', ...options}).format(ms);
 const month = ms => date(ms, {month: 'long', year: 'numeric'});
-const hour = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Berlin', hour: 'numeric', hourCycle: 'h23'});
 
 const NAMES = ['rapid', 'blitz', 'bullet', 'daily'];
 const MATE = 0, RESIGNED = 1, TIME = 2, LEFT = 3;
@@ -21,10 +20,10 @@ const AHEAD = 80, PLAYABLE = 40; // winning chance in percent
 
 /* data.json holds each game as a list, see update-chess.py */
 function unpack(row, openings) {
-  const [end, cls, white, score, how, before, after, opp, opening, plies, clock, base, e] = row;
+  const [day, cls, white, score, how, before, after, opp, opening, plies, clock, base, run, prev, e] = row; // prev: result of the game right before
   const parts = i => [0, 1, 2].map(p => ({n: e[i + p * 3], acc: e[i + p * 3 + 1], bad: e[i + p * 3 + 2]}));
   const pairs = i => [0, 1, 2, 3].map(b => ({n: e[i + b * 2], bad: e[i + b * 2 + 1]}));
-  return {t: end * 1000, cls, white: !!white, score, how, before, after, opp, opening: openings[opening], moves: Math.ceil(plies / 2), clock, base,
+  return {t: Date.parse(day + 'T12:00Z'), cls, white: !!white, score, how, before, after, opp, opening: openings[opening], moves: Math.ceil(plies / 2), clock, base, run, prev,
     expected: 1 / (1 + 10 ** ((opp - before) / 400)),
     e: e && {me: parts(0), them: parts(9), end: e[18], max: e[19], ten: e[20], gifts: e[21], taken: e[22], kinds: e.slice(23, 27), speed: pairs(27), left: pairs(35)}};
 }
@@ -35,9 +34,6 @@ const whole = parts => ({n: sum(parts, p => p.n), bad: sum(parts, p => p.bad), a
 
 function start(data) {
 const all = data.games.map(row => unpack(row, data.openings));
-// What happened just before: the previous game of the same kind, if it ended less than an hour earlier
-NAMES.forEach((_, cls) => { let last, run = 0; all.filter(g => g.cls === cls).forEach(g => {
-  const soon = last && g.t - last.t < 36e5; run = soon ? run + 1 : 1; g.run = run; g.prev = soon ? last.score : null; last = g; }); });
 const updated = Date.parse(data.updated);
 
 /* ---------- Building blocks ---------- */
@@ -187,9 +183,9 @@ function render() {
   $('openp').textContent = `${pct(w)} with White and ${pct(b)} with Black. A coloured score is clearly below what the ratings predict. Openings with fewer than ${min} games are left out.`;
 
   // When and against whom
-  const half = (id, rows) => { const l = rows.filter(r => r.list.length >= 5).map(r => ({name: r.name, note: times(r.list.length, 'game'), value: mean(r.list, g => g.score), n: r.list.length})); bars(id, l, {max: 1, format: pct}); return l; };
-  const at = (a, z) => games.filter(g => { const h = +hour.format(g.t); return h >= a && h < z; });
-  const slots = half('hours', [['Morning, 5 to 12', at(5, 12)], ['Afternoon, 12 to 18', at(12, 18)], ['Evening, 18 to 22', at(18, 22)], ['Night, 22 to 5', [...at(22, 24), ...at(0, 5)]]].map(([name, list]) => ({name, list})));
+  const half = (id, rows) => { const l = rows.filter(r => r.list.length >= 5).map(r => ({name: r.name, note: times(r.list.length, 'game'), value: mean(r.list, g => g.score), n: r.list.length})); bars(id, l, {max: 1, format: pct}); };
+  const slots = ['Morning, 5 to 12', 'Afternoon, 12 to 18', 'Evening, 18 to 22', 'Night, 22 to 5'].map((name, i) => { const [n, points] = data.hours[cls + '/' + months][i]; return {name, note: times(n, 'game'), value: points / n, n}; }).filter(s => s.n >= 5);
+  bars('hours', slots, {max: 1, format: pct});
   half('before', [['First game', games.filter(g => g.run === 1)], ['After a win', games.filter(g => g.prev === 1)], ['After a loss', games.filter(g => g.prev === 0)], ['Fifth game in a row or later', games.filter(g => g.run >= 5)]].map(([name, list]) => ({name, list})));
   half('level', [['Stronger by 25 or more', games.filter(g => g.opp - g.before >= 25)], ['About equal', games.filter(g => Math.abs(g.opp - g.before) < 25)], ['Weaker by 25 or more', games.filter(g => g.before - g.opp >= 25)]].map(([name, list]) => ({name, list})));
   const solid = slots.filter(s => s.n >= 25).sort((a, b) => b.value - a.value), hi = solid[0], lo = solid.at(-1);
