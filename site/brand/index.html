@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Brand guide | Aaron's lab</title>
+<meta name="description" content="How aaronlab looks, reads and moves: colours, fonts, spacing, parts, charts and words.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<script src="/assets/brand.js?v=3"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=4">
+<style>
+/* Only what the guide needs to show things. The colour codes in the page are the subject, not styling. */
+.toc{display:flex;flex-wrap:wrap;gap:10px}
+.part{padding-top:clamp(80px,9vw,136px);scroll-margin-top:0}
+.part>h2+.quiet{max-width:52ch;margin-top:18px;font-size:1.22rem}
+.part>h3{margin:clamp(44px,5vw,72px) 0 22px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:clamp(12px,1.4vw,20px)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(40px,6vw,96px);margin:40px 0 0;padding:0;list-style:none}
+.rules li{padding:20px 0;border-top:1px solid var(--line)}
+.rules b{display:block;font-weight:600}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.swatch{overflow:hidden;border-radius:22px;background:var(--band)}
+.swatch i{display:grid;grid-template-columns:1fr 1fr;height:104px}
+.swatch i span{box-shadow:inset 0 0 0 1px #80807833}
+.swatch div{padding:14px 18px 18px;line-height:1.4}
+.swatch b{font-weight:600}
+.swatch code{display:block;color:var(--quiet)}
+code{font:400 .98rem/1.5 Figtree,system-ui,sans-serif}
+.spec{display:grid;grid-template-columns:200px 1fr;align-items:baseline;gap:8px 40px;padding:26px 0;border-top:1px solid var(--line)}
+.spec p:first-child{color:var(--quiet);font-size:1rem}
+.box{display:grid;align-content:center;justify-items:center;gap:14px;min-height:190px;padding:26px;border-radius:clamp(26px,2.6vw,38px);background:var(--band);text-align:center}
+.shape{display:grid;place-items:center;width:100%;height:120px;background:var(--leaf-panel);color:var(--on-panel)}
+.logos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
+.logos .box{min-height:clamp(170px,24vw,340px)}
+.logos svg{max-width:62%}
+.lockup svg{flex:none;max-width:none}
+.night{background:#141412;color:#faf8f2;box-shadow:inset 0 0 0 1px #3b3a36}
+.day{background:#faf7f0;color:#1c1b17;box-shadow:inset 0 0 0 1px #dcd5c6}
+.lockup{display:flex;align-items:center;gap:16px;font:560 clamp(1.7rem,3.6vw,2.6rem)/1 "Source Serif",Georgia,serif;font-variation-settings:"opsz" 20;letter-spacing:-.025em}
+.icons{display:flex;align-items:end;gap:18px}
+.four{grid-template-columns:repeat(4,1fr)}.four figure{margin:0}.four figcaption{margin-top:12px;color:var(--quiet)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px);margin-top:20px}
+.judge figure{margin:0}
+.judge .box{min-height:290px}
+.judge figcaption{display:flex;gap:12px;margin-top:14px;max-width:52ch}
+.judge figcaption::before{flex:none;content:"Right";align-self:start;padding:1px 11px;border-radius:8px;background:var(--right);color:#fff;font-size:.95rem;font-weight:500}
+.judge .no figcaption::before{content:"Wrong";background:var(--wrong)}
+.judge svg{width:100%;height:170px;overflow:visible}
+.judge svg text{fill:var(--quiet);font:400 14px Figtree,sans-serif}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
+.pics img{display:block;width:100%;height:clamp(200px,30vw,420px);object-fit:cover;border-radius:clamp(26px,2.6vw,38px)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 20px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--quiet);font-weight:400}
+pre{overflow-x:auto;margin:20px 0 0;padding:26px 30px;border-radius:22px;background:var(--band);font:400 .98rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+.check{margin:36px 0 0;padding:0;list-style:none}
+.check li{padding:15px 0 15px 40px;border-top:1px solid var(--line);position:relative}
+.check li::before{content:"";position:absolute;left:0;top:19px;width:18px;height:18px;border:1.5px solid var(--shade);border-radius:6px}
+footer{margin-top:clamp(80px,9vw,136px)}
+@media(max-width:820px){.rules,.judge,.pics{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}.spec{grid-template-columns:1fr}.swatches{grid-template-columns:1fr 1fr}td:nth-child(3),th:nth-child(3){display:none}}
+@media(max-width:640px){.logos{grid-template-columns:1fr}.swatch div{padding:12px 14px 15px}.swatch i{height:76px}pre{padding:20px}}
+@media print{.bar,.veil,.toc{display:none!important}.part{padding-top:56px}.box,.swatch,.spec,.judge figure,.rules li,tr,pre{break-inside:avoid}h2,h3{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+<main class="wrap">
+
+<section class="hero">
+  <h1>How aaronlab<br>looks and feels</h1>
+  <p class="quiet">Quiet, confident, warm and precise. Like a well-made book that happens to be a modern website.</p>
+</section>
+<nav class="toc" aria-label="Contents"><a class="button line" href="#short">In short</a><a class="button line" href="#logo">Logo</a><a class="button line" href="#colour">Colour</a><a class="button line" href="#type">Type</a><a class="button line" href="#space">Space and shape</a><a class="button line" href="#parts">Parts</a><a class="button line" href="#charts">Charts</a><a class="button line" href="#pictures">Pictures</a><a class="button line" href="#movement">Movement</a><a class="button line" href="#words">Words and numbers</a><a class="button line" href="#build">Building a page</a><a class="button line" href="#done">Before it is done</a></nav>
+
+<section class="part" id="short"><h2>In short</h2>
+<ul class="rules">
+<li><b>One idea per section</b><span class="quiet">Leave a lot of space. When in doubt, remove something.</span></li>
+<li><b>Clear at first sight</b><span class="quiet">If a chart or shape needs explaining, replace it.</span></li>
+<li><b>Large, calm headlines</b><span class="quiet">In Source Serif. Everything else is Figtree.</span></li>
+<li><b>Near-black or cream</b><span class="quiet">Green is the accent, clay orange the second, both in small doses.</span></li>
+<li><b>Two looks, equally good</b><span class="quiet">Dark opens first. The switch remembers the choice.</span></li>
+<li><b>Real things only</b><span class="quiet">Aaron’s own data and projects. No invented facts, no stock photos.</span></li>
+</ul></section>
+
+<section class="part" id="logo"><h2>Logo</h2><p class="quiet">A letter A for Aaron. Its top is the bend of a running track, and the green shape inside is the second lane.</p>
+<div class="logos" style="margin-top:40px"><div class="box night"><svg viewBox="0 0 100 100" style="width:190px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#faf8f2" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#a9c48a" stroke-width="10"/></svg></div><div class="box day"><svg viewBox="0 0 100 100" style="width:190px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#1c1b17" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#6f9550" stroke-width="10"/></svg></div></div>
+<h3>With the name</h3><div class="logos"><div class="box night"><p class="lockup"><svg viewBox="4 6 92 90" style="width:46px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#faf8f2" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#a9c48a" stroke-width="10"/></svg>aaronlab</p></div><div class="box day"><p class="lockup"><svg viewBox="4 6 92 90" style="width:46px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#1c1b17" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#6f9550" stroke-width="10"/></svg>aaronlab</p></div></div>
+<h3>One colour, and as an icon</h3><div class="cols"><div class="box" style="background:var(--leaf-panel)"><svg viewBox="0 0 100 100" style="width:96px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#1d211a" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#1d211a" stroke-width="10"/></svg></div><div class="box" style="background:var(--clay-panel)"><svg viewBox="0 0 100 100" style="width:96px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#1d211a" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#1d211a" stroke-width="10"/></svg></div><div class="box"><div class="icons"><img src="/assets/icon.svg?v=2" alt="The logo as an icon" width="96" height="96"><img src="/assets/icon.svg?v=2" alt="" width="32" height="32"><img src="/assets/icon.svg?v=2" alt="" width="16" height="16"></div></div></div>
+<h3>Leave it as it is</h3><div class="cols four">
+<figure class="no"><div class="box"><svg viewBox="0 0 100 100" style="width:84px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="var(--leaf)" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="var(--ink)" stroke-width="10"/></svg></div><figcaption>Colours swapped</figcaption></figure>
+<figure class="no"><div class="box"><svg viewBox="0 0 100 100" style="width:84px;height:auto;" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="var(--ink)" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="var(--clay)" stroke-width="10"/></svg></div><figcaption>Another accent</figcaption></figure>
+<figure class="no"><div class="box"><svg viewBox="0 0 100 100" style="width:84px;height:auto;transform:scaleX(1.5)" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="var(--ink)" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="var(--leaf)" stroke-width="10"/></svg></div><figcaption>Stretched</figcaption></figure>
+<figure class="no"><div class="box"><svg viewBox="0 0 100 100" style="width:84px;height:auto;transform:rotate(-18deg)" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="var(--ink)" stroke-width="13"/><path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="var(--leaf)" stroke-width="10"/></svg></div><figcaption>Tilted</figcaption></figure></div>
+<ul class="rules"><li><b>Space around it</b><span class="quiet">At least a quarter of its width on every side.</span></li><li><b>Smallest size</b><span class="quiet">16 px, as in a browser tab.</span></li><li><b>The name</b><span class="quiet">Always “aaronlab”, in lower case and in Source Serif.</span></li><li><b>Where it goes</b><span class="quiet">Top left on every page, once.</span></li></ul></section>
+
+<section class="part" id="colour"><h2>Colour</h2><p class="quiet">Left is the dark look, right is the light one. In code, always use the name, never the code.</p>
+<h3>Surfaces and text</h3><div class="swatches" id="s1"></div>
+<h3>Accents</h3><div class="swatches" id="s2"></div>
+<h3>The same in both looks</h3><div class="swatches" id="s3"></div>
+<h3>How much of each</h3>
+<div class="judge">
+<figure><div class="box"><p class="fig" style="font-size:2.4rem">26:46</p><svg viewBox="0 0 300 100" preserveAspectRatio="none" style="height:110px" aria-hidden="true"><path d="M0 8H60V40H130V62H220V88H300" fill="none" stroke="var(--leaf)" stroke-width="3.5" vector-effect="non-scaling-stroke"/></svg></div><figcaption>About 90% calm surface and text, about 10% colour. The colour sits on the data.</figcaption></figure>
+<figure class="no"><div class="box" style="background:var(--leaf-panel);color:#fff"><p class="fig" style="font-size:2.4rem">26:<span style="color:#c3261b">46</span></p><span class="button" style="background:#e08a5e;color:#fff">See my running</span></div><figcaption>Coloured words, coloured buttons and several accents side by side.</figcaption></figure>
+</div>
+<p class="quiet" style="margin-top:36px;max-width:60ch">Running is always green and chess is always clay. Green and red for right and wrong appear only where an answer is judged.</p>
+</section>
+
+<section class="part" id="type"><h2>Type</h2><p class="quiet">Two free fonts, both stored on our own server. Headlines are never bold, slanted or in capitals.</p><div style="margin-top:40px">
+<div class="spec"><p>Page headline<br>Source Serif 500<br>44 to 90 px, line height 1,06</p><p class="fig" style="font-size:clamp(2.75rem,6vw,5.6rem);line-height:1.06">This is my lab.</p></div>
+<div class="spec"><p>Section headline<br>Source Serif 500<br>37 to 62 px, line height 1,1</p><p class="fig" style="font-size:clamp(2.3rem,4.1vw,3.9rem);line-height:1.1">What I’m working on</p></div>
+<div class="spec"><p>Item headline<br>Source Serif 500<br>25 to 32 px, line height 1,2</p><h3>Two busy months stand out</h3></div>
+<div class="spec"><p>Figure<br>Source Serif 500<br>26 to 50 px</p><p class="fig" style="font-size:3.1rem;line-height:1.1">1:00:42</p></div>
+<div class="spec"><p>Text beside a headline<br>Figtree 400, quiet<br>19 to 23 px, line height 1,5</p><p class="quiet" style="font-size:clamp(1.18rem,1.55vw,1.42rem);max-width:46ch">I build small projects here and share them as I go.</p></div>
+<div class="spec"><p>Body<br>Figtree 400<br>18 px, 17 on a phone</p><p style="max-width:60ch">Every run I log ends up here. You can see how far I went each month and how my best times are coming down.</p></div>
+<div class="spec"><p>Label<br>Figtree 400, quiet<br>16 px</p><p class="quiet" style="font-size:1rem">Kilometres each month</p></div>
+</div></section>
+
+<section class="part" id="space"><h2>Space and shape</h2><p class="quiet">The larger the thing, the rounder it is. Only a white window on a coloured panel casts a shadow.</p>
+<h3>Corners</h3><div class="cols" id="corners"></div>
+<h3>Distances</h3><table><thead><tr><th>Where</th><th>How much</th></tr></thead><tbody>
+<tr><td>Page width</td><td>1.400 px at most, margin 20 px on a phone, up to 64 px</td></tr>
+<tr><td>Between sections</td><td>80 to 136 px</td></tr><tr><td>Above and below, inside a lighter section</td><td>84 to 176 px</td></tr>
+<tr><td>Headline to its text</td><td>14 to 24 px</td></tr><tr><td>Text to its button</td><td>24 to 28 px</td></tr><tr><td>Between cards</td><td>12 to 20 px</td></tr>
+<tr><td>Screen widths to check</td><td>360, 375, 820, 1.280 and 1.440 px</td></tr></tbody></table>
+</section>
+
+<section class="part" id="parts"><h2>Parts</h2><p class="quiet">Every page is built from these. They come from the shared files and are never drawn again by hand.</p>
+<h3>Buttons</h3><div class="cols"><div class="box"><span class="button">See my running</span><p class="quiet">Main button. One per screen</p></div><div class="box"><span class="button soft">See my chess</span><p class="quiet">Second choice, beside the main one</p></div><div class="box"><span class="button line">See my chess</span><p class="quiet">At the end of an item</p></div></div>
+<h3>A window on a coloured panel</h3><div class="stage clay"><div class="window"><dl><div><dt>Rapid rating</dt><dd class="fig">963</dd></div><div><dt>Best rating</dt><dd class="fig">1.042</dd></div><div><dt>Rated games</dt><dd class="fig">4.769</dd></div></dl></div></div>
+<p class="quiet" style="margin-top:18px;max-width:60ch">For the most important numbers of a page. One per page. The window stays light in both looks.</p>
+<h3>Icons</h3><div class="cols"><div class="box"><svg class="icon" style="margin:0" viewBox="0 0 100 100" aria-hidden="true"><path class="fill" d="M27.5 66.8c8-3.6 15.6 2.7 23.8.7 8.4-2 13.6-3.6 21.5-.6l8 15.8c2.2 4.7-.6 8.200-5.400 8.300l-50.200.2c-5.200-.1-7.800-4-5.300-8.700z"/><path d="M36.500 10.800c9-.9 18.200-.5 27.300-.2M41.200 11.400c.5 9.200.2 17.600-.3 26.500L19.600 80.600c-2.700 5.600.4 10.300 6 10.500 16.500.6 33 .3 49.200-.3 5.600-.3 8.400-4.900 5.900-10L59.400 38.400c-.4-9.200-.2-18.200.2-27.300M27.300 66.900c8.100-3.800 15.800 2.500 24 .6 8.300-2 13.700-3.500 21.600-.7"/></svg></div><div class="box"><p style="max-width:34ch">Drawn by hand: one line weight, slightly imperfect curves, one area filled in grey. No emoji and no ready-made icon sets.</p></div></div>
+</section>
+
+<section class="part" id="charts"><h2>Charts</h2><p class="quiet">The headline says what the chart shows. The chart only has to prove it.</p>
+<div class="judge" style="margin-top:44px">
+<figure><div class="box" style="justify-items:stretch;text-align:left"><h3>Two busy months stand out</h3><svg viewBox="0 0 400 170" aria-hidden="true"><path d="M0 20H400M0 80H400M0 140H400" stroke="var(--line)"/><g fill="var(--leaf)"><path d="M10 140v-28a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v28zM76 140V31a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v109zM142 140v-20a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v20zM208 140V55a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v85zM274 140v-12a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v12zM340 140v-26a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v26z"/></g><text x="98" y="17" text-anchor="middle" style="fill:var(--ink);font-weight:600">51 km</text><text x="230" y="41" text-anchor="middle" style="fill:var(--ink);font-weight:600">40 km</text></svg></div><figcaption>One colour, few thin lines, and only the values that matter are named.</figcaption></figure>
+<figure class="no"><div class="box"><b>MONTHLY DISTANCE OVERVIEW</b><svg viewBox="0 0 400 170" aria-hidden="true"><rect x="1" y="1" width="398" height="148" fill="none" stroke="var(--shade)"/><path d="M0 20H400M0 40H400M0 60H400M0 80H400M0 100H400M0 120H400M66 0V150M132 0V150M198 0V150M264 0V150M330 0V150" stroke="var(--shade)"/><path d="M10 150v-33h44v33z" fill="#d43a24"/><path d="M76 150V36h44v114z" fill="#3b6fd4"/><path d="M142 150v-25h44v25z" fill="#e9b820"/><path d="M208 150V60h44v90z" fill="#8a4fc9"/><path d="M274 150v-17h44v17z" fill="#2aa79b"/><path d="M340 150v-31h44v31z" fill="#d4498e"/></svg></div><figcaption>A title that says nothing, a colour for every bar, a frame and a thick grid.</figcaption></figure>
+</div>
+<ul class="rules">
+<li><b>Main series in the project’s colour</b><span class="quiet">Comparison in ink, everything else in mute.</span></li>
+<li><b>Lines 2,5 to 3,5 px, round ends</b><span class="quiet">Bars start at zero and have rounded tops of 6 px at most.</span></li>
+<li><b>Four grid lines at most</b><span class="quiet">Horizontal, 1 px. No frame and no vertical lines.</span></li>
+<li><b>Exact values on demand</b><span class="quiet">In a small box, on hover, touch and keyboard focus.</span></li>
+<li><b>Say it when lower is better</b><span class="quiet">With running times, put faster runs higher up and write it down.</span></li>
+<li><b>Never</b><span class="quiet">Pie charts, 3D charts, two scales in one chart, or colour as the only difference.</span></li>
+</ul></section>
+
+<section class="part" id="pictures"><h2>Pictures</h2><p class="quiet">Simple rendered scenes of the real subject. Each exists twice with the same framing: evening light for dark, daylight for light.</p>
+<div class="pics" style="margin-top:40px"><img src="/assets/track-night.jpg" alt="Running track in evening light" width="1560" height="1040"><img src="/assets/track-day.jpg" alt="The same running track in daylight" width="1560" height="1040"></div>
+<p class="quiet" style="margin-top:24px;max-width:60ch">Deep green, clay red, cream and warm wood. Soft light from one side. No people, no text in the picture, no stock photos, no products of other brands.</p></section>
+
+<section class="part" id="movement"><h2>Movement</h2><p class="quiet">Things move because the visitor did something. Nothing bounces, spins, loops or counts up.</p>
+<ul class="rules"><li><b>Opening and closing</b><span class="quiet">0,5 seconds, fast at first, then gently slowing down.</span></li><li><b>Colour changes</b><span class="quiet">0,2 seconds.</span></li><li><b>Things that arrive together</b><span class="quiet">Follow each other by 0,07 seconds.</span></li><li><b>Reduced motion</b><span class="quiet">If a visitor’s device asks for it, everything stands still.</span></li></ul></section>
+
+<section class="part" id="words"><h2>Words and numbers</h2><p class="quiet">The site speaks as Aaron: first person, English, short and plain.</p>
+<table style="margin-top:36px"><thead><tr><th>Write</th><th>Not</th><th>Why</th></tr></thead><tbody>
+<tr><td>I build small projects here and share them as I go.</td><td>Welcome to my innovative digital playground!</td><td class="quiet">Plain words, no marketing</td></tr>
+<tr><td>My 5K is almost four minutes faster</td><td>5K performance analysis</td><td class="quiet">Headlines say the result</td></tr>
+<tr><td>See my running</td><td>Learn more</td><td class="quiet">Buttons say what happens</td></tr>
+<tr><td>1.234,5 km</td><td>1,234.5 km</td><td class="quiet">Comma for decimals, point for thousands</td></tr>
+<tr><td>4.769 games</td><td>4,769 games</td><td class="quiet">The same rule for whole numbers</td></tr>
+<tr><td>26:46 and 1:00:42</td><td>26.77 min</td><td class="quiet">Times as runners write them</td></tr>
+</tbody></table></section>
+
+<section class="part" id="build"><h2>Building a page</h2><p class="quiet">Two shared files carry the whole identity. A page adds only what is special about it.</p>
+<pre tabindex="0"><code style="font:inherit">&lt;script src="/assets/brand.js?v=3"&gt;&lt;/script&gt;
+&lt;link rel="stylesheet" href="/assets/brand.css?v=4"&gt;
+…
+&lt;header class="bar"&gt;&lt;/header&gt;&lt;script&gt;lab.header()&lt;/script&gt;</code></pre>
+<ul class="rules"><li><b>1. Headline that says the result</b><span class="quiet">Written from the data, with one quiet sentence beside it.</span></li><li><b>2. The one chart that proves it</b><span class="quiet">Large, before anything else.</span></li><li><b>3. Three or four key figures</b><span class="quiet">Without boxes around them.</span></li><li><b>4. Sections in two columns</b><span class="quiet">Headline and sentence left, chart or list right. Stacked on a phone.</span></li><li><b>5. Details last</b><span class="quiet">Tables and notes stay closed until someone opens them.</span></li><li><b>A new project</b><span class="quiet">One entry in brand.js puts it in the menu and on the home page.</span></li></ul>
+<p style="margin-top:32px"><a href="https://github.com/SWIM2s/aaronlabs">The complete rules for developers and AI agents are in BRAND.md</a></p></section>
+
+<section class="part" id="done"><h2>Before it is done</h2>
+<ul class="check"><li>Looked at in dark and light, on a phone, a tablet and a computer</li><li>Nothing scrolls sideways, nothing is cut off</li><li>Every number is written 1.234,5</li><li>Works with the keyboard alone, and with touch</li><li>The light and dark switch changes everything, charts included</li><li>Next to the home page, it is clearly the same site</li><li>One thing removed that was not needed</li></ul></section>
+</main>
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
+<script>
+const swatch=(name,label,use,a,b)=>{const pair=lab.el('i','');for(const c of b?[a,b]:[a]){const s=lab.el('span','');s.style.background=c;if(!b)s.style.gridColumn='1/-1';pair.append(s)}
+  return lab.el('div','swatch',pair,lab.el('div','',lab.el('b','',label),lab.el('code','','--'+name),lab.el('code','',b?a+' and '+b:a),lab.el('span','quiet',use)))};
+const fill=(id,rows)=>document.getElementById(id).append(...rows.map(r=>swatch(...r)));
+fill('s1',[
+['page','Page','Background','#141412','#FAF7F0'],['band','Band','A lighter section','#1F1E1C','#F1ECE0'],['card','Card','A card on a band','#282724','#FFFDF8'],['line','Line','Dividers, grid lines','#3B3A36','#DCD5C6'],
+['ink','Ink','Headlines, figures','#FAF8F2','#1C1B17'],['quiet','Quiet','Secondary text','#A19E94','#67635A'],['shade','Shade','Outlines, icon fill','#8F8C83','#CFC8B8'],['button','Button','Main button','#FAF8F2','#1C1B17'],['on-button','On button','Text on it','#1A1916','#FAF7F0'],['button-2','Button 2','Second button, hover','#2D2C29','#ECE6D8']]);
+fill('s2',[['leaf','Leaf','Green marks and lines','#A9C48A','#6F9550'],['clay','Clay','Orange marks and lines','#E08A5E','#C55A2C'],['leaf-text','Leaf text','Green words','#B9D29C','#47692F'],['clay-text','Clay text','Orange words','#EDA27B','#A8431A'],['mute','Mute','Less important marks','#6C6A62','#948B78']]);
+fill('s3',[['leaf-panel','Leaf panel','One large green area','#A9C48A'],['clay-panel','Clay panel','One large orange area','#E08A5E'],['on-panel','On panel','Text on both panels','#1D211A'],['window','Window','White window','#FFFDF8'],['right','Right','Correct answer','#2C7A3F'],['wrong','Wrong','Incorrect answer','#C3261B']]);
+document.getElementById('corners').append(...[['26 to 38 px','Picture cards and panels',38],['22 px','Menu cards, code',22],['18 px','White windows',18],['12 px','Buttons, 14 px for small pictures',12]].map(([a,b,r])=>{const s=lab.el('div','shape fig',a);s.style.borderRadius=r+'px';return lab.el('div','',s,lab.el('p','quiet',b))}));
+document.querySelectorAll('#corners p').forEach(p=>p.style.marginTop='12px');
+</script>
+</body>
+</html>
