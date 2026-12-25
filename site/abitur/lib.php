@@ -1,7 +1,7 @@
 <?php
 // The coaching desk: storage, sign-in, uploads and email. The pages are in index.php.
-// Nothing private is in this repository. Everything that people enter is kept next to the
-// website's folder on the server, where no web address reaches it (see README.md).
+// Nothing private is in this repository. Everything that people enter is kept encrypted on the
+// server only (see Storage below and README.md).
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
@@ -28,30 +28,82 @@ date_default_timezone_set('Europe/Berlin');
 /** A mistake the person can fix. Its message is shown on the page. */
 class Problem extends Exception {}
 
-/** The server does not let the desk keep its files. Its message names no folders, so it can be shown. */
-class StoreProblem extends RuntimeException {}
+// ---------- Storage ----------
+// The hosting lets PHP write only inside the website's folder, so the data is in private/ next to this
+// file. Three things keep it private: only the owner's account may read the files, not the web server
+// itself; each one is a PHP file that stops at once when its address is opened; and the content is encrypted.
 
-// ---------- Storage: one JSON file per ticket, outside the website's folder ----------
+const GUARD = "<?php http_response_code(404); __halt_compiler();\n";
 
-function store(string $path = ''): string
+/** The path of a stored file. The first call creates the folders and the encryption key. */
+function store(string $path): string
 {
-    static $dir = null;
-    $dir ??= findStore();
-    return $dir . $path;
+    return vault()['dir'] . $path . '.php';
 }
 
-/** The private folder: next to the website's folder, or one level higher if the server does not allow that. */
-function findStore(): string
+function vault(): array
 {
-    $root = realpath($_SERVER['DOCUMENT_ROOT']);
-    $site = basename(dirname($root)) . '-' . basename($root);
-    $places = [dirname($root) . '/abitur-private-' . basename($root), dirname($root, 2) . "/abitur-private-$site"];
-    foreach ($places as $dir) if (@is_dir("$dir/files")) return $dir;
-    foreach ($places as $dir) {
-        if ((@is_dir($dir) || @mkdir($dir, 0700)) && (@is_dir("$dir/tickets") || @mkdir("$dir/tickets", 0700)) && @mkdir("$dir/files", 0700)) return $dir;
+    static $vault = null;
+    if ($vault) return $vault;
+    $base = __DIR__ . '/private';
+    if (!is_file("$base/key.php")) {
+        if (!is_dir($base) && !@mkdir($base, 0700) && !is_dir($base)) throw new RuntimeException('The private folder cannot be created');
+        $lock = fopen("$base/lock.php", 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock the private folder');
+        clearstatcache();
+        if (!is_file("$base/key.php")) {
+            $name = bin2hex(random_bytes(12));
+            foreach (['', '/tickets', '/files'] as $sub) if (!mkdir("$base/$name$sub", 0700)) throw new RuntimeException('The private folder cannot be filled');
+            file_put_contents("$base/.htaccess", "Require all denied\n");
+            write("$base/key.php", "<?php return ['name' => '$name', 'key' => '" . bin2hex(random_bytes(32)) . "'];\n");
+        }
+        fclose($lock);
     }
-    $can = array_map(fn($dir) => @is_writable(dirname($dir)) ? 'yes' : 'no', $places);
-    throw new StoreProblem('No private folder possible (next to the website: ' . $can[0] . ', one level higher: ' . $can[1] . ', limited to certain folders: ' . (ini_get('open_basedir') ? 'yes' : 'no') . ')');
+    $made = require "$base/key.php";
+    return $vault = ['dir' => "$base/{$made['name']}", 'key' => hex2bin($made['key'])];
+}
+
+/** Writes a file in one step, so that nobody ever reads half of it. */
+function write(string $file, string $content): void
+{
+    $new = $file . '.' . bin2hex(random_bytes(4)) . '.new.php';
+    $old = umask(0077);
+    $ok = file_put_contents($new, $content) === strlen($content) && rename($new, $file);
+    umask($old);
+    if (!$ok) { @unlink($new); throw new RuntimeException('Could not save ' . basename($file)); }
+}
+
+/** Encrypts and keeps something. Its place is part of the seal, so files cannot be swapped. */
+function keep(string $path, string $content): void
+{
+    $iv = random_bytes(12);
+    $sealed = openssl_encrypt($content, 'aes-256-gcm', vault()['key'], OPENSSL_RAW_DATA, $iv, $tag, $path);
+    if ($sealed === false) throw new RuntimeException('Could not encrypt ' . $path);
+    write(store($path), GUARD . $iv . $tag . $sealed);
+}
+
+function reveal(string $path): ?string
+{
+    if (!is_file(store($path))) return null;
+    $raw = (string) file_get_contents(store($path));
+    $at = strlen(GUARD);
+    $content = openssl_decrypt(substr($raw, $at + 28), 'aes-256-gcm', vault()['key'], OPENSSL_RAW_DATA, substr($raw, $at, 12), substr($raw, $at + 12, 16), $path);
+    if ($content === false) throw new RuntimeException('Unreadable file: ' . $path);
+    return $content;
+}
+
+function load(string $path): ?array
+{
+    $text = reveal($path);
+    if ($text === null) return null;
+    $data = json_decode($text, true);
+    if (!is_array($data)) throw new RuntimeException('Unreadable file: ' . $path);
+    return $data;
+}
+
+function save(string $path, array $data): void
+{
+    keep($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
 }
 
 /** A form tells how many entries its page showed. More than that means something new arrived meanwhile. */
@@ -65,25 +117,6 @@ function checkSeen(array $t): void
     if (outdated($t)) throw new Problem(tr('Hier ist gerade etwas Neues dazugekommen. Lies es bitte zuerst.', 'Something new just arrived here. Please read it first.'));
 }
 
-function load(string $path): ?array
-{
-    $file = store($path);
-    if (!is_file($file)) return null;
-    $data = json_decode((string) file_get_contents($file), true);
-    if (!is_array($data)) throw new RuntimeException('Unreadable file: ' . $path);
-    return $data;
-}
-
-function save(string $path, array $data): void
-{
-    $file = store($path);
-    $new = $file . '.new';
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
-    if (file_put_contents($new, $json) !== strlen($json) || !chmod($new, 0600) || !rename($new, $file)) {
-        throw new RuntimeException('Could not save ' . $path);
-    }
-}
-
 /** Runs one change at a time, so that two requests never overwrite each other. */
 function locked(callable $change)
 {
@@ -92,9 +125,9 @@ function locked(callable $change)
     try { return $change(); } finally { flock($lock, LOCK_UN); fclose($lock); }
 }
 
-function config(): ?array { return load('/config.json'); }
+function config(): ?array { return load('/config'); }
 
-function ticket(int $id): ?array { return $id > 0 ? load("/tickets/$id.json") : null; }
+function ticket(int $id): ?array { return $id > 0 ? load("/tickets/$id") : null; }
 
 /** Changes a saved ticket and returns it. */
 function change(int $id, callable $edit): array
@@ -103,7 +136,7 @@ function change(int $id, callable $edit): array
         $t = ticket($id);
         if (!$t) throw new Problem(tr('Diese Frage gibt es nicht mehr.', 'This question no longer exists.'));
         $t = $edit($t);
-        save("/tickets/$id.json", $t);
+        save("/tickets/$id", $t);
         return $t;
     });
 }
@@ -112,9 +145,9 @@ function change(int $id, callable $edit): array
 function tickets(): array
 {
     $all = [];
-    foreach (glob(store('/tickets/*.json')) ?: [] as $file) {
+    foreach (glob(store('/tickets/*')) ?: [] as $file) {
         // One damaged file must not hide all the others
-        try { $t = load('/tickets/' . basename($file)); } catch (RuntimeException $error) { error_log('abitur: ' . $error->getMessage()); $t = null; }
+        try { $t = load('/tickets/' . basename($file, '.php')); } catch (RuntimeException $error) { error_log('abitur: ' . $error->getMessage()); $t = null; }
         if ($t) $all[] = $t;
     }
     usort($all, fn($a, $b) => [$a['due'], $a['id']] <=> [$b['due'], $b['id']]);
@@ -125,10 +158,10 @@ function create(array $t): array
 {
     return locked(function () use ($t) {
         // The number is never used twice, even after a ticket is deleted
-        $last = (load('/counter.json') ?? ['last' => 0])['last'] + 1;
-        save('/counter.json', ['last' => $last]);
+        $last = (load('/counter') ?? ['last' => 0])['last'] + 1;
+        save('/counter', ['last' => $last]);
         $t = ['id' => $last] + $t;
-        save("/tickets/$last.json", $t);
+        save("/tickets/$last", $t);
         return $t;
     });
 }
@@ -140,7 +173,7 @@ function remove(int $id): void
         if (!$t) return;
         checkSeen($t);
         foreach ($t['entries'] as $entry) discard($entry['files']);
-        unlink(store("/tickets/$id.json"));
+        unlink(store("/tickets/$id"));
     });
 }
 
@@ -194,19 +227,19 @@ function checkCode(array $config, string $code): string
     $who = visitor($config);
     // Counted before the check, so that many guesses at the same moment do not slip through
     locked(function () use ($who) {
-        $tries = array_filter(load('/tries.json') ?? [], fn($t) => $t['since'] > time() - 900);
+        $tries = array_filter(load('/tries') ?? [], fn($t) => $t['since'] > time() - 900);
         $mine = $tries[$who] ?? ['since' => time(), 'count' => 0];
         if ($mine['count'] >= 8) throw new Problem('Zu viele Versuche. Bitte warte 15 Minuten. / Too many tries. Please wait 15 minutes.');
         $mine['count']++;
-        save('/tries.json', [$who => $mine] + $tries);
+        save('/tries', [$who => $mine] + $tries);
     });
     foreach (['student', 'coach'] as $role) {
         if (password_verify($code, $config[$role . '_code'])) {
             // A right code does not count as a try. Earlier wrong ones stay, so that one code cannot be used to guess the other
             locked(function () use ($who) {
-                $tries = load('/tries.json') ?? [];
+                $tries = load('/tries') ?? [];
                 if (isset($tries[$who])) $tries[$who]['count']--;
-                save('/tries.json', $tries);
+                save('/tries', $tries);
             });
             return $role;
         }
@@ -290,8 +323,7 @@ function uploads(): array
     $kept = [];
     foreach ($found as $f) {
         $key = bin2hex(random_bytes(12));
-        if (!move_uploaded_file($f['tmp'], store("/files/$key"))) throw new RuntimeException('Could not keep an upload');
-        chmod(store("/files/$key"), 0600);
+        keep("/files/$key", (string) file_get_contents($f['tmp']));
         $kept[] = ['key' => $key, 'name' => $f['name'], 'ext' => $f['ext'], 'size' => $f['size']];
     }
     return $kept;
@@ -301,13 +333,13 @@ function uploads(): array
 function download(array $ticket, string $key): void
 {
     foreach ($ticket['entries'] as $entry) foreach ($entry['files'] as $f) {
-        if ($f['key'] !== $key || !is_file(store("/files/$key"))) continue;
+        if ($f['key'] !== $key || ($content = reveal("/files/$key")) === null) continue;
         header_remove('Content-Security-Policy');   // it would stop the browser's own PDF viewer
         header('Content-Type: ' . TYPES[$f['ext']]);
-        header('Content-Length: ' . filesize(store("/files/$key")));
+        header('Content-Length: ' . strlen($content));
         header('Content-Disposition: ' . (in_array($f['ext'], INLINE, true) ? 'inline' : 'attachment') . fileName($f['name']));
         while (ob_get_level()) ob_end_clean();
-        readfile(store("/files/$key"));
+        echo $content;
         exit;
     }
 }
@@ -329,7 +361,7 @@ function send(array $config, string $to, string $subject, string $body, array $f
         . chunk_split(base64_encode(str_replace("\n", "\r\n", $body)));
     foreach ($files as $f) {
         $message .= "--$part\r\nContent-Type: " . TYPES[$f['ext']] . "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\""
-            . str_replace("\r\n ", '', mb_encode_mimeheader(str_replace('"', "'", $f['name']), 'UTF-8', 'B', "\r\n")) . "\"\r\n\r\n" . chunk_split(base64_encode((string) file_get_contents(store('/files/' . $f['key']))));
+            . str_replace("\r\n ", '', mb_encode_mimeheader(str_replace('"', "'", $f['name']), 'UTF-8', 'B', "\r\n")) . "\"\r\n\r\n" . chunk_split(base64_encode((string) reveal('/files/' . $f['key'])));
     }
     $headers = "From: Lernhilfe <$from>\r\nMIME-Version: 1.0\r\nAuto-Submitted: auto-generated\r\nContent-Type: multipart/mixed; boundary=\"$part\"";
     $subject = mb_encode_mimeheader(preg_replace('/\s+/u', ' ', $subject), 'UTF-8', 'B', "\r\n", 9);
