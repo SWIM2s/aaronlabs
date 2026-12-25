@@ -12,7 +12,7 @@ This is the design guideline for everything on aaronlab.de. It is written so tha
 6. A visitor must understand everything at first sight. If a chart or shape needs explaining, replace it.
 7. Numbers are written 1.234,5. Times are written 26:46 or 1:00:42.
 8. The reference for how it all comes together is the home page, `site/index.html`.
-9. Section 12 shows right and wrong code side by side, and section 13 is a complete page to start from.
+9. Section 12 shows right and wrong code side by side, and section 13 is a complete page to start from. Section 15 holds the logo.
 
 The illustrated version of this guideline, for people, is `site/brand/index.html`. When a rule changes, change both.
 
@@ -120,10 +120,10 @@ Every page starts like this:
 <title>Aaron's chess</title>
 <meta name="description" content="One plain sentence about the page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
-<script src="/assets/brand.js?v=2"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=3">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<script src="/assets/brand.js?v=3"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=4">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -297,10 +297,10 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <title>Example | Aaron's lab</title>
 <meta name="description" content="One plain sentence about the page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
-<script src="/assets/brand.js?v=2"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=3">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<script src="/assets/brand.js?v=3"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=4">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .chart{width:100%;height:auto;overflow:visible}
@@ -363,3 +363,32 @@ Give this to an agent together with the task:
 > Read `CLAUDE.md` and `BRAND.md` completely before you design anything. Open the home page in a browser, in the dark and the light look, and keep it open as your reference. Start from the complete page in section 13. Use the shared files, never a copy. Do not add a colour, font, component or effect that `BRAND.md` does not name. Compare your screenshots with the home page at 360, 820 and 1440 px, go through the checklist in section 11, and remove one thing before you show it.
 
 If a task needs something this document does not cover, take the calmest solution that uses the existing parts, and tell Aaron what you added so that the rule can be written down here.
+
+## 15. The logo
+
+A letter A for Aaron and aaronlab. Its top is the bend of a running track, and the green shape inside is the second lane. Aaron chose it on 25 December 2026.
+
+It is always these two lines, on a field of 100 by 100:
+
+```html
+<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 88L31 34C38 9 62 9 69 34L87 88" stroke="#FAF8F2" stroke-width="13"/>
+  <path d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88" stroke="#A9C48A" stroke-width="10"/>
+</svg>
+```
+
+| Where | Outer line | Inner lane |
+| --- | --- | --- |
+| On dark | `#FAF8F2` (`--ink`) | `#A9C48A` (`--leaf`) |
+| On light | `#1C1B17` (`--ink`) | `#6F9550` (`--leaf`) |
+| On a green or clay panel, or printed in one colour | `#1D211A` (`--on-panel`) | The same colour as the outer line |
+
+- **On a page**, `lab.header()` draws it. Never paste it into a page. Its shape is stored once, in `brand.js`.
+- **With the name:** the logo stands left of "aaronlab", in lower case, Source Serif, weight 560, spacing -0.025em. The logo is 30 px wide beside 1.6rem text, 27 px on a phone. The gap is 9 to 12 px.
+- **On its own:** as the browser icon (`site/assets/icon.svg`) and the phone icon (`site/assets/icon-180.png`). There it always sits on `#141412`, in the dark colours, in both looks.
+- **Space around it:** at least a quarter of its width on every side.
+- **Smallest size:** 16 px. In a square icon, the logo fills 76% of the tile for browsers and 64% for phones and app icons.
+
+Don't change the two line widths, stretch, tilt or outline it, add a dot, a shadow or a gradient, swap the two colours, use clay in it, or put it on a busy picture. Don't write the name in capitals or as "AaronLab".
+
+When the logo files change, raise `?v=` on the icon links of every page.

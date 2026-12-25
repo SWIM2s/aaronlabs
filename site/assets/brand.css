@@ -40,9 +40,9 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 .bar{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line)}
 .bar>.wrap{display:flex;align-items:center;gap:clamp(18px,2.6vw,38px);height:84px}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-height:44px;font:560 1.6rem/1 "Source Serif",Georgia,serif;font-variation-settings:"opsz" 20;letter-spacing:-.025em;text-decoration:none}
-.mark{display:grid;grid-template-columns:1fr 1fr;gap:3.5px;width:27px;aspect-ratio:1;transform:rotate(-8deg)}
-.mark i{border-radius:26%;background:currentColor}
-.mark i:last-child{background:var(--leaf)}
+/* The logo. Its shape is in brand.js, its rules in BRAND.md */
+.mark{width:30px;fill:none;stroke:currentColor;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.mark .lane{stroke:var(--leaf);stroke-width:10}
 .open{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 18px;border:1px solid var(--shade);border-radius:12px;background:none;color:var(--ink);font:500 1.06rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
 .open svg{width:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:rotate .45s cubic-bezier(.2,.8,.2,1)}
 .open[aria-expanded=true]{background:var(--button-2)}
@@ -139,7 +139,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-o
 }
 @media(max-width:640px){
   body{font-size:1.06rem}
-  .bar>.wrap{height:70px}.bar>.wrap{gap:10px}.brand{gap:9px;font-size:1.38rem}.mark{width:24px}
+  .bar>.wrap{height:70px}.bar>.wrap{gap:10px}.brand{gap:9px;font-size:1.38rem}.mark{width:27px}
   .open{min-height:46px;padding:0 15px;font-size:1.02rem}
   /* One round button that shows the look you can switch to */
   .switch{padding:0}.switch button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;color:var(--ink)}
