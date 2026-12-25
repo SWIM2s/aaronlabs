@@ -101,6 +101,8 @@ const setup=(id,H)=>{const s=$(id),W=s.clientWidth;s.setAttribute('height',H);s.
 const range=(a,b,step)=>{const o=[];for(let v=a;v<=b;v+=step)o.push(v);return o};
 
 function start(data){
+// Numbers on the page are written the European way: 1.234,5
+const num=(v,digits=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 // Each row in data.json: month, kilometres, moving time in seconds, fastest 5 km in seconds (or null)
 const runs=data.runs.map(([d,km,s,k5])=>({d:String(d),km:+km,s:+s,k5:k5?+k5:null,p:s/km}));
 // Only the month is known, so runs are spread evenly across it in order
@@ -127,14 +129,14 @@ if(share>=.35){$('h2m').textContent='Two busy months stand out';$('p2m').textCon
 $('p2m').textContent+=`I ran in ${active} of these ${months.length} months.`;
 const lo=Math.floor(Math.min(...last.map(r=>r.km))),hi=Math.ceil(Math.max(...last.map(r=>r.km)));
 if(hi<far.km*.6)$('h2p').textContent="Lately, I've stuck to short runs";
-$('p2p').textContent=`My last ${word(last.length)} runs were all between ${lo} and ${hi} km. My longest was ${far.km.toFixed(1)} km, at ${mmss(far.p)} per km.`;
+$('p2p').textContent=`My last ${word(last.length)} runs were all between ${lo} and ${hi} km. My longest was ${num(far.km,1)} km, at ${mmss(far.p)} per km.`;
 const yr=runs.at(-1).d.slice(0,4),pace=y=>{const q=runs.filter(r=>r.d.startsWith(y));return q.length?mmss(sum(q,r=>r.s)/sum(q,r=>r.km)):''},was=pace(String(yr-1)),miss=data.best10k-3599;
-const facts=[['Total distance',Math.round(total)+' km',`${runs.length} runs since ${month(runs[0].d,L)}`],['Average pace in '+yr,pace(yr)+' /km',was?`${was} in ${yr-1}`:''],['Longest run',far.km.toFixed(1)+' km',month(far.d,L)]];
+const facts=[['Total distance',num(total)+' km',`${runs.length} runs since ${month(runs[0].d,L)}`],['Average pace in '+yr,pace(yr)+' /km',was?`${was} in ${yr-1}`:''],['Longest run',num(far.km,1)+' km',month(far.d,L)]];
 if(data.best10k)facts.push(['Best 10K',hms(data.best10k),miss>120?mmss(miss)+' from breaking an hour':miss>0?miss+(miss===1?' second':' seconds')+' from breaking an hour':'Under an hour']);
 const el=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;return n};
 $('facts').replaceChildren(...facts.map(([k,v,n])=>{const d=document.createElement('div');d.append(el('dt',k),el('dd',v,'n'),el('dd',n));return d}));
 $('sum').textContent=`See all ${runs.length} runs`;$('upd').textContent=', last updated '+(+data.updated.split('-')[2])+' '+month(data.updated,L);
-$('rows').replaceChildren(...[...runs].reverse().map(r=>{const t=document.createElement('tr');t.append(...[month(r.d),r.km.toFixed(1)+' km',mmss(r.p),r.k5?mmss(r.k5):''].map(x=>el('td',x)));return t}));
+$('rows').replaceChildren(...[...runs].reverse().map(r=>{const t=document.createElement('tr');t.append(...[month(r.d),num(r.km,1)+' km',mmss(r.p),r.k5?mmss(r.k5):''].map(x=>el('td',x)));return t}));
 
 function draw5(){const H=innerWidth<800?270:320,[s,W]=setup('c5',H),X=44,R=W-26,T=16,B=H-34,v0=Math.floor(z.k5/120)*120,v1=Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60;
   const f0=five[0].d.split('-'),t0=ms(+f0[0],f0[1]-1),t1=ms(uy,um),x=t=>X+(t-t0)/(t1-t0)*(R-X),y=v=>T+(v-v0)/(v1-v0)*(B-T);let o='';
@@ -146,23 +148,23 @@ function draw5(){const H=innerWidth<800?270:320,[s,W]=setup('c5',H),X=44,R=W-26,
   five.forEach(r=>o+=dot(x(r.t),y(r.k5),r.pb?'var(--accent)':'var(--quiet)',r.pb?6:5));
   o+=`<text class="b" x="${x(a.t)}" y="${y(a.k5)+22}" text-anchor="middle">${mmss(a.k5)}</text>`;
   if(z!==a)o+=`<text class="b" x="${x(z.t)-10}" y="${y(z.k5)+22}" text-anchor="end">${mmss(z.k5)}</text>`;
-  s.innerHTML=o;wire(s,i=>{const r=five[i];return[mmss(r.k5)+' for 5 km',month(r.d,L)+(r.pb?', new personal best':''),'Within a '+r.km.toFixed(1)+' km run']})}
+  s.innerHTML=o;wire(s,i=>{const r=five[i];return[mmss(r.k5)+' for 5 km',month(r.d,L)+(r.pb?', new personal best':''),'Within a '+num(r.km,1)+' km run']})}
 
 function drawM(){const H=260,[s,W]=setup('cm',H),X=34,R=W,T=22,B=H-44,bw=(R-X)/months.length,w=Math.max(2,Math.min(24,bw-3)),mx=Math.ceil(Math.max(...months.map(q=>q.km))/20)*20,y=v=>B-v/mx*(B-T),every=Math.ceil(months.length/8);let o='';
   range(0,mx,mx>100?40:20).forEach(v=>o+=`<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
   months.forEach((q,i)=>{const x=X+bw*i+(bw-w)/2,h=B-y(q.km),c=Math.min(4,h,w/2);
     o+=`<g class="bar">${q.km?`<path class="m" fill="var(--accent)" d="M${x} ${B}V${B-h+c}q0 ${-c} ${c} ${-c}h${w-2*c}q${c} 0 ${c} ${c}V${B}z"/>`:''}<rect class="hit" x="${X+bw*i}" y="${T}" width="${bw}" height="${B-T}"/></g>`;
-    if(big.includes(q)&&share>=.35)o+=`<text class="b" x="${x+w/2}" y="${y(q.km)-7}" text-anchor="middle">${Math.round(q.km)}</text>`;
+    if(big.includes(q)&&share>=.35)o+=`<text class="b" x="${x+w/2}" y="${y(q.km)-7}" text-anchor="middle">${num(q.km)}</text>`;
     if(i%every===every-1)o+=`<text x="${x+w/2}" y="${B+18}" text-anchor="middle">${M[q.m]}</text>`;
     if((!i&&q.m<9)||q.m===0)o+=`<text class="b" x="${x}" y="${B+38}">${q.y}</text>`});
-  s.innerHTML=o;wire(s,i=>{const q=months[i];return[q.km.toFixed(1)+' km',month(q.d,L),q.n===1?'1 run':q.n+' runs']})}
+  s.innerHTML=o;wire(s,i=>{const q=months[i];return[num(q.km,1)+' km',month(q.d,L),q.n===1?'1 run':q.n+' runs']})}
 
 function drawP(){const H=260,[s,W]=setup('cp',H),X=42,R=W-14,T=12,B=H-44,ps=runs.map(r=>r.p),v0=Math.min(...ps)-8,v1=Math.max(...ps)+10,k0=Math.floor(Math.min(...runs.map(r=>r.km))/3)*3,k1=Math.ceil(far.km/3)*3,x=v=>X+(v-k0)/(k1-k0)*(R-X),y=v=>T+(v-v0)/(v1-v0)*(B-T);let o='';
   range(Math.ceil(v0/30)*30,v1,30).forEach(v=>o+=`<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X-10}" y="${y(v)+4}" text-anchor="end">${mmss(v)}</text>`);
   range(k0,k1,k1-k0>24?6:3).forEach(v=>o+=`<text x="${x(v)}" y="${B+20}" text-anchor="middle">${v}</text>`);
   o+=`<text x="${(X+R)/2}" y="${H-4}" text-anchor="middle">Distance in km</text>`;
   both.forEach((r,i)=>o+=dot(x(r.km),y(r.p),i<early.length?'var(--quiet)':'var(--accent)'));
-  s.innerHTML=o;wire(s,i=>{const r=both[i];return[mmss(r.p)+' per km',r.km.toFixed(1)+' km',month(r.d,L)]})}
+  s.innerHTML=o;wire(s,i=>{const r=both[i];return[mmss(r.p)+' per km',num(r.km,1)+' km',month(r.d,L)]})}
 
 const all=()=>{draw5();drawM();drawP()};all();
 let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;hide();all()}});ro.observe(document.body);

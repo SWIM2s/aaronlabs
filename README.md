@@ -15,13 +15,20 @@ The home page is not in this repository yet, so the welcome page on the server s
 
 ## From GitHub to the website
 
-Pages: in Plesk, open **Git** for aaronlab.de and press **Jetzt Pull ausführen**. Plesk fetches the live branch into a folder that visitors cannot reach, then copies `site/` over the website's folder. Files deleted here are not deleted on the server.
+The server looks for changes every five minutes and publishes them by itself. No computer has to be on, and nobody has to press anything.
 
-Running data: a scheduled task in Plesk (**Geplante Aufgaben**) copies `site/running/data.json` from the live branch every hour, without anyone pressing anything. If the live branch is renamed, change the address in that task.
+| Branch | Goes to |
+| --- | --- |
+| Live branch, `claude/project-thread-oxq3n3` | https://aaronlab.de |
+| Preview branch, `claude/project-thread-ugilcl` | https://lab.aaronlab.de |
+
+Two scheduled tasks in Plesk (**Geplante Aufgaben**) do this. Each downloads its branch from GitHub if it changed and unpacks only `site/` over the website's folder. If a branch or the repository is renamed, change the address and the folder name in the task. Files deleted here are not deleted on the server.
+
+To undo a change, revert its commit on the branch. The server publishes the older version within about five minutes.
 
 ## How the running dashboard is updated
 
-Strava → GitHub Actions → `site/running/data.json` → hourly task in Plesk → aaronlab.de/running
+Strava → GitHub Actions → `site/running/data.json` → the server → aaronlab.de/running
 
 The [Update running data](.github/workflows/update-running.yml) workflow runs every Sunday evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
 
@@ -33,7 +40,7 @@ Strava has announced a new API address for 2027. If the workflow starts failing 
 
 ## How the chess dashboard is updated
 
-chess.com → GitHub Actions → `site/chess/data.json` → hourly task in Plesk → aaronlab.de/chess
+chess.com → GitHub Actions → `site/chess/data.json` → the server → aaronlab.de/chess
 
 The [Update chess data](.github/workflows/update-chess.yml) workflow runs every morning, or when someone presses **Run workflow**. `tools/update-chess.py` fetches new games from chess.com's public data, which needs no key, and has Stockfish check every new rapid and blitz game. The page works out its headlines, charts and advice from the data file.
 
