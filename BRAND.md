@@ -7,7 +7,7 @@ This is the design guideline for everything on aaronlab.de. It is written so tha
 1. Load the shared files `site/assets/brand.css` and `site/assets/brand.js`. Use their variables and classes. Never copy them, and never type a colour code into a page.
 2. Every page works in two looks, dark (the default) and light. Check both.
 3. Headlines are large, calm and in Source Serif. Everything else is Figtree. No other fonts.
-4. The page is near-black or cream. Green is the accent, clay orange the second. Both appear in small doses, or as one large panel.
+4. The page is near-black or cream. Green is the accent, clay orange the second. Both appear in small doses.
 5. Leave a lot of space. When in doubt, remove something.
 6. A visitor must understand everything at first sight. If a chart or shape needs explaining, replace it.
 7. Numbers are written 1.234,5. Times are written 26:46 or 1:00:42.
@@ -55,15 +55,15 @@ The same in both looks:
 
 | Variable | Code | Use it for |
 | --- | --- | --- |
-| `--leaf-panel` | `#A9C48A` | One large green panel or picture card |
-| `--clay-panel` | `#E08A5E` | One large clay panel or picture card |
+| `--leaf-panel` | `#A9C48A` | A single highlight, or the logo on green. Not a background for charts or figures |
+| `--clay-panel` | `#E08A5E` | A single highlight. Not a background for charts or figures |
 | `--on-panel` | `#1D211A` | Text and lines on both panels |
-| `--window` / `--on-window` | `#FFFDF8` / `#1C1B17` | The white window on a panel |
+| `--window` / `--on-window` | `#FFFDF8` / `#1C1B17` | Old, together with `.window`. Not for new work |
 | `--right` / `--wrong` | `#2C7A3F` / `#C3261B` | Correct and incorrect answers only, with white text |
 
-**How much of each.** About 90% of a screen is page, band, ink and quiet. About 10% is colour: pictures, one or two panels, chart marks. Green comes first; clay joins when a second thing needs its own colour.
+**How much of each.** About 90% of a screen is page, band, ink and quiet. About 10% is colour: pictures and chart marks. Green comes first; clay joins when a second thing needs its own colour.
 
-**Projects have a home colour.** Running is green (`--leaf`). Chess is clay (`--clay`). Keep that pairing in panels and in the main line of each project's charts.
+**Projects have a home colour.** Running is green (`--leaf`). Chess is clay (`--clay`). Keep that pairing in the main line of each project's charts.
 
 Do:
 - Put accent colour on data and on pictures.
@@ -101,10 +101,10 @@ Don't use capitals for whole words, italics or bold inside headlines, a small la
 - **Page width:** `.wrap` is at most 1400 px, with a margin of 20 px on a phone, growing to 64 px.
 - **Between sections:** `clamp(80px, 9vw, 136px)`. **Inside a band:** `clamp(84px, 11vw, 176px)` above and below.
 - **Between a headline and its text:** 14 to 24 px. **Between text and its button:** 24 to 28 px.
-- **Corners:** the larger the thing, the rounder it is. Picture cards and panels `clamp(26px, 2.6vw, 38px)`, menu cards 22 px, windows 18 px, pictures inside cards 14 px, buttons 12 px, bars in a chart at most 6 px.
+- **Corners:** the larger the thing, the rounder it is. Picture cards `clamp(26px, 2.6vw, 38px)`, menu cards 22 px, pictures inside cards 14 px, buttons 12 px, bars in a chart at most 6 px.
 - **Lines:** 1 px in `--line`. A line separates items in a list. It never goes around a card.
-- **Shadow:** only under a white window on a coloured panel: `0 24px 60px -24px #1d211a80`. Nothing else casts a shadow.
-- **Alignment:** left. Only a section that is one headline above one panel is centred.
+- **Shadow:** none. Space and a thin line separate things.
+- **Alignment:** left.
 
 **Widths to design for:** 360, 375, 820, 1280 and 1440 px. The page changes at 640 px (phone) and 1020 px (tablet). Nothing ever scrolls sideways.
 
@@ -136,7 +136,7 @@ Every page starts like this:
 
 `brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
 
-**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and under "What I'm working on" on the home page.
+**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
 
 What `brand.js` offers a page:
 
@@ -162,8 +162,7 @@ What `brand.js` offers a page:
 | `.band` | A lighter section across the full width |
 | `.two` | Two columns inside a section, with the space above and below. Use it as `.wrap.two` in a `.band` |
 | `.tabs` with `role="tablist"` | Choose between two to four views |
-| `.stage.leaf`, `.stage.clay` | A large coloured panel |
-| `.window` | A white window on a panel. It always uses the light colours, in both looks |
+| `.stage`, `.window` | Old: a coloured panel with a white window. Do not use them in new work. Only the running page still does |
 | `.tip` | The small box with the exact value of a chart mark |
 | `.pic` with `.photo` | A picture card with a figure at the bottom left |
 | `.icon` | A drawn icon, 104 px, line 2,6, one quiet fill |
@@ -174,12 +173,12 @@ What `brand.js` offers a page:
   <a class="button soft" href="/chess/">See my chess</a>
 </div>
 
-<div class="stage clay">
-  <div class="window">
-    <dl><div><dt>Rapid rating</dt><dd class="fig">963</dd></div></dl>
-  </div>
-</div>
+<section class="wrap" aria-label="Key figures">
+  <dl class="facts"><div><dt>Rapid rating</dt><dd class="fig">963</dd></div></dl>
+</section>
 ```
+
+**Charts and figures sit straight on the page**, in both looks: no coloured panel, no white window, no box, no picture beside a single figure. Aaron rejected the orange panel behind the chess chart on 25 December 2026 and asked for something sleeker. `.facts` is styled as in section 13.
 
 ### Shape of a dashboard page
 
@@ -189,7 +188,7 @@ What `brand.js` offers a page:
 4. **Sections of two columns:** headline and one sentence at the left, chart or list at the right. On a phone they stack.
 5. **Details last**, closed until someone opens them: tables, notes on the data.
 
-Use one `.band` or one `.stage` to mark the most important section, not several.
+Use one `.band` to mark the most important section, not several.
 
 ## 6. Charts
 
@@ -208,6 +207,7 @@ Use one `.band` or one `.stage` to mark the most important section, not several.
 
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, matte grass green and clay red. The two project pictures are a pair: running is a clay track on grass, chess is a clay board with a green diagonal, the path a bishop runs. Nothing is glossy.
 - Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). Save them as variables in `brand.css`, like `--track`.
+- **One big picture per page.** On the home page that is the gate. Aaron found three large project pictures below it too colourful and scattered, so the projects are a calm list: name, one sentence, a small drawing of the last twelve months in grey with only the newest mark in the project's colour. Do not bring picture tiles back there.
 - **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
 - Rendered pictures: no stock photos, no real people, no text inside pictures, no pictures of other brands' products.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
@@ -305,6 +305,9 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <link rel="stylesheet" href="/assets/brand.css?v=6">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
+.facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}
+.facts dt{color:var(--quiet);font-size:1rem}
+.facts dd{font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.1}
 .chart{width:100%;height:auto;overflow:visible}
 .chart text{fill:var(--quiet);font:400 14px Figtree,sans-serif}
 .chart .best{fill:var(--ink)}
@@ -319,10 +322,10 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
   </section>
 
   <div class="wrap">
-    <div class="stage leaf"><div class="window"><dl>
+    <dl class="facts">
       <div><dt>First figure</dt><dd class="fig" id="first"></dd></div>
       <div><dt>Second figure</dt><dd class="fig" id="second"></dd></div>
-    </dl></div></div>
+    </dl>
   </div>
 
   <section class="band"><div class="wrap two">

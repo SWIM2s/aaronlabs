@@ -3,7 +3,7 @@
 // In <body>:   <header class="bar"></header><script>lab.header()</script>
 
 // The projects. A new one needs one entry here: it then shows up in the menu and on the home page.
-// photo: a picture variable from brand.css. number: a function that returns the live figure for the menu.
+// photo: a picture variable from brand.css, for the menu. number: a function that returns the live figure for the menu.
 // photo, number and label can be left out.
 const lab={
   projects:[
