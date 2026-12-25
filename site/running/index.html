@@ -19,12 +19,12 @@
 <style>
 /* Only what this page adds to the shared look */
 :root{--under:var(--band)}
-.window{--under:var(--page)}
-.window dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:24px 32px}
-.window dd+dd{margin-top:6px;color:var(--quiet);font-size:1rem;line-height:1.35}
+/* Key figures, straight on the page */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:36px clamp(20px,3vw,44px);margin-top:clamp(40px,4.6vw,68px)}
+.facts dt,.facts dd{color:var(--quiet);font-size:1rem;line-height:1.45}
+.facts .fig{margin:4px 0 6px;color:var(--ink);font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.1}
 .label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 28px;font-size:1rem}
 .label b{font-weight:500}
-.window .label{margin-top:clamp(30px,3.6vw,52px);padding-top:clamp(22px,2.4vw,32px);border-top:1px solid var(--line)}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--quiet)}
 .key i{display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%;background:var(--mute)}
 .key i.on{background:var(--leaf)}
@@ -50,8 +50,8 @@ th,td{padding:13px 0;border-top:1px solid var(--line);text-align:right}
 th{color:var(--quiet);font-weight:400}
 th:first-child,td:first-child{text-align:left}
 .note{max-width:78ch;margin-top:26px;font-size:1rem}
-@media(max-width:1020px){.split{grid-template-columns:1fr}.window dl{grid-template-columns:1fr 1fr;justify-content:stretch}}
-@media(max-width:640px){.plot text{font-size:14px}.window dd{font-size:1.75rem}.window dd+dd{font-size:.95rem}table{font-size:1rem}}
+@media(max-width:1020px){.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.plot text{font-size:14px}.facts{gap:28px 20px}table{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){summary svg{transition:none}}
 </style>
 </head>
@@ -64,15 +64,10 @@ th:first-child,td:first-child{text-align:left}
   <p class="quiet" id="p1">Loading my runs.</p>
 </section>
 
-<section class="wrap" aria-label="My best times">
-  <div class="stage leaf">
-    <svg class="rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M1100 40H330a210 210 0 0 0 0 420h770M1100-20H330a270 270 0 0 0 0 540h770M1100-80H330a330 330 0 0 0 0 660h770"/></svg>
-    <div class="window">
-      <dl id="facts"></dl>
-      <div class="label"><b>Fastest 5 km inside each run, in minutes</b><span class="key"><span><i class="on"></i>New best</span><span><i></i>Other runs</span></span></div>
-      <svg class="plot" id="c5" role="group" aria-label="Fastest 5 km inside each run"></svg>
-    </div>
-  </div>
+<section class="wrap page" aria-label="My best times">
+  <div class="label"><b>Fastest 5 km inside each run, in minutes</b><span class="key"><span><i class="on"></i>New best</span><span><i></i>Other runs</span></span></div>
+  <svg class="plot" id="c5" role="group" aria-label="Fastest 5 km inside each run"></svg>
+  <dl class="facts" id="facts"></dl>
 </section>
 
 <section class="band"><div class="wrap split">
@@ -107,8 +102,6 @@ const sum=(a,f)=>a.reduce((q,r)=>q+f(r),0);
 const tip=$('tip');
 const show=(e,head,lines)=>{const r=e.currentTarget.getBoundingClientRect();tip.replaceChildren();const b=document.createElement('b');b.textContent=head;tip.append(b);
   lines.forEach(l=>{const x=document.createElement('div');x.textContent=l;tip.append(x)});tip.hidden=false;
-  // Dark box on the white window, whatever the look of the page
-  const inside=e.currentTarget.closest('.window');tip.style.background=inside?'var(--on-window)':'';tip.style.color=inside?'var(--window)':'';
   const w=tip.offsetWidth,h=tip.offsetHeight,cx=r.left+r.width/2;
   tip.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px';tip.style.top=(r.top-h-6<8?r.bottom+6:r.top-h-6)+'px'};
 const hide=()=>tip.hidden=true;
@@ -159,7 +152,7 @@ $('facts').replaceChildren(...facts.map(([k,v,n])=>{const d=document.createEleme
 $('sum').textContent=`See all ${runs.length} runs`;
 $('rows').replaceChildren(...[...runs].reverse().map(r=>{const t=document.createElement('tr');t.append(...[month(r.d),num(r.km,1)+' km',mmss(r.p),r.k5?mmss(r.k5):''].map(x=>el('td',x)));return t}));
 
-function draw5(){const H=innerWidth<800?270:340,[s,W]=setup('c5',H),X=50,R=W-14,T=16,B=H-34,v0=Math.floor(z.k5/120)*120,v1=Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60;
+function draw5(){const H=innerWidth<800?270:400,[s,W]=setup('c5',H),X=50,R=W-14,T=16,B=H-34,v0=Math.floor(z.k5/120)*120,v1=Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60;
   const f0=five[0].d.split('-'),t0=ms(+f0[0],f0[1]-1),t1=ms(uy,um),x=t=>X+(t-t0)/(t1-t0)*(R-X),y=v=>T+(v-v0)/(v1-v0)*(B-T);let o='';
   range(v0,v1,120).forEach(v=>o+=`<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X-10}" y="${y(v)+4}" text-anchor="end">${mmss(v)}</text>`);
   const q=months.filter(k=>ms(k.y,k.m)>=t0),step=Math.ceil(q.length/(W<400?3:W<560?4:7));

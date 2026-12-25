@@ -162,7 +162,7 @@ What `brand.js` offers a page:
 | `.band` | A lighter section across the full width |
 | `.two` | Two columns inside a section, with the space above and below. Use it as `.wrap.two` in a `.band` |
 | `.tabs` with `role="tablist"` | Choose between two to four views |
-| `.stage`, `.window` | Old: a coloured panel with a white window. Do not use them in new work. Only the running page still does |
+| `.stage`, `.window` | Old: a coloured panel with a white window. No page uses them any more; do not bring them back |
 | `.tip` | The small box with the exact value of a chart mark |
 | `.pic` with `.photo` | A picture card with a figure at the bottom left |
 | `.icon` | A drawn icon, 104 px, line 2,6, one quiet fill |
