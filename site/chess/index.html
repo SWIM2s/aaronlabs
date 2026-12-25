@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/brand.js?v=4"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=6">
-<link rel="stylesheet" href="chess.css?v=4">
+<link rel="stylesheet" href="chess.css?v=5">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -40,12 +40,8 @@
   </div>
 </section>
 
-<section class="wrap show" id="show" aria-label="My rating">
-  <div class="stage clay">
-    <svg class="rings" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 125h1040M-20 250h1040M-20 375h1040M125-20v540M250-20v540M375-20v540M500-20v540M625-20v540M750-20v540M875-20v540" stroke-width="5"/></svg>
-    <div class="window"><div class="rating"><svg id="rating" role="img" tabindex="0" aria-label="Rating over time. Use the arrow keys to read single days."></svg><div id="tip" role="status" hidden></div></div></div>
-  </div>
-  <div class="pic" style="--photo:var(--chess)"><span class="photo"></span><span><span class="fig" id="best"></span><small id="bestnote"></small></span></div>
+<section class="wrap" aria-label="My rating">
+  <div class="rating"><svg id="rating" role="img" tabindex="0"></svg><div id="tip" role="status" hidden></div></div>
 </section>
 
 <section class="wrap" aria-label="Key figures"><dl class="facts" id="facts"></dl></section>
@@ -138,6 +134,6 @@
   <p>Rated games from chess.com’s public data. The free engine Stockfish checks every rapid and blitz game since January 2025. A blunder is a move that costs at least 15 percentage points of winning chance. Accuracy is my own calculation, so it differs from the number chess.com shows.</p>
   <p><a href="pieces-license.txt">Chess pieces by Colin M.L. Burnett</a></p>
 </div></footer>
-<script src="chess.js?v=5"></script>
+<script src="chess.js?v=6"></script>
 </body>
 </html>
