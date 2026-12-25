@@ -10,25 +10,30 @@
 .both .night,:root:not([data-theme=light]) .night{background-image:url(gate-night.jpg)}
 .both .day,[data-theme=light] .day{background-image:url(gate-day.jpg)}
 
-/* Projects: one large picture each */
-#projects{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px);padding-top:clamp(20px,3vw,48px)}
-#projects .pic{height:clamp(420px,46vw,660px)}
-/* Three projects: three columns; on a tablet the newest is wide, on top */
-@media(min-width:1021px){#projects:has(.pic:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}#projects:has(.pic:nth-child(3):last-child) .pic{height:clamp(420px,40vw,600px)}}
-@media(max-width:1020px){#projects .pic:first-child:nth-last-child(odd){grid-column:1/-1}}
-#projects .pic .fig{font-size:clamp(2.1rem,3.3vw,3.1rem)}
-#projects .pic small{font-size:1.125rem}
-
-/* Lately: live numbers inside plain sentences */
-.lately{display:grid;grid-template-columns:1fr 1.7fr;align-content:start;gap:clamp(26px,3vw,40px) clamp(40px,6vw,96px);min-height:420px;padding-block:clamp(96px,12vw,190px)}
-.lately h2{grid-row:span 2}
-.lately p{max-width:27ch;color:var(--quiet);font-size:clamp(1.8rem,3.5vw,3.2rem);line-height:1.22;text-wrap:pretty}
-.lately b{color:var(--ink);font-weight:500}
+/* Projects: a list, one row each. Name, sentence, the last twelve months as a small drawing */
+#projects{padding-block:clamp(56px,7vw,112px) clamp(90px,11vw,176px)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 40px;margin-bottom:clamp(28px,3.4vw,52px)}
+.top .quiet{font-size:clamp(1.1rem,1.4vw,1.3rem)}
+.rows{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--line)}
+.rows li{border-top:1px solid var(--line)}
+.row{position:relative;display:grid;grid-template-columns:1fr 1.05fr 1.05fr 28px;align-items:center;gap:clamp(28px,4vw,72px);min-height:clamp(150px,13vw,196px);padding-block:28px;text-decoration:none;isolation:isolate}
+.row::before{content:"";position:absolute;inset:-1px clamp(-32px,-2vw,-16px);z-index:-1;border-radius:22px;background:var(--band);opacity:0}
+.name{display:grid;gap:8px}
+.name .fig{font-size:clamp(2.1rem,3.3vw,3.1rem);line-height:1.05}
+.say{max-width:25ch;font-size:clamp(1.18rem,1.55vw,1.42rem);line-height:1.45}
+.say b{color:var(--ink);font-weight:500}
+.year svg{width:100%;overflow:visible}
+.year rect,.year circle{fill:var(--shade)}
+.year path{fill:none;stroke:var(--shade);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.year .ground{stroke:var(--line);stroke-width:2}
+.year .leaf{fill:var(--leaf)}.year .clay{fill:var(--clay)}
+.to svg{width:26px}
 
 @media(max-width:1020px){
   .gate{height:min(100svh - 84px,150vw)}
   .scene i{background-position:50% 100%}
-  .lately{grid-template-columns:1fr}.lately h2{grid-row:auto}
+  .row{grid-template-columns:1fr 1fr 28px;gap:16px 40px;padding-block:36px}
+  .say{grid-area:2/1}.year{grid-area:1/2/span 2/auto}.to{grid-area:1/3/span 2/auto}
   .both .night,:root:not([data-theme=light]) .night{background-image:url(gate-night-tall.jpg)}
   .both .day,[data-theme=light] .day{background-image:url(gate-day-tall.jpg)}
 }
@@ -37,9 +42,11 @@
   .gate{height:clamp(178vw,100svh - 70px,196vw)}
   .gate .wrap{padding-top:40px}
   .gate .quiet{margin:14px 0 20px}
-  #projects{grid-template-columns:1fr}
-  #projects .pic{height:400px}
+  .row{grid-template-columns:1fr 26px;gap:14px;min-height:0;padding-block:30px}
+  .say{grid-area:2/1/auto/3}.year{grid-area:3/1/auto/3;min-height:66px;margin-top:8px}.year:empty{min-height:0;margin:0}.to{grid-area:1/2}
 }
 @media(prefers-reduced-motion:no-preference){
   .scene i{transition:opacity .9s ease}
+  .row::before,.to svg{transition:opacity .2s,translate .45s cubic-bezier(.2,.8,.2,1)}
 }
+@media(hover:hover){.row:hover::before{opacity:1}.row:hover .to svg{translate:6px 0}}
