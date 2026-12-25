@@ -7,21 +7,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/lab.css?v=4">
-<link rel="stylesheet" href="assets/style-switcher.css?v=4">
-<script src="assets/style-switcher.js?v=4"></script>
+<link rel="stylesheet" href="assets/lab.css?v=5">
+<link rel="stylesheet" href="assets/style-switcher.css?v=5">
+<script src="assets/style-switcher.js?v=5"></script>
 <style>
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
 nav{display:flex;gap:clamp(16px,3vw,36px)}
 nav a{display:grid;align-items:center;min-height:44px;text-decoration:none}
 nav a:hover{text-decoration:underline}
-#dish{display:block;width:100%;cursor:crosshair;touch-action:pan-y}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:24px 0}
-#run{min-width:12.4em}
-.controls p{flex:1 1 300px;margin-left:12px;color:var(--quiet);font-size:1rem}
 #projects,#about{scroll-margin-top:24px}
 .run{display:grid;color:inherit;text-decoration:none}
-.run:hover .go{text-decoration-thickness:.16em}
+.run:hover .button{text-decoration:underline;text-underline-offset:.25em}
 .chart{position:relative;margin-right:4px}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart path{fill:none;stroke:var(--line,var(--warm));stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -31,13 +27,13 @@ nav a:hover{text-decoration:underline}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 40px;padding-block:28px 96px}
 footer a{display:inline-grid;align-items:center;min-height:44px}
 
-.hero{padding-block:clamp(56px,9vw,132px) clamp(40px,6vw,84px)}
-h1{font-size:calc(clamp(2.1rem,4.7vw,4rem))}
-.hero p{margin-top:20px;font-size:clamp(1.05rem,1.4vw,1.2rem);color:var(--quiet)}
-:is(#projects,#about){padding-top:clamp(96px,13vw,184px)}
+.hero{padding-block:clamp(72px,10.5vw,160px) clamp(72px,9vw,132px)}
+h1{font-size:clamp(2.45rem,7.4vw,6.4rem)}
+.hero p{margin-top:clamp(20px,2.4vw,34px);font-size:clamp(1.15rem,1.75vw,1.5rem);line-height:1.45;color:var(--quiet)}
+#about{padding-top:clamp(96px,12vw,168px)}
 h2{font:500 1.0625rem/1.5 var(--font);letter-spacing:0;color:var(--quiet);margin-bottom:28px}
 .run{grid-template-columns:1fr 1.5fr;gap:36px clamp(36px,7vw,104px);align-items:end;padding:clamp(28px,5.4vw,76px);border-radius:24px;background:var(--panel)}
-h3{font-size:calc(clamp(1.7rem,2.9vw,2.5rem));margin-bottom:12px}
+h3{font-size:clamp(1.7rem,2.9vw,2.5rem);margin-bottom:12px}
 .run p{margin-bottom:26px}
 .chart{padding-block:32px}
 .chart svg{height:clamp(120px,14vw,190px)}
@@ -45,7 +41,7 @@ h3{font-size:calc(clamp(1.7rem,2.9vw,2.5rem));margin-bottom:12px}
 #about p{max-width:34ch;font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.4;letter-spacing:-.015em}
 footer{margin-top:clamp(96px,13vw,184px)}
 
-@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}.controls p{flex-basis:100%;margin:8px 0 0}}
+@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -57,15 +53,8 @@ footer{margin-top:clamp(96px,13vw,184px)}
 <main>
 <section class="wrap hero">
   <h1>Hi, I'm Aaron.<br>This is my lab.</h1>
-  <p>I build small things here and leave them out for anyone to try.</p>
+  <p>I build small projects here and share them as I go.</p>
 </section>
-
-<canvas id="dish" height="360" role="img" aria-label="The name aaronlab written in square tiles, with one coloured tile at the end"></canvas>
-<div class="wrap controls">
-  <button class="button" id="run">Set the tiles running</button>
-  <button class="button quiet" id="reset">Put the name back</button>
-  <p id="note" aria-live="polite">Paint on the tiles, then set them running. They follow Conway's Game of Life: each tile lives or dies by how many neighbours it has.</p>
-</div>
 
 <section class="wrap" id="projects">
   <h2>Projects</h2>
@@ -73,7 +62,7 @@ footer{margin-top:clamp(96px,13vw,184px)}
     <div>
       <h3>Running progress</h3>
       <p class="quiet-text" id="runtext">My best 5K, from June 2025 to October 2026.</p>
-      <span class="go">Open the running dashboard</span>
+      <span class="button">See my runs</span>
     </div>
     <div class="chart"><b id="from">30:45</b><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line"/></svg><b id="to">26:46</b></div>
   </a>
@@ -96,71 +85,7 @@ footer{margin-top:clamp(96px,13vw,184px)}
 {
 const $=i=>document.getElementById(i);
 
-/* ---------- Living tiles: Conway's Game of Life, starting from the site name ---------- */
-const LETTERS={
-a:['.....','.....','.###.','....#','.####','#...#','.####'],
-r:['.....','.....','#.##.','##..#','#....','#....','#....'],
-o:['.....','.....','.###.','#...#','#...#','#...#','.###.'],
-n:['.....','.....','#.##.','##..#','#...#','#...#','#...#'],
-l:['##.','.#.','.#.','.#.','.#.','.#.','.##'],
-b:['#....','#....','#.##.','##..#','#...#','#...#','####.'],
-'.':['.','.','.','.','.','.','G']};
-const cv=$('dish'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)');
-const HINT=$('note').textContent;
-let cols=0,rows=0,size=0,cell=[],scale=[],running=false,steps=0,seen=[],last=0,frame=0;
-// cell: 0 empty, 1 ink, 2 green (just born or painted), 3 the last tile of the name
-
-const write=(word,row)=>{
-  const w=[...word].reduce((n,c)=>n+LETTERS[c][0].length+1,-1);let x=Math.floor((cols-w)/2);
-  for(const c of word){LETTERS[c].forEach((line,y)=>[...line].forEach((k,i)=>{if(k!=='.')cell[(row+y)*cols+x+i]=k==='G'?3:1}));x+=LETTERS[c][0].length+1}
-};
-const layout=()=>{
-  const W=cv.clientWidth,narrow=W<720,c=narrow?33:Math.max(53,Math.ceil(W/27));
-  const fresh=c!==cols;
-  if(fresh){cols=c;rows=narrow?22:13;cell=Array(cols*rows).fill(0);narrow?(write('aaron',2),write('lab.',12)):write('aaronlab.',3);scale=cell.map(v=>v?1:0);running=false;label()}
-  size=W/cols;const d=Math.min(devicePixelRatio||1,2);
-  cv.style.height=size*rows+'px';cv.width=Math.round(W*d);cv.height=Math.round(size*rows*d);cx.setTransform(d,0,0,d,0,0);paint();
-};
-const paint=()=>{
-  const st=getComputedStyle(cv),read=n=>st.getPropertyValue(n).trim(),ink=read('--ink'),color=[,read('--ink'),read('--green'),read('--warm')],full=size*.84;
-  cx.clearRect(0,0,size*cols,size*rows);
-  const tile=(x,y,s,color,a)=>{cx.save();cx.translate((x+.5)*size,(y+.5)*size);cx.rotate(-.14);cx.globalAlpha=a;cx.fillStyle=color;cx.beginPath();cx.roundRect(-s/2,-s/2,s,s,s*.26);cx.fill();cx.restore()};
-  for(let i=0;i<cell.length;i++){const x=i%cols,y=(i-x)/cols;
-    tile(x,y,full,ink,.045);if(scale[i]>.03)tile(x,y,full*scale[i],color[cell[i]]??color[1],1)}
-};
-const label=()=>$('run').textContent=running?'Pause the tiles':'Set the tiles running';
-const step=()=>{
-  const next=cell.map((v,i)=>{const x=i%cols,y=(i-x)/cols;let n=0;
-    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b)n+=cell[(y+a+rows)%rows*cols+(x+b+cols)%cols]?1:0;
-    return v?(n===2||n===3?1:0):(n===3?2:0)});
-  cell=next;steps++;
-  const key=next.map(v=>v?1:0).join('');
-  if(seen.includes(key)){running=false;label();$('note').textContent=next.some(Boolean)?`The tiles settled after ${steps} steps. Paint something new, or put the name back.`:`Every tile died out after ${steps} steps. Paint something new, or put the name back.`}
-  seen=[key,...seen].slice(0,6);
-};
-const tick=t=>{
-  frame=0;if(running&&t-last>(calm.matches?600:150)){last=t;step()}
-  let moving=false;
-  scale=scale.map((s,i)=>{const to=cell[i]?1:0;if(calm.matches||Math.abs(to-s)<.02)return to;moving=true;return s+(to-s)*.28});
-  paint();if(running||moving)wake();
-};
-const wake=()=>{frame||=requestAnimationFrame(tick)};
-$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Green tiles were just born. The dark ones survived the last step.'}label();wake()};
-$('reset').onclick=()=>{cols=0;steps=0;layout();$('note').textContent=HINT};
-let brush=null,prev=-1;
-const touch=e=>{
-  const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/size),y=Math.floor((e.clientY-r.top)/size),i=y*cols+x;
-  if(x<0||y<0||x>=cols||y>=rows||i===prev)return;prev=i;
-  brush??=cell[i]?0:2;cell[i]=brush;seen=[];wake();
-};
-cv.addEventListener('pointerdown',e=>{if(e.button)return;brush=null;prev=-1;cv.setPointerCapture(e.pointerId);steps=0;touch(e)});
-cv.addEventListener('pointermove',e=>{if(brush!==null)touch(e)});
-for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>brush=null);
-const sizer=new ResizeObserver(()=>{if(Math.abs(cv.clientWidth-size*cols)>.5)layout()});
-layout();sizer.observe(cv);
-const themer=new MutationObserver(paint);themer.observe(document.documentElement,{attributes:true,attributeFilter:['data-colors']});
-
-/* ---------- Running tile: reads the same data as the dashboard ---------- */
+/* Running progress: reads the same data as the dashboard */
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const month=d=>{const[y,m]=d.split('-');return MONTHS[m-1]+' '+y};

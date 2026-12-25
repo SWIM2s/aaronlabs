@@ -30,12 +30,9 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.09em}
 .mark i{border-radius:26%;background:currentColor}
 .mark i:last-child{background:var(--green)}
 
-.button{min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--warm);color:var(--on-warm);font:600 1rem/1 var(--font);cursor:pointer}
-.button.quiet{padding-inline:14px;background:none;color:var(--ink)}
-.button.quiet:hover{text-decoration:underline;text-underline-offset:.25em}
+.button{display:inline-grid;white-space:nowrap;align-items:center;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--warm);color:var(--on-warm);font:600 1rem/1 var(--font);cursor:pointer}
 .button:active{transform:scale(.97)}
 
-.go{color:var(--link);font-weight:600;text-decoration:underline var(--warm) .12em;text-underline-offset:.22em}
 .quiet-text{color:var(--quiet)}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}
