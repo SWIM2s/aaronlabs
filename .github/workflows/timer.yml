@@ -1,0 +1,49 @@
+name: Hourly timer
+
+# Starts the data updates, because GitHub's own schedule often starts late or not at all.
+# Each run waits 60 minutes, starts what is due, then starts the next run.
+# The wait is the "Wait timer" of the "hourly" environment (Settings > Environments). It uses no computing time.
+# To stop the timer, disable this workflow on the Actions page and cancel the waiting run.
+
+on:
+  schedule:
+    - cron: '41 */6 * * *' # only a backup, in case the chain of runs ever breaks
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency: hourly-timer # never more than one timer
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: hourly
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REF: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Check that the wait really happened
+        # Without the wait, the runs would start each other nonstop
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          waited=$(( ($(date +%s) - $(date -d "$started" +%s)) / 60 ))
+          echo "Waited $waited minutes"
+          if [ "$waited" -lt 50 ]; then
+            echo '::error::The 60-minute wait timer of the "hourly" environment is missing. The timer stops here.'
+            exit 1
+          fi
+      - name: Start the next timer
+        run: gh workflow run timer.yml --ref "$REF"
+      - name: Update the chess data
+        run: gh workflow run update-chess.yml --ref "$REF"
+      - name: Update the running data, once each evening from 20:00 in Berlin
+        run: |
+          export TZ=Europe/Berlin
+          [ "$(date +%-H)" -ge 20 ] || exit 0
+          since=$(date -u -d "@$(date -d '20:00' +%s)" +%Y-%m-%dT%H:%M:%SZ)
+          runs=$(gh api "repos/$GH_REPO/actions/workflows/update-running.yml/runs?created=>=$since" --jq .total_count)
+          [ "$runs" -eq 0 ] || exit 0
+          gh workflow run update-running.yml --ref "$REF"

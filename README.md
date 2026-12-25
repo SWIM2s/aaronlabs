@@ -31,13 +31,21 @@ Two scheduled tasks in Plesk (**Geplante Aufgaben**) do this. Each downloads its
 
 To undo a change, revert its commit on the branch. The server publishes the older version within about five minutes.
 
+## What starts the updates
+
+GitHub's own schedule often starts late or not at all, so the [Hourly timer](.github/workflows/timer.yml) workflow starts the running and chess updates. Each of its runs waits 60 minutes, starts what is due and then starts the next run, so one run is always shown as waiting. The wait is the **Wait timer** of the environment `hourly` (Settings → Environments) and uses no computing time. If that setting is missing, the timer stops with an error.
+
+- **If the chain ever stops**, open the workflow and press **Run workflow** once. GitHub's own schedule also tries to restart it.
+- **To stop it**, disable the workflow and cancel the waiting run.
+- **How often:** change the minutes of the wait timer, and the 50 in the workflow's check with it.
+
+The `schedule` lines in the two update workflows stay as a backup.
+
 ## How the running dashboard is updated
 
 Strava → GitHub Actions → `site/running/data.json` → the server → aaronlab.de/running
 
-The [Update running data](.github/workflows/update-running.yml) workflow runs every evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
-
-To change the schedule, edit the `cron` line in the workflow.
+The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
 
 The workflow needs the Actions secret `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
 
