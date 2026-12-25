@@ -1,5 +1,34 @@
 /* Only what the travel page needs on top of brand.css */
 
+/* Opening: headline left, map right */
+.opening{display:grid;grid-template-columns:1fr 1.7fr;align-items:end;gap:36px clamp(40px,6vw,96px);padding-block:clamp(28px,3vw,44px) clamp(80px,9vw,136px)}
+.opening>div:first-child{padding-bottom:clamp(0px,3vw,44px)}
+.opening .quiet{margin-top:22px;font-size:clamp(1.18rem,1.55vw,1.42rem);line-height:1.5}
+
+/* Water is the band colour. Countries with a trip carry a little green */
+.map{--land:var(--line);--glow:color-mix(in srgb,var(--leaf) 34%,var(--land));position:relative;height:min(760px,100vh - 150px);min-height:480px;border-radius:clamp(26px,2.6vw,38px);background:var(--band)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;fill:var(--land);stroke:var(--band);stroke-width:1.2;stroke-linejoin:round}
+.map path{vector-effect:non-scaling-stroke}
+.map .been{fill:var(--glow)}
+
+/* A dot is small to look at and larger to click */
+.stop{position:absolute;width:30px;aspect-ratio:1;margin:-15px;display:grid;place-items:center;border-radius:50%;opacity:0;scale:.4}
+.stop::before{content:"";width:14px;aspect-ratio:1;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--band);transition:scale .2s}
+.ready .stop{opacity:1;scale:1;transition:opacity .4s calc(var(--i)*.07s),scale .5s calc(var(--i)*.07s) cubic-bezier(.2,.8,.2,1)}
+.stop:hover,.stop:focus-visible{z-index:1}
+.stop:focus-visible{outline-color:var(--ink)}
+.stop:hover::before,.stop:focus-visible::before{scale:1.4}
+
+.tip.look{width:224px;padding:6px}
+.look img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:6px}
+.look div{padding:7px 8px 4px}
+.look b:not(:first-child){margin-top:6px}
+.choice{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 20px);padding:6px;border-radius:14px;background:var(--ink);color:var(--page)}
+.choice a{display:grid;align-content:center;min-height:52px;padding:6px 14px;border-radius:9px;font-size:1rem;line-height:1.3;text-decoration:none}
+.choice b{font-weight:600}
+.choice a:focus-visible{outline-color:var(--page);outline-offset:-2px}
+@media(hover:hover){.stop{width:22px;margin:-11px}.choice a:hover{background:color-mix(in srgb,var(--page) 12%,var(--ink))}}
+
 .trips{--rail:clamp(38px,4.6vw,72px);--dot:16px;min-height:80vh;margin-block:0;padding:0 0 clamp(80px,9vw,136px);list-style:none}
 .trip{position:relative;display:grid;grid-template-columns:1fr 1.7fr;gap:28px clamp(40px,6vw,96px);padding:0 0 clamp(80px,9vw,136px) var(--rail)}
 .trip:last-child{padding-bottom:0}
@@ -15,6 +44,7 @@
 
 .words{max-width:46ch}
 .date{font-size:1.02rem;line-height:28px}
+.words h2:focus{outline:none}
 .words h2{margin:10px 0 0;font-size:clamp(1.9rem,2.7vw,2.7rem);line-height:1.12}
 
 /* One picture is wide, two stand side by side, three are one wide above two square ones */
@@ -25,9 +55,11 @@
 .photos:has(img:nth-child(3)) img{aspect-ratio:1}
 .photos:has(img:nth-child(3)) img:first-child{grid-column:1/-1;aspect-ratio:8/5}
 
-@media(max-width:1020px){.trip{grid-template-columns:1fr}}
+@media(max-width:1020px){.trip,.opening{grid-template-columns:1fr}.opening{padding-top:clamp(44px,6vw,64px)}.opening>div:first-child{padding:0}.map{height:min(700px,86vw,max(340px,100vh - 110px));min-height:0}}
 @media(max-width:640px){
   .trips{--rail:34px;--dot:14px}
   .words::before{top:7px}
+  .map{height:min(118vw,560px)}
+  .stop::before{width:12px}
 }
-@media(prefers-reduced-motion:reduce){.words::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.words::before,.stop::before,.ready .stop{transition:none}}

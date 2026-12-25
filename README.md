@@ -55,7 +55,11 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 
 - `from`, and `to` if it ended in another month, written `2026-08`
 - `title`: the place. Trips have no description, because Aaron wants only the place, the month and the photos
+- `at`: where its dot goes on the map, as `[latitude, longitude]` of the town or region, never of an exact spot. Trips with the same `at` share one dot
+- `country`: its English name as written in `site/travels/europe.json`, which colours the country on the map
 - `photos`: none, one, two or three (the first of three is shown wide), each with a `file` in `site/travels/photos/` and an `alt` text that says what it shows. `focus`, for example `50% 20%`, moves the visible part when the page crops a picture
+
+The map above the timeline places the dots by itself and moves so that all of them fit. It reaches from Iceland to the Black Sea and down to the Canary Islands; a trip outside that area needs a new map from `tools/europe-map.mjs`. The shapes come from [Natural Earth](https://www.naturalearthdata.com/) and are in the public domain.
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
 
