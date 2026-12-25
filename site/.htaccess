@@ -1,0 +1,7 @@
+# Browsers ask for the newest version of a page each time, so a release shows up at once.
+# Unchanged files are not downloaded again.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
