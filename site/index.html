@@ -143,7 +143,7 @@ const tick=t=>{
   paint();if(running||moving)wake();
 };
 const wake=()=>{frame||=requestAnimationFrame(tick)};
-$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Gold tiles were just born. Green ones survived the last step.'}label();wake()};
+$('run').onclick=()=>{running=!running;if(running){seen=[];$('note').textContent='Gold tiles were just born. The others survived the last step.'}label();wake()};
 $('reset').onclick=()=>{cols=0;steps=0;layout();$('note').textContent=HINT};
 let brush=null,prev=-1;
 const touch=e=>{
