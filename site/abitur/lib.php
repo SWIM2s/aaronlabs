@@ -52,6 +52,8 @@ function vault(): array
         if (!$lock || !flock($lock, LOCK_EX)) throw new RuntimeException('Could not lock the private folder');
         clearstatcache();
         if (!is_file("$base/key.php")) {
+            // A new key would make everything that is already here unreadable
+            if (glob("$base/*/config.php") || glob("$base/*/tickets/*.php")) throw new RuntimeException('key.php is missing, but there is data. Restore it from the backup.');
             $name = bin2hex(random_bytes(12));
             foreach (['', '/tickets', '/files'] as $sub) if (!mkdir("$base/$name$sub", 0700)) throw new RuntimeException('The private folder cannot be filled');
             file_put_contents("$base/.htaccess", "Require all denied\n");
@@ -323,7 +325,7 @@ function uploads(): array
     $kept = [];
     foreach ($found as $f) {
         $key = bin2hex(random_bytes(12));
-        keep("/files/$key", (string) file_get_contents($f['tmp']));
+        try { keep("/files/$key", (string) file_get_contents($f['tmp'])); } catch (Throwable $error) { discard($kept); throw $error; }
         $kept[] = ['key' => $key, 'name' => $f['name'], 'ext' => $f['ext'], 'size' => $f['size']];
     }
     return $kept;
