@@ -1,28 +1,32 @@
 # aaronlabs
 
-What is online at https://aaronlab.de. Each project has its own folder, and the folder name is its address.
+The source of https://aaronlab.de.
 
-| Folder | Address |
+| Path | What it is |
 | --- | --- |
-| `running/` | https://aaronlab.de/running/ |
+| `site/` | **Everything in here is online**, at the same path. Nothing outside it is copied to the website. |
+| `site/running/` | https://aaronlab.de/running/, the running dashboard |
+| `tools/` | Scripts that prepare data |
+| `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
 
-The welcome page at https://aaronlab.de is not in this repository. **Do not add an `index.html` at the top level**: it would replace that page.
+The home page is not in this repository yet, so the welcome page on the server stays. As soon as `site/index.html` exists on the live branch, it replaces that page.
+
+## From GitHub to the website
+
+Plesk watches the live branch. On every push it fetches the repository into a folder that visitors cannot reach, then copies `site/` over the website's folder. Files deleted here are not deleted on the server.
 
 ## How the running dashboard is updated
 
-Strava → Claude → this repository → Plesk → aaronlab.de/running
+Strava → GitHub Actions → `site/running/data.json` → Plesk → aaronlab.de/running
 
-1. Claude reads new runs through the Strava connector.
-2. `tools/update-runs.mjs` checks them, reduces each date to its month and writes `running/data.json`.
-3. Claude pushes the change here, and Plesk copies it to the website.
+The [Update running data](.github/workflows/update-running.yml) workflow runs every Sunday evening, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
 
-The page writes its headlines and charts from `running/data.json`, so an update only changes that file.
+To change the schedule, edit the `cron` line in the workflow.
 
-### Refresh steps
+The workflow needs the Actions secrets `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
 
-1. Read `updated` in `running/data.json`. Its month is the from-month.
-2. From Strava, get every Run, TrailRun and VirtualRun since the first day of that month: start, distance in km, moving time, and the fastest 5 km from the activity's best efforts (`null` if there is none). Also get the all-time best 10K for Run and TrailRun, and use the faster one.
-3. Save the runs **outside this repository** and run `node tools/update-runs.mjs <file> <from-month> <best10k>`.
-4. Commit only `running/data.json`, push, and check the live page.
+Strava has announced a new API address for 2027. If the workflow starts failing then, change `API` at the top of `tools/update-runs.mjs`.
 
-This repository is public. Never add exact dates or times, routes, places, activity names, other people's names, heart rate or weight.
+## Privacy
+
+This repository and its logs are public. Never add exact dates or times of runs, routes, places, activity names, other people's names, heart rate, weight, or keys and passwords.

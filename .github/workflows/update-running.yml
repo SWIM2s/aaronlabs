@@ -1,0 +1,42 @@
+name: Update running data
+
+on:
+  schedule:
+    # Every Sunday at 20:07 in Berlin. GitHub may start it a little later.
+    - cron: '7 20 * * 0'
+      timezone: 'Europe/Berlin'
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'Only to connect Strava: the code from aaronlab.de/running/connect. Otherwise leave empty.'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: update-running
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch new runs from Strava
+        run: node tools/update-runs.mjs
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_CODE: ${{ inputs.code }}
+      - name: Save the result
+        # Also after a failure, so that a new Strava token is never lost
+        if: always()
+        run: |
+          git add site/running/data.json
+          if [ -f tools/strava-token.enc ]; then git add tools/strava-token.enc; fi
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update running data'
+          git pull --rebase
+          git push
