@@ -1,0 +1,251 @@
+/* Atelier Regina Hiestand. Eigene Gestaltung, unabhängig vom Rest von aaronlab.de.
+   Farben und Formen stammen aus den Arbeiten: mattes Silber, Citrin, Lapislazuli;
+   Kiesel, Blatt, Ring und geschnittenes Blech. */
+@font-face { font-family: Ysabeau; src: url(schrift/ysabeau.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; }
+:root {
+  --silber: #e6eaeb;
+  --hell: #fbfcfc;
+  --lapis: #1f2a5c;
+  --lapis-tief: #171f47;
+  --citrin: #e9a62f;
+  --gold: #a9781c;
+  --rand: clamp(1.25rem, 5vw, 5rem);
+  --luft: clamp(5rem, 11vw, 10rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--silber); color: var(--lapis-tief); font: 460 1.1875rem/1.6 Ysabeau, 'Gill Sans', Optima, sans-serif; overflow-x: clip; }
+body.fest { overflow: hidden; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, figure, dl, dd, ul { margin: 0; padding: 0; }
+h1, h2 { font-weight: 260; letter-spacing: -.02em; line-height: 1; text-wrap: balance; }
+h2 { font-size: clamp(2.75rem, 6vw, 5.25rem); }
+h3 { font-size: 1.625rem; font-weight: 420; line-height: 1.2; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ring, var(--lapis)); outline-offset: 4px; }
+.kontakt, .fuss, .offen { --ring: var(--citrin); }
+.nachricht { --ring: var(--lapis); }
+section { scroll-margin-top: 0; }
+.kapitel, .klein-titel, .beruf { font-weight: 560; }
+.kapitel { margin-bottom: 1rem; }
+.sprung { position: fixed; left: 1rem; top: -5rem; z-index: 30; padding: .6rem 1rem; background: var(--lapis); color: #fff; }
+.sprung:focus { top: 1rem; }
+
+/* Kiesel als Knopf */
+.kiesel-knopf { display: inline-block; padding: .85rem 1.9rem .95rem; background: var(--lapis); color: #fff; font-weight: 560; line-height: 1.2; text-decoration: none; border-radius: 46% 54% 50% 50% / 62% 56% 44% 38%; box-shadow: inset 0 2px 3px #ffffff40, inset 0 -4px 8px #0b103080, 0 6px 12px -6px #171f4799; transition: border-radius .35s, transform .15s, box-shadow .15s; }
+.kiesel-knopf:hover { border-radius: 54% 46% 47% 53% / 46% 60% 40% 54%; }
+.kiesel-knopf:active { transform: translateY(2px); box-shadow: inset 0 3px 7px #0b1030b0; }
+
+/* Kopf */
+.kopf { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: .9rem var(--rand); transition: transform .3s, background .3s; }
+.kopf.unterwegs { background: #e6eaebf2; }
+.kopf.weg:not(:focus-within):not(.offen) { transform: translateY(-100%); }
+.marke { display: flex; align-items: center; gap: .8rem; font-size: 1.25rem; font-weight: 520; text-decoration: none; }
+.marke img { width: 2.5rem; height: 2.5rem; }
+.menue { display: flex; gap: 1.75rem; }
+.menue a { padding: .5rem 0; font-weight: 520; text-decoration: none; background: linear-gradient(var(--citrin), var(--citrin)) 0 85% / 0 2px no-repeat; transition: background-size .25s; }
+.menue a:hover { background-size: 100% 2px; }
+.menueknopf { display: none; }
+
+/* Auftakt: ein Reif mit zwei Anhängern */
+.auftakt { position: relative; min-height: max(43rem, 100svh); max-height: 62rem; overflow: clip; }
+.auftakt-text { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: inherit; width: min(46%, 42rem); margin-left: var(--rand); padding: 7rem 0 clamp(3rem, 8vh, 6rem); }
+h1 { margin: .5rem 0 2rem -.05em; font-size: clamp(4rem, 10.4vw, 10rem); line-height: .86; letter-spacing: -.035em; }
+h1 span { display: block; }
+.leitsatz { max-width: 26rem; margin-bottom: 2rem; font-size: 1.4375rem; line-height: 1.4; }
+.collier { position: absolute; top: 0; right: -4%; width: 62%; height: 100%; }
+.reif { position: absolute; inset: 0 0 auto; width: 100%; height: 26%; overflow: visible; fill: none; }
+.reif path { stroke: var(--gold); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.reif .glanz { stroke: #f3d48c; stroke-width: 1; }
+.anhaenger { --w: 0deg; position: relative; display: block; transform: rotate(var(--w)); transform-origin: 50% 0; }
+.oese { position: absolute; z-index: 2; left: 50%; top: -9px; width: 14px; height: 30px; margin-left: -7px; border: 3px solid var(--gold); border-radius: 50%; box-shadow: inset 1px 1px 0 #f3d48c; }
+.kiesel { display: block; overflow: hidden; position: relative; background: var(--hell); border-radius: 57% 43% 46% 54% / 52% 58% 42% 48%; box-shadow: 0 2.2rem 2.6rem -1.6rem #171f4780, 0 .4rem .9rem -.3rem #171f4738; }
+.kiesel img { width: 100%; height: 100%; object-fit: cover; }
+.kiesel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 .5rem .9rem -.3rem #ffffffd0, inset 0 -1rem 1.8rem -.6rem #171f4766, inset 0 0 0 1px #ffffff50; pointer-events: none; }
+.collier .anhaenger { position: absolute; }
+.collier .gross { left: 23%; top: 26%; width: 64%; }
+.collier .gross .kiesel { margin-top: 12px; aspect-ratio: 1.12; }
+.collier .klein { left: 5%; top: 17.5%; width: 25%; }
+.collier .klein .kiesel { margin-top: 12px; aspect-ratio: .95; border-radius: 44% 56% 58% 42% / 55% 46% 54% 45%; }
+@media (prefers-reduced-motion: no-preference) {
+  .reif { animation: ziehen 1.3s ease-in-out; }
+  .collier .anhaenger { animation: einhaengen .7s .75s cubic-bezier(.2, .8, .3, 1) backwards; }
+}
+@keyframes ziehen { from { clip-path: inset(-1rem 100% -1rem 0); } to { clip-path: inset(-1rem 0 -1rem 0); } }
+@keyframes einhaengen { from { opacity: 0; translate: 0 -2.5rem; } }
+
+/* Grundlage */
+.grundlage { padding: var(--luft) var(--rand); }
+.aussage { max-width: 24em; margin-top: 1.25rem; font-size: clamp(1.9rem, 3.9vw, 3.5rem); font-weight: 300; line-height: 1.18; letter-spacing: -.012em; }
+.aussage em { font-style: normal; }
+
+/* Person */
+.person { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; padding: 0 var(--rand) var(--luft) 0; }
+.blech { clip-path: polygon(0 3%, 97% 0, 100% 95%, 0 100%); }
+.blech img { width: 100%; aspect-ratio: 1.12; object-fit: cover; object-position: 22% 50%; }
+figcaption { margin: .75rem 0 0 var(--rand); font-size: 1rem; }
+.person-text { max-width: 35rem; }
+.person-text p + p { margin-top: 1.1rem; }
+.person-text h2 { margin-bottom: 2rem; }
+.gruss { font-size: 1.5rem; line-height: 1.35; }
+
+/* Werte: Citrin mit gewalzten Wellen */
+.werte { position: relative; isolation: isolate; padding: calc(var(--luft) + 2rem) var(--rand); background: var(--citrin); clip-path: polygon(0 0, 100% 2.5rem, 100% 100%, 0 calc(100% - 2.5rem)); }
+.werte::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(wellen.svg) 0 0 / cover; -webkit-mask: var(--sicht); mask: var(--sicht); --sicht: linear-gradient(100deg, #000 40%, #0002 62%); }
+.werte-kopf { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 5rem); }
+.werte h2 { font-size: clamp(3.75rem, 11vw, 9.5rem); line-height: .88; }
+.werte-kopf p { max-width: 25rem; font-size: 1.4375rem; line-height: 1.4; }
+.werte article { display: grid; grid-template-columns: 3rem minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 2rem; align-items: baseline; padding: 1.75rem 0; }
+.werte h3 { font-size: clamp(2.25rem, 4.6vw, 4rem); font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.werte article > p:last-child { max-width: 34rem; }
+.nummer { font-weight: 560; }
+
+/* Kollektionen */
+.kollektionen { padding: var(--luft) 0; }
+.kopfzeile { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+.kopfzeile > p { max-width: 32rem; }
+.kollektionen .kopfzeile { padding: 0 var(--rand); margin-bottom: 3rem; }
+.ohne-js { padding: 0 var(--rand); }
+.kette { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; row-gap: 3rem; --bogen: 9rem; }
+.kette li { position: relative; padding-top: var(--hang); }
+.kette li::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--bogen); background: var(--draht) 0 0 / 100% 100% no-repeat; }
+.kette li:nth-child(3n+1) { --hang: calc(var(--bogen) * .556); --draht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 0Q50 66.7 100 88.9' stroke='%23a9781c' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 0Q50 66.7 100 88.9' stroke='%23f3d48c' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+.kette li:nth-child(3n+2) { --hang: var(--bogen); --draht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 88.9Q50 111.1 100 88.9' stroke='%23a9781c' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 88.9Q50 111.1 100 88.9' stroke='%23f3d48c' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+.kette li:nth-child(3n) { --hang: calc(var(--bogen) * .556); --draht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 88.9Q50 66.7 100 0' stroke='%23a9781c' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 88.9Q50 66.7 100 0' stroke='%23f3d48c' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+.kette .anhaenger { width: min(78%, 25rem); margin: 0 auto; }
+.kette .kiesel { margin-top: 12px; aspect-ratio: 1.08; transition: border-radius .6s; }
+.kette li:nth-child(2) .kiesel { border-radius: 45% 55% 52% 48% / 48% 54% 46% 52%; aspect-ratio: .98; }
+.kette li:nth-child(3) .kiesel { border-radius: 52% 48% 40% 60% / 60% 50% 50% 40%; }
+.kette li:nth-child(4) .kiesel { border-radius: 48% 52% 60% 40% / 45% 56% 44% 55%; }
+.kette li:nth-child(5) .kiesel { border-radius: 60% 40% 48% 52% / 50% 46% 54% 50%; aspect-ratio: 1.14; }
+.kette li:nth-child(6) .kiesel { border-radius: 42% 58% 50% 50% / 57% 48% 52% 43%; aspect-ratio: 1; }
+.kette .kiesel img { transition: scale .6s; }
+.kette button:hover .kiesel { border-radius: 50%; }
+.kette button:hover img { scale: 1.06; }
+.name { display: block; margin-top: 1.4rem; font-size: clamp(1.25rem, 2.1vw, 1.75rem); font-weight: 400; line-height: 1.2; text-align: center; }
+.kette button:focus-visible { outline: 0; }
+.kette button:focus-visible .kiesel { outline: 3px solid var(--lapis); outline-offset: 5px; }
+
+/* Im Atelier: vier Formen */
+.werkstatt { padding: 0 var(--rand) var(--luft); }
+.leistungen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem clamp(1.25rem, 2.5vw, 2.5rem); margin-top: clamp(3rem, 6vw, 5rem); }
+.form { overflow: hidden; aspect-ratio: 1; margin-bottom: 1.4rem; background: var(--hell); }
+.form img { width: 100%; height: 100%; object-fit: cover; }
+.raute { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.blatt { border-radius: 78% 0; }
+.ring { border-radius: 50%; }
+.platte { clip-path: polygon(3% 8%, 100% 0, 95% 100%, 0 94%); }
+.leistungen h3 { margin-bottom: .5rem; hyphens: manual; }
+
+/* Kontakt */
+.kontakt { padding: calc(var(--luft) + 2rem) var(--rand) var(--luft); background: var(--lapis); color: #f1f3f8; clip-path: polygon(0 2.5rem, 100% 0, 100% 100%, 0 100%); }
+.kontakt h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.04; }
+.kontakt-raster { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; margin-top: clamp(3rem, 6vw, 5rem); }
+.kontakt dl { margin: 1rem 0 2.5rem; }
+.kontakt dl div { display: grid; grid-template-columns: 8rem 1fr; padding: .35rem 0; }
+.kontakt dt { font-weight: 560; }
+.kontakt .zeiten { margin-bottom: .5rem; }
+.verweise { display: grid; justify-items: start; gap: .7rem; margin-top: 2.5rem; }
+.nachricht { display: grid; padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 4vw, 3.5rem); background: var(--silber); color: var(--lapis-tief); clip-path: polygon(0 0, 100% 1.1%, 98.5% 100%, 1.2% 99%); }
+.nachricht h3 { margin-bottom: .75rem; font-size: 2.25rem; font-weight: 300; }
+.nachricht > label:not(.zustimmung) { margin: .9rem 0 .3rem; font-weight: 560; }
+.nachricht input:not([type=checkbox]), .nachricht textarea { width: 100%; padding: .7rem .9rem; font: inherit; color: inherit; background: #f4f6f7; border: 1px solid #6f7899; border-radius: 9px 6px 10px 7px; box-shadow: inset 0 3px 6px -2px #171f4740; }
+.nachricht textarea { resize: vertical; }
+.zustimmung { display: grid; grid-template-columns: auto 1fr; gap: .8rem; margin: 1.3rem 0 1.6rem; line-height: 1.4; }
+.zustimmung input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--lapis); }
+.nachricht .kiesel-knopf { justify-self: start; }
+.hinweis:not(:empty) { margin-top: 1.2rem; font-weight: 600; }
+.fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 2rem var(--rand); background: var(--lapis-tief); color: #f1f3f8; }
+
+/* Eine Kollektion */
+dialog { border: 0; padding: 0; color: inherit; }
+.schau { width: 100%; height: 100dvh; max-width: none; max-height: none; background: var(--hell); overscroll-behavior: contain; }
+.schau-kopf { padding: 1.5rem var(--rand) 2.5rem; }
+.schau h2 { margin: 2.5rem 0 1.25rem; }
+#schau-andere { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; }
+#schau-andere button { padding: .3rem 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+#schau-andere button:hover { text-decoration-thickness: 2px; text-decoration-color: var(--gold); }
+.schau-bilder { display: flex; flex-wrap: wrap; gap: .75rem; padding: 0 var(--rand) 4rem; }
+.schau-bilder::after { content: ''; flex: 1000 0 0; }
+.schau-bilder button { flex: var(--v) 1 calc(var(--v) * 17rem); max-width: calc(var(--v) * 27rem); overflow: hidden; background: #eef1f2; }
+.schau-bilder img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s; }
+.schau-bilder button:hover img { scale: 1.03; }
+.schau-bilder button:focus-visible { outline-color: var(--lapis); outline-offset: 2px; }
+.lupe { width: 100%; height: 100dvh; max-width: none; max-height: none; background: var(--hell); }
+.lupe[open] { display: grid; place-items: center; }
+.lupe p { position: absolute; left: var(--rand); top: 1.5rem; font-size: 1.25rem; }
+.lupe img { width: min(100vw, 60rem, calc((100dvh - 9.5rem) * var(--v))); height: auto; }
+.rund { position: absolute; width: 3.25rem; height: 3.25rem; font-size: 1.5rem; line-height: 1; background: var(--lapis); color: #fff; border-radius: 52% 48% 45% 55% / 48% 55% 45% 52%; }
+.rund[aria-disabled=true] { opacity: .25; cursor: default; }
+.zu { right: var(--rand); top: .9rem; }
+.vor { left: var(--rand); bottom: 1rem; }
+.nach { right: var(--rand); bottom: 1rem; }
+
+/* Impressum und Datenschutz */
+.recht main { padding: 8rem var(--rand) var(--luft); }
+.recht h1 { font-size: clamp(2.75rem, 9vw, 7.5rem); margin-bottom: clamp(2.5rem, 6vw, 5rem); line-height: 1; }
+.recht .kopf { position: absolute; }
+.recht-raster { display: grid; grid-template-columns: 15rem minmax(0, 42rem); gap: 3rem clamp(2rem, 7vw, 7rem); }
+.recht aside nav { position: sticky; top: 2rem; display: grid; justify-items: start; gap: .6rem; }
+.recht section { margin-bottom: 3.5rem; scroll-margin-top: 2rem; }
+.recht h2 { margin-bottom: 1.1rem; font-size: 2.25rem; font-weight: 320; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
+.recht h3 { margin: 1.75rem 0 .5rem; }
+.recht section p, .recht address { margin-bottom: 1rem; font-style: normal; overflow-wrap: anywhere; }
+.recht .note { margin: 2rem 0; padding: 1.75rem 2rem 2rem; background: var(--citrin); clip-path: polygon(0 0, 100% 3%, 99% 100%, 1% 97%); }
+.recht .note h3 { margin-top: 0; }
+.recht .fuss nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+
+@media (max-width: 1199px) {
+  .menueknopf { position: relative; z-index: 2; display: grid; gap: 9px; width: 3rem; height: 3rem; place-content: center; }
+  .menueknopf span { width: 1.9rem; height: 2px; background: currentColor; transition: transform .25s; }
+  .offen .menueknopf { color: #fff; }
+  .offen .menueknopf span:first-child { transform: translateY(5.5px) rotate(45deg); }
+  .offen .menueknopf span:last-child { transform: translateY(-5.5px) rotate(-45deg); }
+  .menue { position: fixed; inset: 0; height: 100dvh; flex-direction: column; justify-content: center; gap: .25rem; padding: 5rem var(--rand) 2rem; background: var(--lapis); color: #fff; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+  .offen .menue { visibility: visible; opacity: 1; }
+  .menue a { font-size: 2.25rem; font-weight: 300; line-height: 1.2; }
+  }
+@media (max-width: 900px) {
+  .leistungen { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  body { font-size: 1.125rem; }
+  .auftakt { min-height: 0; max-height: none; display: flex; flex-direction: column-reverse; }
+  .auftakt-text { width: auto; margin: 0; padding: 1.5rem var(--rand) 1rem; }
+  h1 { font-size: clamp(4rem, 21.5vw, 8rem); margin-bottom: 1.25rem; }
+  .leitsatz { font-size: 1.25rem; margin-bottom: 1.5rem; }
+  .collier { position: relative; right: auto; width: 100%; height: 106vw; }
+  .reif { left: -12%; width: 124%; height: 40vw; }
+  .collier .gross { left: 27%; top: 39.4vw; width: 66%; }
+  .collier .klein { left: 6%; top: 31.5vw; width: 27%; }
+  .person, .kopfzeile, .werte-kopf, .kontakt-raster { grid-template-columns: 1fr; }
+  .person { padding-right: 0; }
+  .person-text { padding: 0 var(--rand); }
+  .werte::before { --sicht: linear-gradient(#000 12rem, #0002 24rem); }
+  .werte article { grid-template-columns: 2rem 1fr; row-gap: .75rem; }
+  .werte article > p:last-child { grid-column: 2; }
+  .kette { grid-template-columns: 1fr 1fr; row-gap: 2.25rem; --bogen: 4.5rem; }
+  .kette li:nth-child(n) { --hang: calc(var(--bogen) * .75); }
+  .kette li:nth-child(odd) { --draht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 0Q50 100 100 100' stroke='%23a9781c' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 0Q50 100 100 100' stroke='%23f3d48c' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+  .kette li:nth-child(even) { --draht: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 100Q50 100 100 0' stroke='%23a9781c' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 100Q50 100 100 0' stroke='%23f3d48c' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+  .kette .anhaenger { width: 84%; }
+  .name { margin-top: .9rem; }
+  .kontakt dl div { grid-template-columns: 6.5rem 1fr; }
+  .schau-bilder { gap: .5rem; }
+  .schau-bilder button { flex-basis: calc(var(--v) * 8.4rem); max-width: 100%; }
+  .recht-raster { grid-template-columns: minmax(0, 1fr); }
+  .recht aside nav { position: static; }
+  .recht .kopf { white-space: nowrap; font-size: 1rem; }
+  .recht .marke { gap: .5rem; font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  .leistungen { gap: 2.5rem 1rem; }
+  .leistungen h3 { font-size: 1.3rem; }
+  .leistungen p { font-size: 1.0625rem; line-height: 1.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
