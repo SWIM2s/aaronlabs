@@ -10,6 +10,7 @@ The source of https://aaronlab.de.
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
 | `site/abitur/` | https://aaronlab.de/abitur/, a private coaching desk behind a code |
+| `site/write/` | https://aaronlab.de/write/, a private writing space that opens with a private link |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `tools/` | Scripts that prepare data |
 | `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
@@ -67,7 +68,7 @@ Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It make
 
 ## How the coaching desk works
 
-`site/abitur/` is the only part of the site that runs on the server, in PHP. It has two pages:
+`site/abitur/` runs on the server, in PHP. It has two pages:
 
 - **The form**, https://aaronlab.de/abitur/, in German: topic, deadline, question and files. It is open to everyone. Below it, visitors see the questions they sent and the answers.
 - **The board**, https://aaronlab.de/abitur/board/, in English: every question with its files, answered in place. Each new question also sends a short email with a link to it.
@@ -82,6 +83,18 @@ There are no passwords. Two private links, shown at the bottom of the board, sig
 - **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email links to them.
 
 To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
+
+## How the writing space works
+
+https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is not in the Projects menu and asks search engines to stay away.
+
+- **Signing in:** one private link signs in a device for 400 days. "Open on another device" on the page shares it. The repository only holds the fingerprint of its key, `LINK_HASH` in `store.php`; the comment there says how to make a new link.
+- **Laying out pages happens in the browser**, not on the server. The first document on a device downloads about 13 MB, which the browser then keeps.
+- **Documents and pictures are only on the server**, encrypted, in `site/write/private/`, which works like the private folder of the coaching desk: never delete `key.php` in it, never empty the website's folder, and only the hosting's own backup covers it.
+- **Text the server does not have yet** stays in the browser and is saved once there is a connection. If a document was changed on two devices at once, the second one becomes a separate copy, so nothing is overwritten.
+- **`engine/` holds ready-made parts:** Typst, its fonts and the CodeMirror text editor. All are free to use; their licences are next to them. `tools/write-engine/build.sh` builds them again, for example for a newer Typst. How documents look is in `look` in `pages.js`.
+
+To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK_HASH`. Delete `site/write/private/` afterwards.
 
 ## Privacy
 
