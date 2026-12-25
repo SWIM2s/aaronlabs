@@ -4,7 +4,8 @@
 // Environment:
 //   STRAVA_CLIENT_ID                        public, set in the workflow
 //   STRAVA_CLIENT_SECRET                    from the repository's Actions secrets
-//   STRAVA_CODE                             only once, to connect Strava
+//   GITHUB_EVENT_PATH                       set by GitHub; holds the one-time code when connecting Strava.
+//                                           Read from there, because the log would print it as a variable
 //
 // Strava replaces the refresh token from time to time. The current one is kept
 // in tools/strava-token.enc, encrypted with a key derived from the client
@@ -22,7 +23,8 @@ const TOKEN = new URL('./strava-token.enc', import.meta.url);
 const RUN_TYPES = ['Run', 'TrailRun', 'VirtualRun'];
 
 const id = process.env.STRAVA_CLIENT_ID?.trim(), secret = process.env.STRAVA_CLIENT_SECRET?.trim();
-const code = process.env.STRAVA_CODE?.trim();
+const event = process.env.GITHUB_EVENT_PATH;
+const code = event && JSON.parse(readFileSync(event, 'utf8')).inputs?.code?.trim();
 const stop = message => { console.log('::error::' + message); process.exit(1); };
 const mask = value => process.env.GITHUB_ACTIONS && value && console.log('::add-mask::' + value);
 
