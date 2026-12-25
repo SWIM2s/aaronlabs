@@ -44,7 +44,7 @@ const lab={
     lab.projects.forEach((p,i)=>{
       const entry=el('a','entry');entry.href=`/${p.path}/`;
       if(p.path===here)entry.setAttribute('aria-current','page');
-      if(p.photo){const pic=el('span','thumb');pic.style.setProperty('--photo',`var(${p.photo})`);entry.append(pic)}
+      if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
       entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
       if(p.number)entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
       const row=el('li','',entry);row.style.setProperty('--i',i);menu.querySelector('ul').append(row);
@@ -53,9 +53,12 @@ const lab={
     // Opens and closes with the button; closes with Escape, a click outside, or when the focus leaves
     const isOpen=()=>opener.getAttribute('aria-expanded')==='true';
     let filled=false;
+    // The pictures load when someone reaches for the menu, not with every page
+    const pictures=()=>menu.querySelectorAll('.thumb').forEach(t=>t.style.setProperty('--photo',`var(${t.dataset.photo})`));
+    opener.addEventListener('pointerenter',pictures,{once:true});
     const set=on=>{
       opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on);
-      if(on&&!filled){filled=true;lab.projects.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
+      if(on&&!filled){filled=true;pictures();lab.projects.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
     };
     opener.addEventListener('click',()=>set(!isOpen()));
     document.querySelector('.veil').addEventListener('click',()=>set(false));

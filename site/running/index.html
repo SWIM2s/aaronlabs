@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/brand.js?v=1"></script>
+<script src="/assets/brand.js?v=2"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=3">
 <style>
 /* Only what this page adds to the shared look */
@@ -29,6 +29,7 @@
 .plot .hit{fill:transparent;outline:none}
 .pt:hover .m,.pt:focus-within .m{stroke:var(--ink)}
 .month:hover .m,.month:focus-within .m{fill:var(--ink)}
+.month .hit:focus-visible{stroke:var(--mute)}
 .split{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:44px clamp(40px,7vw,110px);padding-block:clamp(72px,9vw,140px)}
 .split .quiet{max-width:42ch;margin-top:20px;font-size:1.22rem}
 .page{--under:var(--page)}
@@ -100,10 +101,13 @@ const sum=(a,f)=>a.reduce((q,r)=>q+f(r),0);
 const tip=$('tip');
 const show=(e,head,lines)=>{const r=e.currentTarget.getBoundingClientRect();tip.replaceChildren();const b=document.createElement('b');b.textContent=head;tip.append(b);
   lines.forEach(l=>{const x=document.createElement('div');x.textContent=l;tip.append(x)});tip.hidden=false;
+  // Dark box on the white window, whatever the look of the page
+  const inside=e.currentTarget.closest('.window');tip.style.background=inside?'var(--on-window)':'';tip.style.color=inside?'var(--window)':'';
   const w=tip.offsetWidth,h=tip.offsetHeight,cx=r.left+r.width/2;
   tip.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px';tip.style.top=(r.top-h-6<8?r.bottom+6:r.top-h-6)+'px'};
 const hide=()=>tip.hidden=true;
-addEventListener('scroll',hide,{passive:true});
+// Tabbing to a mark can scroll the page, which should not hide its box
+addEventListener('scroll',()=>{const n=document.activeElement;if(n?.matches('.hit:focus-visible'))n.dispatchEvent(new Event('focus'));else hide()},{passive:true});
 const wire=(svg,info)=>svg.querySelectorAll('.hit').forEach((n,i)=>{const[h,...l]=info(i);n.setAttribute('tabindex',0);n.setAttribute('role','img');n.setAttribute('aria-label',h+', '+l.join(', '));
   ['pointerenter','focus','click'].forEach(v=>n.addEventListener(v,e=>show(e,h,l)));['pointerleave','blur'].forEach(v=>n.addEventListener(v,hide))});
 const dot=(x,y,c,r=5)=>`<g class="pt"><circle class="m" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--under)" stroke-width="2"/><circle class="hit" cx="${x}" cy="${y}" r="13"/></g>`;
@@ -139,7 +143,7 @@ if(share>=.35){$('h2m').textContent='Two busy months stand out';$('p2m').textCon
 $('p2m').textContent+=`I ran in ${active} of these ${months.length} months.`;
 const lo=Math.floor(Math.min(...last.map(r=>r.km))),hi=Math.ceil(Math.max(...last.map(r=>r.km)));
 if(hi<far.km*.6)$('h2p').textContent='Lately, I’ve stuck to short runs';
-$('p2p').textContent=`My last ${word(last.length)} runs were all between ${lo} and ${hi} km. My longest was ${num(far.km,1)} km, at ${mmss(far.p)} per km.`;
+$('p2p').textContent=`My last ${word(last.length)} runs were all between ${lo} and ${hi} km. My longest was ${num(far.km,1)} km in ${month(far.d,L)}, at ${mmss(far.p)} per km.`;
 const yr=runs.at(-1).d.slice(0,4),pace=y=>{const q=runs.filter(r=>r.d.startsWith(y));return q.length?mmss(sum(q,r=>r.s)/sum(q,r=>r.km)):''},was=pace(String(yr-1)),miss=data.best10k-3599;
 const facts=[['Best 5K',mmss(z.k5),z===a?month(a.d,L):`Down from ${mmss(a.k5)}`]];
 if(data.best10k)facts.push(['Best 10K',hms(data.best10k),miss>120?mmss(miss)+' from breaking an hour':miss>0?miss+(miss===1?' second':' seconds')+' from breaking an hour':'Under an hour']);
@@ -158,7 +162,7 @@ function draw5(){const H=innerWidth<800?270:340,[s,W]=setup('c5',H),X=50,R=W-14,
   o+=`<path d="${p}" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linejoin="round"/>`;
   five.forEach(r=>o+=dot(x(r.t),y(r.k5),r.pb?'var(--leaf)':'var(--mute)',r.pb?6:5));
   o+=`<text class="strong" x="${x(a.t)}" y="${y(a.k5)+22}" text-anchor="middle">${mmss(a.k5)}</text>`;
-  if(z!==a)o+=`<text class="strong" x="${x(z.t)-10}" y="${y(z.k5)+30}" text-anchor="end">${mmss(z.k5)}</text>`;
+  if(z!==a)o+=`<text class="strong" x="${x(z.t)}" y="${y(z.k5)-13}" text-anchor="middle">${mmss(z.k5)}</text>`;
   s.innerHTML=o;wire(s,i=>{const r=five[i];return[mmss(r.k5)+' for 5 km',month(r.d,L)+(r.pb?', new personal best':''),'During a run of '+num(r.km,1)+' km']})}
 
 function drawM(){const H=330,[s,W]=setup('cm',H),X=36,R=W,T=22,B=H-44,bw=(R-X)/months.length,w=Math.max(2,Math.min(34,bw-4)),mx=Math.ceil(Math.max(...months.map(q=>q.km))/20)*20,y=v=>B-v/mx*(B-T),every=Math.ceil(months.length/8);let o='';
@@ -180,7 +184,7 @@ function drawP(){const H=340,[s,W]=setup('cp',H),X=50,R=W-14,T=12,B=H-44,ps=runs
 const all=()=>{draw5();drawM();drawP()};all();
 let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;hide();all()}});ro.observe(document.body);
 }
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(e=>{console.error(e);$('p1').textContent='My running data could not be loaded. Reload the page to try again.'});
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(e=>{console.error(e);document.querySelectorAll('main>:not(.hero)').forEach(n=>n.hidden=true);$('p1').textContent='My running data could not be loaded. Reload the page to try again.'});
 }
 </script>
 </body>
