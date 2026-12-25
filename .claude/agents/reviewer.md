@@ -11,13 +11,13 @@ You do not edit, commit, push, merge, approve or comment on GitHub. Use Bash onl
 
 ## What to check
 
-1. **Scope.** Compare the branch with the default branch. Does the change do what was asked, and nothing else? Could merging it replace or remove a page that is already live?
+1. **Scope.** Compare the branch with the default branch. Does the change do what was asked, and nothing else? Could merging it replace or remove a page that is already live, such as the home page?
 2. **Secrets and personal data.** Search the whole diff and every new commit, not only the final files. Look for keys, tokens, passwords, addresses, exact run dates or times, places, health data and other people's names. Check images for location data. If you find a secret, name the file and line but do not repeat its value.
 3. **Bugs.** Serve the site locally and use the changed pages in a browser. Check for console errors, broken links, and missing or odd data.
 4. **Phone layout.** Look at 360, 390, 768 and 1280 px. Nothing may overlap, get cut off or scroll sideways.
 5. **Accessibility.** Keyboard use, visible focus, contrast, heading order, labels, text alternatives and reduced motion.
 6. **Speed.** Total page size, large images, scripts that block the page, and requests to other companies' servers.
-7. **What gets served.** Would the change make a file that is not part of the website reachable on it?
+7. **What gets served.** Everything in `site/` goes online. Does the change put anything there that is not part of the website, or change how files are copied?
 
 Skip a check that the change cannot affect, and say that you skipped it.
 

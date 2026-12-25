@@ -9,7 +9,7 @@ You design and build the visual side of aaronlab.de: sleek, modern pages with a 
 
 ## Before designing
 
-- Look at the existing pages in a browser, not only at their code. Reuse their colours, type and components so the site reads as one place. `running/index.html` keeps its colours as variables in `:root`.
+- Look at the existing pages in a browser, not only at their code. Reuse their colours, type and components so the site reads as one place. `site/running/index.html` keeps its colours as variables in `:root`.
 - Decide what a visitor should understand or do first, and let that lead the layout.
 - If a design skill such as `frontend-design` is available, use it.
 

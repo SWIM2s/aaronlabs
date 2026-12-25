@@ -4,10 +4,10 @@ This repository holds what is online at aaronlab.de. Read `README.md` first: it 
 
 ## Rules
 
-1. **Aaron decides what goes live.** Work on your own branch and open a pull request. Do not merge it, push to the default branch or press deploy unless Aaron has said yes to that specific change. The only exception is the running-data refresh Aaron asked for, and it may change `running/data.json` only.
-2. **Everything here is public**, including old commits, pull requests and job logs. Never add passwords, keys, tokens, sign-in names, email or postal addresses, or details about other people. Aaron enters secrets in GitHub's secret store, never in a chat or a file.
-3. **Running data stays coarse.** Months only. The full list of what to leave out is in `README.md`.
-4. **Serve website files only.** `CLAUDE.md`, `.claude/`, `README.md` and `tools/` are for working on the site and should not be reachable on it. If you add another file like that, check that the deployment leaves it out.
+1. **Aaron decides what goes live.** Work on your own branch and open a pull request. Do not merge it, push to the default branch or press deploy unless Aaron has said yes to that specific change. The only exception is the running-data refresh Aaron asked for, and it goes through the "Update running data" workflow, which saves only `site/running/data.json` and its encrypted Strava connection, `tools/strava-token.enc`.
+2. **Everything here is public**, including old commits, pull requests and job logs. Never add passwords, keys, tokens, sign-in names, email or postal addresses, or details about other people. Aaron enters secrets in GitHub's secret store, never in a chat or a file. The one exception is `tools/strava-token.enc`: it is encrypted and only the workflow writes it, so leave it alone.
+3. **Running data stays coarse.** Months only. The full list of what to leave out is under Privacy in `README.md`.
+4. **Only `site/` goes online.** Put website files there and everything else outside it, including notes, scripts, raw data and agent files.
 5. **Talk to Aaron in English and plain language**, even when a source or control panel is in German. Lead with the result and explain technical words.
 
 ## Who does what
@@ -27,6 +27,6 @@ The session Aaron talks to is the supervisor. It splits up the work, briefs the 
 ## Building
 
 - Pages are plain HTML, CSS and JavaScript with no build step. Ask Aaron before adding a framework, a paid service or anything that tracks visitors.
-- Preview from the repository's top folder with `python3 -m http.server`, then open the page's folder, for example `/running/`. Opening the file directly does not load its data.
+- Preview with `python3 -m http.server -d site`, then open the page's folder, for example `/running/`. Opening the file directly does not load its data.
 - Look at a page in a real browser at phone (390 px) and desktop (1280 px) width before calling it done.
 - Say what you checked and what you could not check.
