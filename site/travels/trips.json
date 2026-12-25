@@ -90,5 +90,15 @@
       {"file": "tannheim-lake.jpg", "alt": "A small blue mountain lake in a green valley below steep grey rocks", "focus": "50% 55%"},
       {"file": "tannheim-bench.jpg", "alt": "Three people on a wooden bench, seen from behind, looking at a row of mountains", "focus": "92% 50%"}
     ]
+  },
+  {
+    "from": "2025-07",
+    "title": "Berlin, Germany",
+    "text": "Beers outside a corner shop, a very fluffy dog and a street parade by the Brandenburg Gate.",
+    "photos": [
+      {"file": "berlin-spaeti.jpg", "alt": "Four friends and a dog sitting on the step of a corner shop with neon signs and pink flowers"},
+      {"file": "berlin-dog.jpg", "alt": "A fluffy grey dog in front of two friends sitting on a step"},
+      {"file": "berlin-parade.jpg", "alt": "Two people smiling at a street parade, with a red music truck and the Brandenburg Gate behind them"}
+    ]
   }
 ]
