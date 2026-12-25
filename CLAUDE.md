@@ -1,0 +1,32 @@
+# Working on aaronlabs
+
+This repository holds what is online at aaronlab.de. Read `README.md` first: it is the source of truth for the folders, the addresses and how files reach the website.
+
+## Rules
+
+1. **Aaron decides what goes live.** Work on your own branch and open a pull request. Do not merge it, push to the default branch or press deploy unless Aaron has said yes to that specific change. The only exception is the running-data refresh Aaron asked for, and it may change `running/data.json` only.
+2. **Everything here is public**, including old commits, pull requests and job logs. Never add passwords, keys, tokens, sign-in names, email or postal addresses, or details about other people. Aaron enters secrets in GitHub's secret store, never in a chat or a file.
+3. **Running data stays coarse.** Months only. The full list of what to leave out is in `README.md`.
+4. **Serve website files only.** `CLAUDE.md`, `.claude/`, `README.md` and `tools/` are for working on the site and should not be reachable on it. If you add another file like that, check that the deployment leaves it out.
+5. **Talk to Aaron in English and plain language**, even when a source or control panel is in German. Lead with the result and explain technical words.
+
+## Who does what
+
+The session Aaron talks to is the supervisor. It splits up the work, briefs the agents in `.claude/agents/`, checks what they return and answers Aaron. Agents do not see that conversation, so give them the goal, the files, Aaron's own words where they matter, and what is out of scope.
+
+| Agent | Use it for |
+| --- | --- |
+| `designer` | How pages look, read and feel |
+| `builder` | Features, data and connections to other services |
+| `reviewer` | Checking a change before Aaron sees it; it does not edit |
+
+- A change to a page or script goes through `reviewer` before its pull request is presented to Aaron. Fix what it marks as blocking first.
+- Do small fixes yourself. Run agents side by side only when they work on different files.
+- Do not start recurring jobs or add more agents unless Aaron asks.
+
+## Building
+
+- Pages are plain HTML, CSS and JavaScript with no build step. Ask Aaron before adding a framework, a paid service or anything that tracks visitors.
+- Preview from the repository's top folder with `python3 -m http.server`, then open the page's folder, for example `/running/`. Opening the file directly does not load its data.
+- Look at a page in a real browser at phone (390 px) and desktop (1280 px) width before calling it done.
+- Say what you checked and what you could not check.
