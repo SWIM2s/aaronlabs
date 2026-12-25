@@ -136,7 +136,7 @@ Every page starts like this:
 
 `brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
 
-**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and under "What I'm working on" on the home page.
+**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
 
 What `brand.js` offers a page:
 
@@ -208,6 +208,7 @@ Use one `.band` or one `.stage` to mark the most important section, not several.
 
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, matte grass green and clay red. The two project pictures are a pair: running is a clay track on grass, chess is a clay board with a green diagonal, the path a bishop runs. Nothing is glossy.
 - Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). Save them as variables in `brand.css`, like `--track`.
+- **One big picture per page.** On the home page that is the gate. Aaron found three large project pictures below it too colourful and scattered, so the projects are a calm list: name, one sentence, a small drawing of the last twelve months in grey with only the newest mark in the project's colour. Do not bring picture tiles back there.
 - **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
 - Rendered pictures: no stock photos, no real people, no text inside pictures, no pictures of other brands' products.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.

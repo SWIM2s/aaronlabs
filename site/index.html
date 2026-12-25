@@ -20,7 +20,7 @@
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/brand.js?v=4"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=6">
-<link rel="stylesheet" href="/assets/home.css?v=13">
+<link rel="stylesheet" href="/assets/home.css?v=14">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -36,52 +36,82 @@
   </div>
 </section>
 
-<section class="wrap" id="projects" aria-label="My projects"></section>
-
-<section class="wrap lately" id="lately" aria-labelledby="lately-h">
-  <h2 id="lately-h">Lately</h2>
-  <p class="fig" id="run"></p>
-  <p class="fig" id="play"></p>
+<section class="wrap" id="projects" aria-labelledby="projects-h">
+  <div class="top"><h2 id="projects-h">My projects</h2><p class="quiet">And how the last twelve months went.</p></div>
+  <ul class="rows"></ul>
 </section>
 </main>
 
 <footer><div class="wrap"><span>aaronlab.de</span><a href="https://github.com/SWIM2s/aaronlabs">See the code on GitHub</a></div></footer>
 
 <script>
-const {el,num}=lab,$=id=>document.getElementById(id);
+const {el,num}=lab;
 
-// One large picture for every project in brand.js
-const arrow='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
-lab.projects.forEach(p=>{
-  const go=el('span','go');go.innerHTML=arrow;go.setAttribute('aria-hidden','true');
-  const card=el('a','pic',el('span','photo'),el('span','',el('span','fig',p.name),el('small','',p.short)),go);
-  card.href=`/${p.path}/`;card.style.setProperty('--photo',`var(${p.photo})`);
-  $('projects').append(card);
+// One row for every project in brand.js: the name, a sentence and a small drawing of the last twelve months
+const arrow='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
+const rows=lab.projects.map(p=>{
+  const go=el('span','to'),say=el('span','say quiet'),year=el('span','year'),row=el('a','row',el('span','name',el('span','fig',p.name),el('span','quiet',p.short)),say,year,go);
+  go.innerHTML=arrow;row.href=`/${p.path}/`;
+  document.querySelector('.rows').append(el('li','',row));
+  return {p,say,year};
 });
 
 // The other time of day loads once the page is ready, so the light and dark switch can fade between them
 addEventListener('load',()=>document.querySelector('.scene').classList.add('both'));
 
-// Two sentences from the latest data. The numbers stand out, the words stay quiet
-const say=(id,...parts)=>$(id).replaceChildren(...parts.map((t,i)=>i%2?el('b','',t):t));
-const month=id=>new Date(id+'-15').toLocaleDateString('en',{month:'long'});
-function runs({runs}){
-  const last=runs.at(-1)[0],mine=runs.filter(r=>r[0]===last),km=mine.reduce((n,r)=>n+ +r[1],0);
-  say('run',`In ${month(last)} I ran `,`${num(km,1)}\u00a0km`,' in ',mine.length===1?'one run':`${mine.length}\u00a0runs`,'.');
-}
-function games({games}){
-  const rapid=games.filter(g=>g[1]===0),last=rapid.at(-1)[0].slice(0,7),mine=rapid.filter(g=>g[0].startsWith(last));
-  const before=rapid.filter(g=>g[0].slice(0,7)<last).at(-1),change=before?rapid.at(-1)[6]-before[6]:0;
-  const count=mine.length===1?'one rapid game':`${num(mine.length)}\u00a0rapid games`;
-  if(change)say('play',`In ${month(last)} I played `,count,` of chess and ${change>0?'gained':'lost'} `,`${num(Math.abs(change))}\u00a0points`,'.');
-  else say('play',`In ${month(last)} I played `,count,' of chess.');
-}
-const load=()=>Promise.allSettled([lab.data('/running/data.json').then(runs),lab.data('/chess/data.json').then(games)]).then(r=>{
-  if(r.every(x=>x.status==='rejected'))$('lately').hidden=true;
-  ['run','play'].forEach(id=>$(id).hidden=!$(id).childNodes.length);
-});
-// The chess file is large, so it waits until someone scrolls near this part
-new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();load()}},{rootMargin:'600px'}).observe($('lately'));
+// What each row says and draws. A project that is not listed here shows its text from brand.js and no drawing.
+// say: words and numbers in turn, the numbers stand out. draw: shapes on a field of 360 by 72, with this month at the right end
+const month=id=>new Date(id.slice(0,7)+'-15').toLocaleDateString('en',{month:'long'});
+const now=new Date(),W=360,H=72,step=W/12;
+const at=id=>{const [y,m,d=15]=id.split('-').map(Number);return (y-now.getFullYear())*12+m-1-now.getMonth()+11+(d-1)/31};  // 0 to 12
+const live={
+  running:{data:'/running/data.json',
+    say({runs}){
+      const last=runs.at(-1)[0],mine=runs.filter(r=>r[0]===last),km=mine.reduce((n,r)=>n+ +r[1],0);
+      return [`In ${month(last)} I ran `,`${num(km,1)}\u00a0km`,' in ',mine.length===1?'one run':`${mine.length}\u00a0runs`,'.'];
+    },
+    // A bar for every month, a dot on the ground for a month without a run
+    draw({runs}){
+      const km=Array(12).fill(0);runs.forEach(r=>{const i=Math.floor(at(r[0]));if(i>=0&&i<12)km[i]+=+r[1]});
+      const most=Math.max(...km,1),last=km.findLastIndex(k=>k);
+      return km.map((k,i)=>{const h=k?Math.max(8,k/most*(H-4)):4;return `<rect class="${i===last?'leaf':''}" x="${i*step+step/2-5}" y="${H-h}" width="10" height="${h}" rx="${k?4:2}"/>`}).join('');
+    }},
+  chess:{data:'/chess/data.json',
+    say({games}){
+      const rapid=games.filter(g=>g[1]===0),last=rapid.at(-1)[0].slice(0,7),mine=rapid.filter(g=>g[0].startsWith(last));
+      const before=rapid.filter(g=>g[0].slice(0,7)<last).at(-1),change=before?rapid.at(-1)[6]-before[6]:0;
+      const count=mine.length===1?'one rapid game':`${num(mine.length)}\u00a0rapid games`;
+      return change?[`In ${month(last)} I played `,count,` and ${change>0?'gained':'lost'} `,`${num(Math.abs(change))}\u00a0points`,'.']:[`In ${month(last)} I played `,count,'.'];
+    },
+    // The rapid rating after the last game of each day
+    draw({games}){
+      const days=new Map(games.filter(g=>g[1]===0&&at(g[0])>=0).map(g=>[g[0],g[6]])),list=[...days];
+      if(list.length<2)return '';
+      const all=list.map(d=>d[1]),low=Math.min(...all),span=Math.max(...all)-low||1;
+      const dots=list.map(([d,r])=>[Math.min(W-6,at(d)*step),H-6-(r-low)/span*(H-12)].map(n=>n.toFixed(1))),[x,y]=dots.at(-1);
+      return `<path d="M${dots.join('L')}"/><circle class="clay" cx="${x}" cy="${y}" r="5"/>`;
+    }},
+  travels:{data:'/travels/trips.json',
+    say(trips){
+      const last=[...trips].sort((a,b)=>(a.to||a.from).localeCompare(b.to||b.from)).at(-1),land=last.country==='Netherlands'?'the Netherlands':last.country;
+      return [`In ${month(last.to||last.from)} I went to `,land,'.'];
+    },
+    // A dot for every trip; trips in the same month stand on each other
+    draw(trips){
+      const pile={},mine=trips.map(t=>Math.floor(at(t.from))).filter(i=>i>=0&&i<12).sort((a,b)=>a-b);
+      return `<path class="ground" d="M0 ${H-8}H${W}"/>`+mine.map((i,n)=>{pile[i]=(pile[i]||0)+1;return `<circle class="${n===mine.length-1?'leaf':''}" cx="${i*step+step/2}" cy="${H-8-(pile[i]-1)*19}" r="7"/>`}).join('');
+    }},
+};
+const fill=({p,say,year})=>{
+  const l=live[p.path];
+  if(!l){say.textContent=p.text;return}
+  lab.data(l.data).then(d=>{
+    say.replaceChildren(...l.say(d).map((t,i)=>i%2?el('b','',t):t));
+    year.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${l.draw(d)}</svg>`;
+  }).catch(()=>{say.textContent=p.text});
+};
+// The chess file is large, so nothing loads before the page itself is ready
+addEventListener('load',()=>rows.forEach(fill));
 </script>
 </body>
 </html>
