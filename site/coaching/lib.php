@@ -193,7 +193,9 @@ function create(array $t): array
 {
     return locked(function () use ($t) {
         // The number is never used twice, even after a ticket is deleted
-        $last = (load('/counter') ?? ['last' => 0])['last'] + 1;
+        // The counter can be behind the questions, for example after going back to a backup
+        $used = array_map(fn($file) => (int) basename($file), glob(store('/tickets/*')) ?: []);
+        $last = max([(load('/counter') ?? ['last' => 0])['last'], ...$used]) + 1;
         save('/counter', ['last' => $last]);
         $t = ['id' => $last] + $t;
         save("/tickets/$last", $t);
@@ -210,6 +212,13 @@ function remove(int $id): void
         foreach ($t['entries'] as $entry) discard($entry['files']);
         unlink(store("/tickets/$id"));
     });
+}
+
+/** The days that have a backup, the oldest first. They are made in tick.php. */
+function backups(): array
+{
+    $days = array_map('basename', glob(dirname(vault()['dir']) . '/backup/*', GLOB_ONLYDIR) ?: []);
+    return array_values(array_filter($days, fn($d) => preg_match('/^\d{4}-\d\d-\d\d$/', $d)));
 }
 
 function discard(array $files): void

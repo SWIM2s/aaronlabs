@@ -50,6 +50,10 @@ jobs:
           exit 1
       - name: Update the chess data
         run: gh workflow run update-chess.yml --ref "$REF"
+      - name: Coaching desk, reminders and backup
+        # The page decides by itself what is due and gives nothing away
+        if: ${{ !cancelled() && steps.next.outcome == 'success' }}
+        run: curl --silent --show-error --fail --max-time 60 --retry 3 --retry-all-errors --retry-delay 20 https://aaronlab.de/coaching/tick.php
       - name: Update the running data, once each evening from 20:00 in Berlin
         if: ${{ !cancelled() && steps.next.outcome == 'success' }}
         run: |
