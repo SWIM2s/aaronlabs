@@ -15,8 +15,8 @@
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <style>
 /* Only what this page adds to the shared look */
 :root{--under:var(--band)}
@@ -54,13 +54,7 @@ th:first-child,td:first-child{text-align:left}
 @media(max-width:1020px){.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.plot text{font-size:14px}.facts{gap:28px 20px}table{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){summary svg{transition:none}}
-#enter{display:grid;gap:20px;max-width:440px}
-#ask{display:grid;gap:10px}
-#ask input:not(.trap){min-height:52px;padding:0 16px;border:1px solid var(--shade);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
-#ask .button{justify-self:start;margin-top:10px;font:500 1rem/1 Figtree,system-ui,sans-serif;cursor:pointer}
-.trap{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-#out{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
-#h1:focus{outline:none}
+#out button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 </style>
 </head>
 <body>
@@ -69,10 +63,7 @@ th:first-child,td:first-child{text-align:left}
 <main>
 <section class="wrap hero" id="locked">
   <h1>My running is private</h1>
-  <form id="enter"><p class="quiet" id="why" role="status">Loading.</p>
-  <div id="ask" hidden><input class="trap" name="user" value="aaronlab" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
-  <label for="password">Password of the coaching desk</label><input id="password" name="password" type="password" required autocomplete="current-password">
-  <button class="button">Sign in</button></div></form>
+  <p class="quiet" id="why" role="status">Loading.</p>
 </section>
 <div id="open" hidden>
 <section class="wrap hero">
@@ -104,7 +95,7 @@ th:first-child,td:first-child{text-align:left}
 </div>
 </main>
 
-<footer><div class="wrap"><span>aaronlab.de</span><button type="button" id="out" hidden>Sign out</button></div></footer>
+<footer><div class="wrap"><span>aaronlab.de</span><form method="post" action="/signin/" id="out" hidden><button name="do" value="out">Sign out</button></form></div></footer>
 <div class="tip" id="tip" role="status" hidden></div>
 
 <script>
@@ -200,26 +191,18 @@ function drawP(){const H=340,[s,W]=setup('cp',H),X=50,R=W-14,T=12,B=H-44,ps=runs
 const all=()=>{draw5();drawM();drawP()};all();
 let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;hide();all()}});ro.observe(document.body);
 }
-// The data comes from data.php, only on devices that are signed in. Without it there is nothing to see here
-async function load(form){
-  const why=$('why'),ask=$('ask');
+// The data comes from data.php, only on devices that are signed in. All others go to the sign-in page and come back
+async function load(){
+  const why=$('why');
   try{
-    const r=await fetch('data.php',form?{method:'POST',body:form}:{cache:'no-store'});
-    if(r.status===401){lab.signedIn('running',false);ask.hidden=false;why.textContent=(await r.json()).problem||'Strava only allows me to show my runs to myself.';return}
-    ask.hidden=true;
+    const r=await fetch('data.php',{cache:'no-store'});
+    if(r.status===401){lab.signedIn('running',false);location.replace('/signin/?to=/running/');return}
     if(r.status===503){lab.signedIn('running',true);why.textContent='You are signed in. The runs arrive with the next update, this evening at the latest.';$('out').hidden=false;return}
     if(!r.ok)throw new Error(r.status);
     const data=await r.json();
     lab.signedIn('running',true);$('locked').hidden=true;$('open').hidden=false;$('out').hidden=false;start(data);
-    if(form){$('h1').tabIndex=-1;$('h1').focus()}
   }catch(e){console.error(e);$('locked').hidden=false;$('open').hidden=true;why.textContent='My running data could not be loaded. Reload the page to try again.'}
 }
-$('enter').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;await load(new FormData(e.target));if(b)b.disabled=false;if(!$('ask').hidden)$('password').select()});
-$('out').addEventListener('click',async()=>{
-  const r=await fetch('data.php',{method:'POST',body:new URLSearchParams({do:'out'})}).catch(()=>null);
-  if(r?.status!==401){$('out').textContent='That did not work. Try again';return}
-  lab.signedIn('running',false);location.reload();
-});
 load();
 }
 </script>

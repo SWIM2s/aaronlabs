@@ -7,6 +7,8 @@ import { example } from './example.js?v=1';
 const $ = id => document.getElementById(id);
 const phone = matchMedia('(max-width: 860px)');
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+// The document whose link was opened before signing in (see locked.js)
+try { const wanted = sessionStorage.getItem('write-open'); sessionStorage.removeItem('write-open'); if (wanted && !location.hash) window.history.replaceState(null, '', wanted); } catch {}
 const page = newId();   // tells the server which open page saved something
 const NEW = 'Untitled';
 
@@ -602,16 +604,22 @@ document.querySelectorAll('[data-add]').forEach(b => {
 $('file').addEventListener('change', () => { const [file] = $('file').files; $('file').value = ''; if (file && view) addPicture(file); });
 for (const t of ['text', 'pages']) $('tab-' + t).addEventListener('click', () => { tab(t); if (t === 'pages') { view?.contentDOM.blur(); sheets.forEach(draw); follow(true); } });
 document.querySelector('.desk .tabs').addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key)) { const next = $('desk').dataset.show === 'text' ? 'pages' : 'text'; $('tab-' + next).click(); $('tab-' + next).focus(); } });
-$('share').addEventListener('click', async () => {
+$('share')?.addEventListener('click', async () => {
   const url = $('share').dataset.link;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); $('share').textContent = 'Private link copied. Open it on the other device'; } catch { $('share').textContent = url; }
   setTimeout(() => { $('share').textContent = 'Open on another device'; }, 6000);
 });
+/** Signs this device out of all private pages. */
+async function sendOut() {
+  const answer = await fetch('/signin/', { method: 'POST', body: new URLSearchParams({ do: 'out' }) });
+  if (!answer.ok) throw new Error('still signed in');
+  ['coaching/desk', 'running', 'write'].forEach(page => lab.signedIn(page, false));
+}
 $('out').addEventListener('click', async () => {
   const sure = 'Sign out and lose unsaved text';
   if ($('out').textContent !== sure) { await sendDrafts(); if (drafts.all().length) { $('out').textContent = sure; return; } }
-  try { await send({ do: 'out' }); drafts.all().forEach(id => drafts.set(id, null)); location.reload(); } catch {} });
+  try { await sendOut(); drafts.all().forEach(id => drafts.set(id, null)); location.reload(); } catch {} });
 
 // The keyboard of a phone covers part of the page. The desk takes only the part that is left
 const visible = window.visualViewport;

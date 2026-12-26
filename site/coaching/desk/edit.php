@@ -29,8 +29,8 @@ run(function () {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <link rel="stylesheet" href="/coaching/edit.css?v=1">
 <script type="module" src="/coaching/edit.js?v=1"></script>
 </head>
