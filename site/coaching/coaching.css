@@ -32,7 +32,7 @@ button.button.line{font-size:1rem}
 
 .trap{position:absolute;left:-9999px}
 .coach{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--quiet)}
-.coach a{display:inline-grid;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:.3em}
+.coach a{margin-top:14px}
 
 /* Questions that open in place */
 .picked,.files{margin:0;padding:0;list-style:none}

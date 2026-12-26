@@ -92,7 +92,7 @@ run(function () {
 <section class="ask"><div><h1>Womit kann ich dir helfen?</h1>
 <p class="quiet">Schreib mir, was ansteht und bis wann du es brauchst. Meine Antwort kommt per E-Mail und steht auch hier auf dieser Seite.</p>
 <?php foreach ($mine as $t) if ($t['unread']) { ?><p class="answered"><a href="#q<?= $t['id'] ?>">Neue Antwort: <?= e($t['title']) ?></a></p><?php }
-        if (isCoach($config)) { ?><p class="coach" lang="en">You’re on the form that others see.<br><a href="/coaching/desk/">Go to your desk</a></p><?php } ?></div>
+ ?><p class="coach" lang="en">Are you Aaron?<br><a class="button line" href="/coaching/desk/">Open your desk</a></p></div>
 <form method="post" action="/coaching/" enctype="multipart/form-data" data-draft="ask" data-busy="Wird geschickt …">
 <?php   if ($sent) notice('Ist angekommen. Meine Antwort bekommst du per E-Mail.', 'status');
         if ($do !== 'more') notice($problem);

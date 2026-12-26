@@ -52,7 +52,7 @@ Strava's rules say that the data may only be shown to Aaron, so the page is priv
 - `site/running/data.enc` is for the website. Only the server has the key that opens it, in the private folder of the coaching section. `data.php` hands the data out on devices that are signed in.
 - `tools/running-data.enc` is for the update script and locked with the Strava client secret. Without it, the script fetches all runs again.
 
-**Signing in** takes the password of the coaching desk, and a device that opens the desk is signed in to the running page as well. A new password signs out all devices. Running is in the Projects menu and on the home page only on devices that are signed in (`mine` in `brand.js`).
+**Signing in** takes the password of the coaching desk, and a device that opens the desk is signed in to the running page as well. A new password signs out all devices. Running is always in the Projects menu and on the home page, but its numbers only show on devices that are signed in (`locked` in `brand.js`); on all others the entry leads to the password.
 
 The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs, asks the website for its public key and saves both files, also without a new run, because the dates of the commits would otherwise show the days of the runs. The page writes its headlines and charts from the data.
 
@@ -93,7 +93,7 @@ Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It make
 - **The form**, https://aaronlab.de/coaching/, in German: topic, deadline, email address, question, and PDFs or photos. It is open to everyone. Below it, visitors see the questions they sent and the answers. A private link, shown in the desk's settings, shows the student's questions on every device.
 - **The desk**, https://aaronlab.de/coaching/desk/, in English, behind a password: every question with its files. A file opens in the editor (`desk/edit.php`), where Aaron draws and writes on it. "Send back" puts the edited file on the student's page and emails it to them, attached. The original stays unchanged. Each new question also sends Aaron a short email with a link to it.
 
-Without the private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. Both pages ask search engines to stay away. The desk is in the Projects menu only on devices that are signed in to it (`mine` in `brand.js`).
+Without the private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. Both pages ask search engines to stay away. Coaching is always in the Projects menu and on the home page. It leads to the form, which has a button to the desk, and on devices that are signed in straight to the desk.
 
 - **The password** is chosen on the desk itself. Only its fingerprint is saved. The first one can only be chosen on a device that was already signed in at the old address, or with an old private link to the board; those links end when it is chosen. A new password signs out all other devices. After 10 wrong tries, a connection has to wait 15 minutes.
 - **Forgotten password:** "I forgot my password" emails a link to the saved address. It works once and for one hour.
