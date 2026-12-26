@@ -4,3 +4,5 @@
 /site/write/private/
 /tools/write-engine/node_modules/
 /tools/coaching-engine/node_modules/
+# The vault: its documents belong on the server only
+/vault/private/
