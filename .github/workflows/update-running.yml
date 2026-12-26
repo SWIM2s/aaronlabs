@@ -31,8 +31,9 @@ jobs:
         # Also after a failure, so that a new Strava token is never lost
         if: always()
         run: |
-          git add site/running/data.json
-          if [ -f tools/strava-token.enc ]; then git add tools/strava-token.enc; fi
+          for file in site/running/data.enc tools/running-data.enc tools/strava-token.enc; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

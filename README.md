@@ -5,7 +5,7 @@ The source of https://aaronlab.de.
 | Path | What it is |
 | --- | --- |
 | `site/` | **Everything in here is online**, at the same path. Apart from `vault/`, nothing outside it is copied to a website. |
-| `site/running/` | https://aaronlab.de/running/, the running dashboard |
+| `site/running/` | https://aaronlab.de/running/, the running dashboard, behind the password of the coaching desk |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
@@ -34,7 +34,7 @@ To undo a change, revert its commit on the branch. The server publishes the olde
 
 ## What starts the updates
 
-GitHub's own schedule often starts late or not at all, so the [Hourly timer](.github/workflows/timer.yml) workflow starts the running and chess updates. Each of its runs waits 60 minutes, starts what is due and then starts the next run, so one run is always shown as waiting. The wait is the **Wait timer** of the environment `hourly` (Settings → Environments) and uses no computing time. If that setting is missing, the timer stops with an error.
+GitHub's own schedule often starts late or not at all, so the [Hourly timer](.github/workflows/timer.yml) workflow starts the running and chess updates and the hourly work of the coaching desk. Each of its runs waits 60 minutes, starts what is due and then starts the next run, so one run is always shown as waiting. The wait is the **Wait timer** of the environment `hourly` (Settings → Environments) and uses no computing time. If that setting is missing, the timer stops with an error.
 
 - **If no run is shown as waiting**, the chain has stopped. Open the workflow and press **Run workflow** once; the first update comes an hour later. GitHub's own schedule may restart it, but do not count on it.
 - **Do not press "Start all waiting jobs"** on the waiting run. That skips the wait, and the timer stops.
@@ -45,11 +45,20 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How the running dashboard is updated
 
-Strava → GitHub Actions → `site/running/data.json` → the server → aaronlab.de/running
+Strava → GitHub Actions → `site/running/data.enc` → the server → aaronlab.de/running
 
-The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
+Strava's rules say that the data may only be shown to Aaron, so the page is private and this public repository only holds encrypted copies:
+
+- `site/running/data.enc` is for the website. Only the server has the key that opens it, in the private folder of the coaching section. `data.php` hands the data out on devices that are signed in.
+- `tools/running-data.enc` is for the update script and locked with the Strava client secret. Without it, the script fetches all runs again.
+
+**Signing in** takes the password of the coaching desk, and a device that opens the desk is signed in to the running page as well. A new password signs out all devices. Running is in the Projects menu and on the home page only on devices that are signed in (`mine` in `brand.js`).
+
+The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs, asks the website for its public key and saves both files, also without a new run, because the dates of the commits would otherwise show the days of the runs. The page writes its headlines and charts from the data.
 
 The workflow needs the Actions secret `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
+
+`site/running/data.json` is empty on purpose. It overwrites the old, readable file on the server, because the server never deletes files.
 
 Strava has announced a new API address for 2027. If the workflow starts failing then, change `API` at the top of `tools/update-runs.mjs`.
 
@@ -91,6 +100,9 @@ Without the private link, at most 8 messages a day from one connection and 15 in
 - **Nothing private is in this repository.** Questions, files, email addresses and the settings are in `site/abitur/private/`, where they were before the section moved. That folder exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
 - **Never delete `private/key.php`.** Nothing can be read without it. A backup needs the whole `private/` folder.
 - **Never empty the website's folder on the server**, because this would delete all questions and answers. A normal release only adds and replaces files. Nothing is copied to GitHub, so only the hosting's own backup covers this folder.
+- **Reminder:** if a question is still open at 18:00 on the evening before its deadline, Aaron gets one email about it within the hour after that. `tick.php` sends it. The hourly timer opens that page. It needs no password, because it shows nothing and does nothing twice.
+- **Backup:** `tick.php` also keeps the state of each day in `private/backup/<day>/` for 14 days, still encrypted. The desk's settings show the last one, and the desk warns when they stop. This helps after a mistake or a damaged file. It does **not** help if the hosting itself is lost, because it is on the same server.
+- **To go back to a backup** in Plesk's file manager: the `name` in `private/key.php` is the name of the folder in use. First make a copy of that folder. If one file is damaged, copy only that file back from the same place in `private/backup/<day>/`. Otherwise copy everything except `key.php` into the folder, adding to `tickets/` and `files/` instead of replacing them. Questions that existed that day then lose later answers, deleted ones come back, and the password and links are those of that day. Newer questions stay. If `private/key.php` itself is lost, copy the one from the backup to its place.
 - **The first private link** contains a key whose fingerprint is `STARTER_HASH` in `lib.php`.
 - **Email** is sent by the web server itself from `lernhilfe@aaronlab.de`. Files over 15 MB together are not attached; the email points to the page.
 - **The editor** uses [PDF.js](https://mozilla.github.io/pdf.js/) to show PDFs and [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) to write on them. Both are in `site/coaching/engine/`, collected by `tools/coaching-engine/build.sh`. Unsent work is kept in the browser.
@@ -139,4 +151,4 @@ Put the SHA-256 of a key of your own in `SETUP_HASH` of the copy, and open `http
 
 ## Privacy
 
-This repository and its logs are public. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.
+This repository and its logs are public. Running data is only saved encrypted, and no numbers from Strava may appear on a public page, in an example or in a pull request. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.

@@ -18,13 +18,13 @@
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/brand.js?v=6"></script>
+<script src="/assets/brand.js?v=7"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="/assets/home.css?v=14">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
-<noscript><p><a href="/running/">Running</a> <a href="/chess/">Chess</a> <a href="/travels/">Travels</a></p></noscript>
+<noscript><p><a href="/chess/">Chess</a> <a href="/travels/">Travels</a></p></noscript>
 
 <main>
 <section class="gate">
@@ -49,7 +49,8 @@ const {el,num}=lab;
 
 // One row for every project in brand.js: the name, a sentence and a small drawing of the last twelve months
 const arrow='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
-const rows=lab.projects.map(p=>{
+// Running is private, so its row only shows on devices that are signed in there
+const rows=lab.menu().filter(p=>p.path==='running'||lab.projects.includes(p)).map(p=>{
   const go=el('span','to'),say=el('span','say quiet'),year=el('span','year'),row=el('a','row',el('span','name',el('span','fig',p.name),el('span','quiet',p.short)),say,year,go);
   go.innerHTML=arrow;row.href=`/${p.path}/`;
   document.querySelector('.rows').append(el('li','',row));
@@ -65,7 +66,7 @@ const month=id=>new Date(id.slice(0,7)+'-15').toLocaleDateString('en',{month:'lo
 const now=new Date(),W=360,H=72,step=W/12;
 const at=id=>{const [y,m,d=15]=id.split('-').map(Number);return (y-now.getFullYear())*12+m-1-now.getMonth()+11+(d-1)/31};  // 0 to 12
 const live={
-  running:{data:'/running/data.json',
+  running:{data:'/running/data.php',
     say({runs}){
       const last=runs.at(-1)[0],mine=runs.filter(r=>r[0]===last),km=mine.reduce((n,r)=>n+ +r[1],0);
       return [`In ${month(last)} I ran `,`${num(km,1)}\u00a0km`,' in ',mine.length===1?'one run':`${mine.length}\u00a0runs`,'.'];

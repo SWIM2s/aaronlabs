@@ -7,8 +7,6 @@
 // photo, number and label can be left out.
 const lab={
   projects:[
-    {name:'Running',path:'running',short:'My distance and best times',text:'Every run I log ends up here. You can see how far I went each month and how my best times are coming down.',button:'See my running',photo:'--track',label:'Best 5K',
-      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.json')).runs.map(r=>r[3]||Infinity)))},
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
@@ -19,11 +17,15 @@ const lab={
   mine:[
     {name:'Coaching desk',path:'coaching/desk',short:'Questions, files and answers'},
     {name:'Write',path:'write',short:'My writing space'},
+    // Strava only allows the data to be shown to Aaron
+    {name:'Running',path:'running',short:'My distance and best times',text:'Every run I log ends up here. You can see how far I went each month and how my best times are coming down.',button:'See my running',photo:'--track',label:'Best 5K',
+      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.php')).runs.map(r=>r[3]||Infinity)))},
   ],
   signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
-  menu:()=>[...lab.mine.filter(p=>{try{return localStorage.getItem('lab-in-'+p.path)}catch{}}),...lab.projects],
+  isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},
+  menu:()=>[...lab.mine.filter(p=>lab.isIn(p.path)),...lab.projects],
 
-  // Numbers: 1.234,5 and times: 26:46 or 1:00:42
+  // Numbers: 1.234,5 and times: 25:30 or 1:05:00
   num:(n,digits=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits}),
   clock(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(s%60)},
   // Loads a data file once, however many parts of the page ask for it

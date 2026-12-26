@@ -193,7 +193,9 @@ function create(array $t): array
 {
     return locked(function () use ($t) {
         // The number is never used twice, even after a ticket is deleted
-        $last = (load('/counter') ?? ['last' => 0])['last'] + 1;
+        // The counter can be behind the questions, for example after going back to a backup
+        $used = array_map(fn($file) => (int) basename($file), glob(store('/tickets/*')) ?: []);
+        $last = max([(load('/counter') ?? ['last' => 0])['last'], ...$used]) + 1;
         save('/counter', ['last' => $last]);
         $t = ['id' => $last] + $t;
         save("/tickets/$last", $t);
@@ -212,6 +214,13 @@ function remove(int $id): void
     });
 }
 
+/** The days that have a backup, the oldest first. They are made in tick.php. */
+function backups(): array
+{
+    $days = array_map('basename', glob(dirname(vault()['dir']) . '/backup/*', GLOB_ONLYDIR) ?: []);
+    return array_values(array_filter($days, fn($d) => preg_match('/^\d{4}-\d\d-\d\d$/', $d)));
+}
+
 function discard(array $files): void
 {
     foreach ($files as $f) @unlink(store('/files/' . $f['key']));
@@ -221,10 +230,13 @@ function discard(array $files): void
 
 function secureCookie(): bool { return !preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? ''); }
 
-function remember(string $name, string $value): void
+function remember(string $name, string $value, string $path = '/coaching/'): void
 {
-    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => '/coaching/', 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
+    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => $path, 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
 }
+
+/** What signs a device in at /running/. It changes with the password and does not open the desk. */
+function runningKey(array $config): string { return substr(hash_hmac('sha256', 'running', $config['board_key']), 0, 48); }
 
 function cookie(string $name): string
 {
@@ -528,13 +540,13 @@ function page(string $title, callable $body, ?callable $footer = null): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=6"></script>
+<script src="/assets/brand.js?v=7"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="/coaching/coaching.css?v=2">
 </head>
 <body>
 <header class="bar"></header>
-<script src="/coaching/coaching.js?v=1"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
+<script src="/coaching/coaching.js?v=2"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
 <main class="wrap"><?php $body() ?></main>
 <footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
 </body>

@@ -10,7 +10,7 @@ This is the design guideline for everything on aaronlab.de. It is written so tha
 4. The page is near-black or cream. Green is the accent, clay orange the second. Both appear in small doses.
 5. Leave a lot of space. When in doubt, remove something.
 6. A visitor must understand everything at first sight. If a chart or shape needs explaining, replace it.
-7. Numbers are written 1.234,5. Times are written 26:46 or 1:00:42.
+7. Numbers are written 1.234,5. Times are written 25:30 or 1:05:00.
 8. The reference for how it all comes together is the home page, `site/index.html`.
 9. Section 12 shows right and wrong code side by side, and section 13 is a complete page to start from. Section 15 holds the logo.
 
@@ -122,7 +122,7 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=5"></script>
+<script src="/assets/brand.js?v=7"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
@@ -143,8 +143,8 @@ What `brand.js` offers a page:
 | Call | Result |
 | --- | --- |
 | `lab.num(1234.5, 1)` | `1.234,5` |
-| `lab.clock(1606)` | `26:46`, and `1:00:42` from an hour |
-| `lab.data('/running/data.json')` | The data file, loaded once |
+| `lab.clock(1530)` | `25:30`, and `1:05:00` from an hour |
+| `lab.data('/chess/data.json')` | The data file, loaded once |
 | `lab.el('p', 'quiet', 'Text')` | An element with a class and safe text |
 | `addEventListener('lab:look', …)` | Runs when the visitor switches the look |
 
@@ -227,7 +227,7 @@ Use one `.band` to mark the most important section, not several.
 - Buttons say what happens: "See my running", not "Learn more". No arrows at the end of button text.
 - Headlines in sentence case: "What I'm working on". Use the curly apostrophe ’ on the page.
 - Decimal comma and point for thousands, everywhere: 1.234,5 km, 4.769 games, a rating of 1.042. In JavaScript: `lab.num()`.
-- Units after a space: 198 km. Pace: 5:21 /km. Percent: 52%.
+- Units after a space: 120 km. Pace: 5:30 /km. Percent: 52%.
 - Never invent a fact about Aaron. If something is missing, leave it out.
 
 ## 10. For everyone
@@ -260,7 +260,7 @@ Use one `.band` to mark the most important section, not several.
 **Headlines say the result and stay in one colour.**
 
 ```html
-<!-- right --> <h2>Two busy months stand out</h2>
+<!-- right --> <h2>One busy month stands out</h2>
 <!-- wrong --> <p class="label">STATISTICS</p><h2>Monthly <em style="color:#a9c48a">distance</em> overview</h2>
 ```
 
@@ -301,7 +301,7 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=5"></script>
+<script src="/assets/brand.js?v=7"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=7">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
@@ -339,7 +339,7 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <footer><div class="wrap"><span>aaronlab.de</span></div></footer>
 <script>
 first.textContent = lab.num(1234.5, 1) + ' km';
-second.textContent = lab.clock(1606);
+second.textContent = lab.clock(1530);
 
 const months = [['Jan', 12], ['Feb', 18], ['Mar', 9], ['Apr', 22], ['May', 48], ['Jun', 16]];
 const svg = (name, set, text) => {
