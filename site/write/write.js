@@ -7,6 +7,8 @@ import { example } from './example.js?v=1';
 const $ = id => document.getElementById(id);
 const phone = matchMedia('(max-width: 860px)');
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+// The document whose link was opened before signing in (see locked.js)
+try { const wanted = sessionStorage.getItem('write-open'); sessionStorage.removeItem('write-open'); if (wanted && !location.hash) window.history.replaceState(null, '', wanted); } catch {}
 const page = newId();   // tells the server which open page saved something
 const NEW = 'Untitled';
 

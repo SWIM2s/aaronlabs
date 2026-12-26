@@ -3,7 +3,12 @@
 if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) location.protocol = 'https:';
 
 async function open() {
-  if (!location.hash.startsWith('#key=')) { location.replace('/signin/?to=/write/'); return; }
+  if (!location.hash.startsWith('#key=')) {
+    // write.js opens the document of this link after signing in
+    if (location.hash) try { sessionStorage.setItem('write-open', location.hash) } catch {}
+    location.replace('/signin/?to=/write/');
+    return;
+  }
   const key = location.hash.slice(5), say = document.getElementById('say');
   say.textContent = 'Opening …';
   try {

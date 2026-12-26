@@ -90,6 +90,8 @@ run(function () {
     // Pages from before the move, and links from older emails, still send these here
     if (in_array($do, ['open', 'choose', 'enter', 'mail', 'out'], true)) { header('Location: /signin/', true, 307); return; }
     if (!isCoach($config) || !isset($config['password'])) {
+        // A device from before the move is only known here, so it gets the cookie that /signin/ can see
+        if (isCoach($config)) signIn($config);
         // The browser takes the part after # of a private link along
         header('Location: /signin/?to=' . rawurlencode('/coaching/desk/' . (($id = number($_GET, 't')) ? "?t=$id" : '')), true, 303);
         return;

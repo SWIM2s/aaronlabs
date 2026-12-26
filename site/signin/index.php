@@ -126,7 +126,7 @@ function accountPage(array $config, ?string $problem): void
 <form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
 <?php if (wanted() !== '') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
 <div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li></ul></div><?php } ?>
-<details><summary>Change your password</summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again.</p>
+<details><summary>Change your password</summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again. Only the old private link of Write keeps working.</p>
 <?php passwordField('New password, at least 10 characters', true) ?><button class="button line" name="do" value="choose">Change password</button></form></details></div></section>
 <?php }, function () { ?><form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form><?php }, '/signin/signin');
 }

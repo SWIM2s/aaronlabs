@@ -241,8 +241,9 @@ function signIn(array $config): void
     remember('lab', $config['board_key'], '/');
     // Write has its own storage. It only gets the fingerprint, to recognise the same cookie
     $file = dirname(vault()['dir']) . '/signin.php';
-    $print = GUARD . hash('sha256', $config['board_key']);
-    if (@file_get_contents($file) !== $print) write($file, $print);
+    $print = fn(array $config) => GUARD . hash('sha256', $config['board_key']);
+    // The settings are read again, because the password may have changed a moment ago
+    if (@file_get_contents($file) !== $print($config)) locked(fn() => write($file, $print(load('/config'))));
 }
 
 function signOut(): void

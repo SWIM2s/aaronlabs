@@ -51,7 +51,7 @@ https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a devi
 - **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
 - **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
 - **Forgotten password:** "I forgot my password" emails a link to the saved address. It works once and for one hour.
-- **A new password** signs out all other devices and turns off Face ID and Touch ID everywhere, in case someone else had access. Turn them on again afterwards.
+- **A new password** signs out all other devices and turns off Face ID and Touch ID everywhere, in case someone else had access. Turn them on again afterwards. The older private link of Write is separate and keeps working until `LINK_HASH` in `site/write/store.php` is replaced.
 - **A lost device:** remove it at `/signin/` and change the password. Removing alone does not sign it out.
 - **The settings** are in the coaching section's private folder on the server. The cookie `lab` signs a device in; `private/signin.php` holds its fingerprint for Write.
 - Passkeys belong to `aaronlab.de`. They stop working if the website moves to another address; the password does not.
