@@ -212,6 +212,13 @@ function remove(int $id): void
     });
 }
 
+/** The days that have a backup, the oldest first. They are made in tick.php. */
+function backups(): array
+{
+    $days = array_map('basename', glob(dirname(vault()['dir']) . '/backup/*', GLOB_ONLYDIR) ?: []);
+    return array_values(array_filter($days, fn($d) => preg_match('/^\d{4}-\d\d-\d\d$/', $d)));
+}
+
 function discard(array $files): void
 {
     foreach ($files as $f) @unlink(store('/files/' . $f['key']));

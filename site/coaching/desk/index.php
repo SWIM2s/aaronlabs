@@ -100,7 +100,7 @@ function item(array $t, bool $open, ?string $problem): void
 <div class="field"><label for="mail-<?= $t['id'] ?>">Email the answer to</label><input id="mail-<?= $t['id'] ?>" name="mail" type="email" value="<?= e($again ? typed('mail') : $t['mail']) ?>" maxlength="200" autocomplete="off"></div>
 <button class="button" name="do" value="answer">Send answer</button></form>
 <form method="post" action="/coaching/desk/" class="small"><?php seen($t); if (!$answered) { ?><button name="do" value="close">No answer needed</button><?php } ?>
-<details><summary>Delete</summary><p class="quiet">This removes the question, the answers and all files for good.</p><button name="do" value="delete">Delete for good</button></details></form></div></details>
+<details><summary>Delete</summary><p class="quiet">This removes the question, the answers and all files. Backups keep them for up to 14 more days.</p><button name="do" value="delete">Delete now</button></details></form></div></details>
 <?php }
 
 function boardPage(array $config, ?string $problem): void
@@ -120,12 +120,15 @@ function boardPage(array $config, ?string $problem): void
         if (!$problem && $sent === 'page') notice('Your answer is on the page. There was no email address, so no email went out.', 'status');
         if (!$problem && $sent === 'failed') notice('Your answer is on the page, but the email could not be sent.');
         if ($problem && !number($_POST, 't')) notice($problem);
+        $saved = backups();
+        if ($saved && daysLeft(end($saved)) < -2) notice('The hourly timer seems to have stopped: the last backup is from ' . day(end($saved)) . '. Reminders are not sent either.');
         if (!$waiting) { ?><p class="quiet">New questions from <a href="/coaching/">the form</a> show up here.</p><?php }
         if ($waiting) { echo '<div class="items">'; foreach ($waiting as $t) item($t, $t['id'] === $shown, $problem); echo '</div>'; } ?></section>
 <?php   if ($answered) { ?><section class="list"><h2>Answered</h2><?php foreach ($answered as $t) item($t, $t['id'] === $shown, $problem); ?></section><?php } ?>
 <section class="list links"><h2>Settings</h2>
 <div><h3>For the person you help</h3><p class="quiet">Send this once. It opens the form, and all questions and answers show up on every device.</p>
 <button class="button" type="button" data-share="https://<?= e($config['host']) ?>/coaching/#key=<?= $config['student_key'] ?>">Share this link</button></div>
+<div><h3>Backup</h3><p class="quiet"><?= ($saved = backups()) ? 'The last one is from ' . day(end($saved)) . '. The last 14 days are kept.' : 'The first one is made within the next hour.' ?></p></div>
 <details<?= $config['mail'] === '' || in_array(typed('do'), ['save', 'choose'], true) ? ' open' : '' ?>><summary>Email, password and links</summary>
 <form method="post" action="/coaching/desk/"><div class="field"><label for="mail">Email address for new questions</label><input id="mail" name="mail" type="email" value="<?= e($config['mail']) ?>" required maxlength="200" autocomplete="email"></div>
 <button class="button line" name="do" value="save">Save</button></form>
