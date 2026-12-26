@@ -7,6 +7,11 @@
 // photo, number and label can be left out.
 const lab={
   projects:[
+    // Strava only allows the data to be shown to Aaron. "locked" means: no figure on devices that are not signed in there
+    {name:'Running',path:'running',locked:true,short:'My distance and best times',text:'My runs, month by month, and how my best times are coming down. Only I can open them.',button:'See my running',photo:'--track',label:'Best 5K',
+      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.php')).runs.map(r=>r[3]||Infinity)))},
+    // On Aaron's own devices it leads straight to the desk, on all others to the form
+    {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something'},
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
@@ -15,14 +20,11 @@ const lab={
 
   // Aaron's own pages, behind a password or a private link. They come first in the menu, but only on devices that are signed in there
   mine:[
-    {name:'Coaching desk',path:'coaching/desk',short:'Questions, files and answers'},
     {name:'Write',path:'write',short:'My writing space'},
-    // Strava only allows the data to be shown to Aaron
-    {name:'Running',path:'running',short:'My distance and best times',text:'Every run I log ends up here. You can see how far I went each month and how my best times are coming down.',button:'See my running',photo:'--track',label:'Best 5K',
-      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.php')).runs.map(r=>r[3]||Infinity)))},
   ],
   signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
   isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},
+  figure:p=>p.locked&&!lab.isIn(p.path)?undefined:p.number,
   menu:()=>[...lab.mine.filter(p=>lab.isIn(p.path)),...lab.projects],
 
   // Numbers: 1.234,5 and times: 25:30 or 1:05:00
@@ -55,10 +57,10 @@ const lab={
     const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),entries=lab.menu();
     entries.forEach((p,i)=>{
       const entry=el('a','entry');entry.href=`/${p.path}/`;
-      if(location.pathname.startsWith(`/${p.path}/`))entry.setAttribute('aria-current','page');
+      if(location.pathname.startsWith(`/${p.path.split('/')[0]}/`))entry.setAttribute('aria-current','page');
       if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
       entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
-      if(p.number)entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
+      if(lab.figure(p))entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
       const row=el('li','',entry);row.style.setProperty('--i',i);menu.querySelector('ul').append(row);
     });
 
@@ -70,7 +72,7 @@ const lab={
     opener.addEventListener('pointerenter',pictures,{once:true});
     const set=on=>{
       opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on);
-      if(on&&!filled){filled=true;pictures();entries.forEach((p,i)=>p.number?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
+      if(on&&!filled){filled=true;pictures();entries.forEach((p,i)=>lab.figure(p)?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
     };
     opener.addEventListener('click',()=>set(!isOpen()));
     document.querySelector('.veil').addEventListener('click',()=>set(false));
