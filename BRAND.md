@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -134,7 +134,7 @@ Every page starts like this:
 </html>
 ```
 
-`brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
+`brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu, the way to sign in (a person icon on a phone) and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
 
 **A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
 
@@ -301,8 +301,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}

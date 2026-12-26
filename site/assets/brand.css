@@ -47,6 +47,7 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 .open svg{width:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:rotate .45s cubic-bezier(.2,.8,.2,1)}
 .open[aria-expanded=true]{background:var(--button-2)}
 .open[aria-expanded=true] svg{rotate:180deg}
+.me{text-decoration:none}.me svg{display:none;width:20px}
 .switch svg{display:none;width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* Projects menu: slides open under the header */
@@ -141,6 +142,7 @@ footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-o
   body{font-size:1.06rem}
   .bar>.wrap{height:70px}.bar>.wrap{gap:10px}.brand{gap:9px;font-size:1.38rem}.mark{width:27px}
   .open{min-height:46px;padding:0 15px;font-size:1.02rem}
+  .me{justify-content:center;width:44px;min-height:44px;padding:0;border-color:var(--line)}.me svg{display:block}.me span{display:none}
   /* One round button that shows the look you can switch to */
   .switch{padding:0}.switch button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;color:var(--ink)}
   .switch svg{display:block}.switch span,.switch button[aria-pressed=true]{display:none}
@@ -151,4 +153,6 @@ footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-o
   .window dl{gap:18px 30px}
   .stage{padding:14px}.window{padding:22px 18px}
 }
+/* The narrowest phones have no room for the arrow in the button */
+@media(max-width:385px){.bar>.wrap{gap:8px}.mark{flex:none}#menu-button{flex:none;padding:0 12px}#menu-button svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.photo,.menu,.menu-open .menu,.menu li,.menu-open .menu li,.veil,.open svg{transition:none}.menu li{translate:none}}

@@ -15,7 +15,7 @@ const MAX_PICTURE = 8 * 1024 * 1024;
 
 date_default_timezone_set('Europe/Berlin');
 
-// ---------- The private link: whoever opens it stays signed in on that device ----------
+// ---------- Signing in: at /signin/, like all private pages, or with the private link ----------
 
 function remember(string $key): void
 {
@@ -25,7 +25,15 @@ function remember(string $key): void
 
 function right($key): bool { return is_string($key) && hash_equals(LINK_HASH, hash('sha256', $key)); }
 
-function signedIn(): bool { return right($_COOKIE['write'] ?? null); }
+function signedIn(): bool { return right($_COOKIE['write'] ?? null) || signedInEverywhere(); }
+
+/** The sign-in of all private pages. signIn() in ../coaching/lib.php keeps the fingerprint of its cookie in this file. */
+function signedInEverywhere(): bool
+{
+    $key = $_COOKIE['lab'] ?? null;
+    $print = @file_get_contents(dirname(__DIR__) . '/abitur/private/signin.php');
+    return is_string($key) && is_string($print) && hash_equals($print, GUARD . hash('sha256', $key));
+}
 
 /** Changes only count when they come from this website. */
 function checkOrigin(): void

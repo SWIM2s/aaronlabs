@@ -1,7 +1,12 @@
 // Header, private links, drafts and the file picker of the coaching section. Without this script the forms still work.
-// Aaron's desk is in the menu on devices that are signed in there
-if (document.currentScript.dataset.desk) lab.signedIn('coaching/desk', document.currentScript.dataset.desk === 'open');
-if (document.currentScript.dataset.desk === 'open') lab.signedIn('running', true);
+// The menu knows on which devices Aaron is signed in. The desk and /signin/ say so; signing out comes back with ?out
+const desk = document.currentScript.dataset.desk;
+if (desk) lab.signedIn('coaching/desk', desk === 'open');
+if (desk === 'open') ['running', 'write'].forEach(page => lab.signedIn(page, true));
+if (desk && new URLSearchParams(location.search).has('out')) {
+  ['running', 'write'].forEach(page => lab.signedIn(page, false));
+  history.replaceState(null, '', location.pathname);
+}
 lab.header();
 // Codes and files only travel encrypted
 if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) location.protocol = 'https:';
@@ -31,8 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // The page may already be open when the link is
   addEventListener('hashchange', openLink);
   if (openLink()) return;
-
-  document.querySelector('[data-out]')?.addEventListener('click', () => lab.signedIn('running', false));
 
   // Opens the question that a link on this page points to
   const reveal = () => { const item = /^#q\d+$/.test(location.hash) && document.querySelector(location.hash); if (item) { item.open = true; item.scrollIntoView() } };

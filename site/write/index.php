@@ -12,7 +12,8 @@ $in = signedIn();
 $header = "lab.signedIn('write'," . ($in ? 'true' : 'false') . ');lab.header()';
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-" . base64_encode(hash('sha256', $header, true)) . "'; "
     . "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
-if ($in) remember($_COOKIE['write']);   // another 400 days
+$link = right($_COOKIE['write'] ?? null);
+if ($link) remember($_COOKIE['write']);   // another 400 days
 $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 ?>
 <!DOCTYPE html>
@@ -25,10 +26,10 @@ $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <link rel="stylesheet" href="write.css?v=1">
-<script type="module" src="<?= $in ? 'write' : 'locked' ?>.js?v=1"></script>
+<script type="module" src="<?= $in ? 'write' : 'locked' ?>.js?v=2"></script>
 </head>
 <body>
 <div id="home"<?= $in ? ' hidden' : '' ?>>
@@ -36,7 +37,8 @@ $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 <?php if (!$in) { ?>
 <main class="wrap start">
   <h1>This page is private</h1>
-  <p class="quiet" id="say" role="status">Open it with your private link once, and this device stays signed in.</p>
+  <p class="quiet" id="say" role="status">Loading …</p>
+  <noscript><p><a href="/signin/?to=/write/">Sign in</a></p></noscript>
 </main>
 <?php } else { ?>
 <main class="wrap start">
@@ -45,7 +47,7 @@ $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
   <p class="quiet" id="empty" role="status">Loading …</p>
   <ul class="documents" id="documents"></ul>
 </main>
-<footer><div class="wrap"><button type="button" class="plain" id="share" data-link="https://<?= htmlspecialchars(preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST'])) ?>/write/#key=<?= htmlspecialchars($_COOKIE['write']) ?>">Open on another device</button><button type="button" class="plain" id="out">Sign out</button></div></footer>
+<footer><div class="wrap"><?php if ($link) { ?><button type="button" class="plain" id="share" data-link="https://<?= htmlspecialchars(preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST'])) ?>/write/#key=<?= htmlspecialchars($_COOKIE['write']) ?>">Open on another device</button><?php } ?><button type="button" class="plain" id="out">Sign out</button></div></footer>
 <?php } ?>
 </div>
 <?php if ($in) { ?>

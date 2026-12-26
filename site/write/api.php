@@ -1,10 +1,10 @@
 <?php
-// Loads and saves documents for write.js. Everything here needs the private link.
+// Loads and saves documents for write.js. Everything here needs a device that is signed in.
 //   GET  ?list                      all documents, without their text
 //   GET  ?doc=ID                    one document
 //   GET  ?doc=ID&picture=NAME       a picture of a document
 //   POST ?doc=ID&picture=NAME       keeps a picture; the body is the file
-//   POST with JSON                  {do: "save" | "delete" | "open" | "out", ...}
+//   POST with JSON                  {do: "save" | "delete" | "open", ...}
 declare(strict_types=1);
 require __DIR__ . '/store.php';
 
@@ -91,7 +91,6 @@ try {
         switch ($in['do'] ?? '') {
             case 'save': reply(save($in));
             case 'delete': if (isId($in['id'] ?? null)) delete($in['id']); reply(['ok' => true]);
-            case 'out': remember(''); reply(['ok' => true]);
         }
         reply(['error' => 'unknown'], 400);
     }

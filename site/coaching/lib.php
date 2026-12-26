@@ -235,7 +235,23 @@ function remember(string $name, string $value, string $path = '/coaching/'): voi
     setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 400 * 86400, 'path' => $path, 'secure' => secureCookie(), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
-/** What signs a device in at /running/. It changes with the password and does not open the desk. */
+/** Signs this device in to all of Aaron's private pages, or keeps it signed in for longer. The page for it is /signin/. */
+function signIn(array $config): void
+{
+    remember('lab', $config['board_key'], '/');
+    // Write has its own storage. It only gets the fingerprint, to recognise the same cookie
+    $file = dirname(vault()['dir']) . '/signin.php';
+    $print = GUARD . hash('sha256', $config['board_key']);
+    if (@file_get_contents($file) !== $print) write($file, $print);
+}
+
+function signOut(): void
+{
+    // The names after the first are from before there was one sign-in for everything, or from the private link of Write
+    foreach (['lab' => '/', 'abitur-board' => '/coaching/', 'lab-running' => '/running/', 'write' => '/write/'] as $name => $path) remember($name, '', $path);
+}
+
+/** What signed a device in at /running/ alone, before there was one sign-in for everything. */
 function runningKey(array $config): string { return substr(hash_hmac('sha256', 'running', $config['board_key']), 0, 48); }
 
 function cookie(string $name): string
@@ -244,7 +260,7 @@ function cookie(string $name): string
     return is_string($value) && preg_match('/^[0-9a-f]{48}$/', $value) ? $value : '';
 }
 
-function isCoach(array $config): bool { return hash_equals($config['board_key'], cookie('abitur-board')); }
+function isCoach(array $config): bool { return hash_equals($config['board_key'], cookie('lab')) || hash_equals($config['board_key'], cookie('abitur-board')); }
 
 /** Whose questions this device shows: "main" with the private link, otherwise only those sent from here. */
 function owner(array $config): string
@@ -529,7 +545,8 @@ function explain(Problem $p): string
     return $p->getMessage() . ($sent ? ' ' . tr('Wähle deine Dateien danach bitte noch einmal aus.', 'Please choose your files again as well.') : '');
 }
 
-function page(string $title, callable $body, ?callable $footer = null): void
+/** "own" is the address of a page's own style and script, without the ending. */
+function page(string $title, callable $body, ?callable $footer = null, string $own = ''): void
 { ?>
 <!DOCTYPE html>
 <html lang="<?= LANGUAGE ?>" data-theme="dark">
@@ -540,13 +557,16 @@ function page(string $title, callable $body, ?callable $footer = null): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=8"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=7">
+<script src="/assets/brand.js?v=9"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=8">
 <link rel="stylesheet" href="/coaching/coaching.css?v=3">
+<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=1">
+<script src="<?= $own ?>.js?v=1" defer></script>
+<?php } ?>
 </head>
 <body>
 <header class="bar"></header>
-<script src="/coaching/coaching.js?v=2"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
+<script src="/coaching/coaching.js?v=3"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
 <main class="wrap"><?php $body() ?></main>
 <footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
 </body>
