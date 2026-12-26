@@ -5,7 +5,7 @@ The source of https://aaronlab.de.
 | Path | What it is |
 | --- | --- |
 | `site/` | **Everything in here is online**, at the same path. Nothing outside it is copied to the website. |
-| `site/running/` | https://aaronlab.de/running/, the running dashboard |
+| `site/running/` | https://aaronlab.de/running/, the running dashboard, behind the password of the coaching desk |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
@@ -44,11 +44,20 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How the running dashboard is updated
 
-Strava → GitHub Actions → `site/running/data.json` → the server → aaronlab.de/running
+Strava → GitHub Actions → `site/running/data.enc` → the server → aaronlab.de/running
 
-The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs and writes the data file. The page writes its headlines and charts from that file.
+Strava's rules say that the data may only be shown to Aaron, so the page is private and this public repository only holds encrypted copies:
+
+- `site/running/data.enc` is for the website. Only the server has the key that opens it, in the private folder of the coaching section. `data.php` hands the data out on devices that are signed in.
+- `tools/running-data.enc` is for the update script and locked with the Strava client secret. Without it, the script fetches all runs again.
+
+**Signing in** takes the password of the coaching desk, and a device that opens the desk is signed in to the running page as well. A new password signs out all devices. Running is in the Projects menu and on the home page only on devices that are signed in (`mine` in `brand.js`).
+
+The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs, asks the website for its public key and saves both files, also without a new run, because the dates of the commits would otherwise show the days of the runs. The page writes its headlines and charts from the data.
 
 The workflow needs the Actions secret `STRAVA_CLIENT_SECRET`, and one run with a code from https://aaronlab.de/running/connect/. `tools/strava-token.enc` is the encrypted connection, managed by the script. If the client secret changes, connect again with a new code.
+
+`site/running/data.json` is empty on purpose. It overwrites the old, readable file on the server, because the server never deletes files.
 
 Strava has announced a new API address for 2027. If the workflow starts failing then, change `API` at the top of `tools/update-runs.mjs`.
 
@@ -113,4 +122,4 @@ To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK
 
 ## Privacy
 
-This repository and its logs are public. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.
+This repository and its logs are public. Running data is only saved encrypted, and no numbers from Strava may appear on a public page, in an example or in a pull request. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.

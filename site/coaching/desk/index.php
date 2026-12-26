@@ -111,6 +111,7 @@ function boardPage(array $config, ?string $problem): void
     usort($answered, fn($a, $b) => end($b['entries'])['at'] <=> end($a['entries'])['at']);
     $n = count($waiting);
     define('OPEN', true);
+    remember('lab-running', runningKey($config), '/running/');   // the running page has the same password
     page('Coaching desk', function () use ($config, $problem, $waiting, $answered, $n) {
         $wanted = number($_GET, 't');
         $shown = in_array($wanted, array_column(array_merge($waiting, $answered), 'id'), true) ? $wanted : ($waiting[0]['id'] ?? 0); ?>
@@ -137,7 +138,7 @@ function boardPage(array $config, ?string $problem): void
 <button class="button line" name="do" value="choose">Change password</button></form>
 <form method="post" action="/coaching/desk/"><p class="quiet">If the link for the person you help got into the wrong hands, make a new one. The old one stops working.</p>
 <button class="button line" name="do" value="renew">Make a new link</button></form></details></section>
-<?php }, function () { ?><form method="post" action="/coaching/desk/" class="small"><button name="do" value="out">Sign out</button></form><?php });
+<?php }, function () { ?><form method="post" action="/coaching/desk/" class="small"><button name="do" value="out" data-out>Sign out</button></form><?php });
 }
 
 run(function () {
@@ -174,7 +175,7 @@ run(function () {
         if ($do === 'answer') answer($config);
         if ($do === 'close') { change(number($_POST, 't'), function ($t) { checkSeen($t); $t['status'] = 'answered'; return $t; }); go('desk/'); }
         if ($do === 'delete') { remove(number($_POST, 't')); go('desk/'); }
-        if ($do === 'out') { remember('abitur-board', ''); go('desk/'); }
+        if ($do === 'out') { remember('abitur-board', ''); remember('lab-running', '', '/running/'); go('desk/'); }
         if ($do === 'save') {
             $mail = email('mail', 'Please enter your email address.');
             locked(function () use ($mail) { save('/config', ['mail' => $mail] + load('/config')); });
