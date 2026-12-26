@@ -40,3 +40,12 @@ jobs:
           git commit -m 'Update running data'
           git pull --rebase
           git push
+      - name: Check that visitors cannot read the data
+        run: |
+          for site in aaronlab.de lab.aaronlab.de; do
+            status=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "https://$site/running/data.php")
+            open=$(curl -s -m 30 "https://$site/running/data.json" | tr -d '[:space:]')
+            echo "$site: data.php answers $status, data.json is $([ "$open" = '{}' ] && echo empty || echo not empty)"
+            [ "$status" = 401 ] && [ "$open" = '{}' ] || failed=1
+          done
+          [ -z "$failed" ] || { echo '::error::The running data may be readable for everyone.'; exit 1; }
