@@ -29,8 +29,14 @@ for (const file of files) {
   let name = clean(file.name) + end;
   for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${clean(file.name)} (${i})${end}`;
   taken.add(name.toLowerCase());
-  const parts = [];
-  for (let n = 0; n < file.parts; n++) parts.push(await openPart(keys, file, n, await backup.part(file.id, n)));
-  await writeFile(`${to}/${name}`, Buffer.concat(parts), { flag: 'wx' });
-  console.log(name);
+  try {
+    const parts = [];
+    for (let n = 0; n < file.parts; n++) parts.push(await openPart(keys, file, n, await backup.part(file.id, n)));
+    await writeFile(`${to}/${name}`, Buffer.concat(parts), { flag: 'wx' });
+    console.log(name);
+  } catch (error) {
+    // One damaged document must not stop the others
+    console.error(`NOT SAVED: ${name} (${error.message})`);
+    process.exitCode = 1;
+  }
 }

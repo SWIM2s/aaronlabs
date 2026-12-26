@@ -34,9 +34,11 @@ $categories = ['Personal', 'Education', 'Work', 'Money', 'Home', 'Health', 'Trav
 <main class="wrap">
   <noscript><p class="notice">This page needs JavaScript, because your device does the encryption.</p></noscript>
   <p class="quiet" id="wait" role="status">Loading …</p>
+  <button type="button" class="button line" id="wait-backup" data-backup hidden>Open a backup file</button>
 
   <section class="ask" data-page="none" hidden>
     <div><h1>There is no vault yet</h1><p class="quiet">Open your set-up link to create it.</p></div>
+    <div><p class="notice" role="alert" hidden></p><button type="button" class="button line" data-backup>Open a backup file</button></div>
   </section>
 
   <section class="ask" data-page="password" hidden>
@@ -69,8 +71,9 @@ $categories = ['Personal', 'Education', 'Work', 'Money', 'Home', 'Health', 'Trav
       <p class="notice" role="alert" hidden></p>
       <button class="button">Open</button>
     </form>
-    <div class="row small"><button type="button" class="plain" id="other-way">Use the recovery key</button><button type="button" class="plain" id="choose-backup">Open a backup file</button><input type="file" id="backup-file" hidden></div></div>
+    <div class="row small"><button type="button" class="plain" id="other-way">Use the recovery key</button><button type="button" class="plain" data-backup>Open a backup file</button></div></div>
   </section>
+  <input type="file" id="backup-file" hidden>
 
   <section data-page="documents" hidden>
     <div class="top"><h1 id="documents-title">Your documents</h1><button class="button" type="button" id="add">Add documents</button><input type="file" id="files" multiple hidden></div>
@@ -93,6 +96,7 @@ $categories = ['Personal', 'Education', 'Work', 'Money', 'Home', 'Health', 'Trav
   <p class="notice" role="alert" hidden></p>
   <p class="quiet" id="progress" role="status" hidden></p>
   <div class="row"><button class="button" id="save">Save</button><button class="button soft" type="button" id="cancel">Cancel</button><button class="plain" type="button" id="delete">Delete</button></div>
+  <div class="row" id="sure" hidden><p>This deletes the document for good.</p><button class="button line" type="button" id="really">Delete for good</button></div>
 </form></dialog>
 
 <dialog id="confirm" aria-labelledby="confirm-title"><form id="confirm-form">

@@ -28,17 +28,22 @@ function prepare(): void
     $base = __DIR__ . '/private';
     foreach ([$base, "$base/files"] as $dir) if (!is_dir($dir) && !@mkdir($dir, 0700) && !is_dir($dir)) throw new RuntimeException('The private folder cannot be created');
     if (!is_file("$base/.htaccess")) file_put_contents("$base/.htaccess", "Require all denied\n");
+    // A little room to give up when the server is full, so that signing in and deleting still work
+    if (!is_file(store('spare')) && @file_put_contents(store('spare'), GUARD . str_repeat('-', 400000)) === false) @unlink(store('spare'));
 }
 
 /** Writes a file in one step, so that nobody ever reads half of it. */
-function keep(string $name, string $content): void
+function keep(string $name, string $content, bool $again = false): void
 {
     $file = store($name);
     $new = $file . '.' . bin2hex(random_bytes(4)) . '.new.php';
     $old = umask(0077);
     $ok = @file_put_contents($new, GUARD . $content) === strlen(GUARD) + strlen($content) && @rename($new, $file);
     umask($old);
-    if (!$ok) { @unlink($new); throw new Refused('full', 507); }
+    if ($ok) return;
+    @unlink($new);
+    if ($again || strncmp($name, 'files/', 6) === 0 || !@unlink(store('spare'))) throw new Refused('full', 507);
+    keep($name, $content, true);
 }
 
 function reveal(string $name): ?string
@@ -77,6 +82,14 @@ function parts(string $id = '*'): array
     }
     sort($all);
     return $all;
+}
+
+/** Files whose upload began more than a day ago. The page removes those that its list does not name. */
+function oldFiles(): array
+{
+    $old = [];
+    foreach (parts() as [$id, $n]) $old[$id] = ($old[$id] ?? true) && filemtime(store("files/$id-$n")) < time() - 86400;
+    return array_keys(array_filter($old));
 }
 
 // ---------- Signing in ----------

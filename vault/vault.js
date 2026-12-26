@@ -1,7 +1,7 @@
 // The page of the vault: setting up, unlocking, the list of documents, adding and showing them.
 // The main key and everything readable exist only in the memory of this open page. Locking reloads it.
-import { PART, cleanRecovery, fromPassword, fromRecovery, hex, keysOf, lockWithPassword, lockWithRecovery, mainKey, newRecovery, openIndex, openPart, random, sealIndex, sealPart } from './crypto.js';
-import { readBackup } from './backup.js';
+import { PART, cleanRecovery, fromPassword, fromRecovery, hex, keysOf, lockWithPassword, lockWithRecovery, mainKey, newRecovery, openIndex, openPart, random, sealIndex, sealPart } from './crypto.js?v=1';
+import { readBackup } from './backup.js?v=1';
 
 const { el, num } = lab;
 const $ = id => document.getElementById(id);
@@ -26,6 +26,7 @@ let busy = 0;           // uploads that must not be interrupted
 // ---------- The server ----------
 
 class Problem extends Error {}
+const UNSURE = 'It is not clear whether this was saved. Reload the page and try the new password first, then the old ';
 
 async function send(url, options) {
   let answer;
@@ -59,7 +60,7 @@ async function change(edit) {
 // ---------- Pages and forms ----------
 
 function show(page) {
-  $('wait').hidden = true;
+  $('wait').hidden = $('wait-backup').hidden = true;
   document.querySelectorAll('[data-page]').forEach(s => { s.hidden = s.dataset.page !== page; });
   document.querySelectorAll(`[data-page=${page}] .notice[role=alert]`).forEach(n => { n.hidden = true; });
   scrollTo(0, 0);
@@ -106,7 +107,11 @@ form('password-form', async () => {
     setup.password = password;
     showRecovery('Create vault');
   } else {
-    await start(await ask({ do: 'new password', with: setup.with, ...await lockWithPassword(setup.main, password) }), setup.main);
+    const locked = await lockWithPassword(setup.main, password);
+    let made;
+    // If the answer got lost, the server may have the new password already. Only a reload can tell
+    try { made = await ask({ do: 'new password', with: setup.with, ...locked }); } catch (error) { throw error.code && error.code !== 'wrong' ? error : new Problem(UNSURE + 'password.'); }
+    await start(made, setup.main);
     message('Your new password works from now on. All other devices are locked.');
   }
   empty('new-password', 'repeat');
@@ -127,7 +132,9 @@ form('recovery-form', async () => {
     const made = await ask({ do: 'set up', setup: setup.create, ...await lockWithPassword(setup.main, setup.password), ...locked, index: await sealIndex(await keysOf(setup.main), { files: [] }) });
     await start(made, setup.main);
   } else {
-    await start(await ask({ do: 'new recovery key', with: setup.with, ...locked }), setup.main);
+    let made;
+    try { made = await ask({ do: 'new recovery key', with: setup.with, ...locked }); } catch (error) { throw error.code ? error : new Problem('The connection was lost, so either key may be the right one. Keep both, reload the page, open the vault with your password and make a new key.'); }
+    await start(made, setup.main);
     message('Your new recovery key works from now on. Throw the old one away.');
   }
   $('key').textContent = '';
@@ -182,18 +189,28 @@ async function start(opened, main) {
   list();
   show('documents');
   used();
+  if (!backup) tidy().catch(() => {});
 }
 
-$('choose-backup').addEventListener('click', () => $('backup-file').click());
+/** Removes what interrupted uploads left behind more than a day ago. The list is loaded after the names of the leftovers, so it cannot be older than them. */
+async function tidy() {
+  const { ids } = await ask({ do: 'old files' });
+  if (!ids.length) return;
+  const named = new Set((await openIndex(keys, (await ask({ do: 'index' })).index)).files.map(f => f.id));
+  for (const id of ids) if (!named.has(id)) await ask({ do: 'delete', id });
+}
+
+document.querySelectorAll('[data-backup]').forEach(b => b.addEventListener('click', () => $('backup-file').click()));
 $('backup-file').addEventListener('change', async () => {
   const file = $('backup-file').files[0];
   if (!file) return;
-  const notice = $('open-form').querySelector('.notice');
+  const notice = document.querySelector('[data-page]:not([hidden]) .notice') ?? $('wait');
   try {
     backup = await readBackup(file);
+    way(byRecovery);
+    show('locked');
     $('locked-title').textContent = 'Open your backup';
     $('locked-text').textContent = 'Use the password or recovery key from the day of this backup. You can look at the documents and download them. The vault itself stays as it is.';
-    notice.hidden = true;
   } catch (error) { notice.textContent = error.message; notice.hidden = false; }
   empty('backup-file');
 });
@@ -235,6 +252,7 @@ function row(file) {
   const valid = validity(file);
   const button = el('button', 'document', el('span', '', el('b', '', file.name), el('small', '', [file.ext.toUpperCase(), size(file.size), 'added ' + day(file.at)].filter(Boolean).join(', '))));
   button.type = 'button';
+  button.dataset.id = file.id;
   if (valid) button.append(el('span', valid.soon ? 'valid soon' : 'valid', valid.words));
   button.addEventListener('click', () => view(file));
   return el('li', '', button);
@@ -278,7 +296,7 @@ function details(title, file) {
   $('until').value = file?.until ?? '';
   $('note').value = file?.note ?? '';
   $('delete').hidden = !current;
-  $('delete').textContent = 'Delete';
+  $('sure').hidden = true;
   $('details-form').querySelector('.notice').hidden = true;
   $('progress').hidden = true;
   $('chosen').replaceChildren(...(chosen.length > 1 ? chosen.map(f => el('li', '', `${f.name}, ${size(f.size)}`)) : []));
@@ -338,7 +356,7 @@ form('details-form', async () => {
       $('progress').hidden = false;
       while (chosen.length) {
         const n = all - chosen.length;
-        await upload(chosen[0], { category, until: '', note: '', ...(all === 1 && one) }, done => { $('progress').textContent = (all > 1 ? `${num(n + 1)} of ${num(all)}: ` : '') + `${num(done * 100)}% encrypted and saved`; });
+        await upload(chosen[0], { category, until: '', note: '', ...($('name').required && one) }, done => { $('progress').textContent = (all > 1 ? `${num(n + 1)} of ${num(all)}: ` : '') + `${num(done * 100)}% encrypted and saved`; });
         chosen.shift();
       }
     }
@@ -350,22 +368,26 @@ form('details-form', async () => {
     $('cancel').disabled = $('delete').disabled = false;
     list();
     used();
+    if (current) document.querySelector(`[data-id="${current.id}"]`)?.focus();
   }
 });
 
 $('cancel').addEventListener('click', () => $('details').close());
 $('details').addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 $('delete').addEventListener('click', async () => {
-  if ($('delete').textContent === 'Delete') { $('delete').textContent = 'Delete for good?'; return; }
+  $('sure').hidden = false;
+  $('really').focus();
+});
+$('really').addEventListener('click', async () => {
   const { id } = current, notice = $('details-form').querySelector('.notice');
-  $('delete').disabled = true;
+  $('really').disabled = true;
   try {
     // First the list, then the parts: a lost connection then never leaves a document that cannot be opened
     await change(files => { const at = files.findIndex(f => f.id === id); if (at >= 0) files.splice(at, 1); });
     await ask({ do: 'delete', id }).catch(() => {});
     $('details').close();
   } catch (error) { notice.textContent = error.message; notice.hidden = false; }
-  $('delete').disabled = false;
+  $('really').disabled = false;
   list();
   used();
 });
@@ -483,6 +505,11 @@ form('confirm-form', async () => {
   setup = { main, with: by.proof };
   after();
 });
+// Asks first whether the page is still signed in. Otherwise the browser would leave it for an error
+$('backup-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  try { await ask({ do: 'index' }); $('backup-form').submit(); } catch (error) { message(error.message); }
+});
 $('confirm-cancel').addEventListener('click', () => $('confirm').close());
 $('change-password').addEventListener('click', () => confirm('Change password', () => choosePassword('Choose a new password', 'Your documents and your recovery key stay the same.')));
 $('change-recovery').addEventListener('click', () => confirm('New recovery key', () => showRecovery('Use this key')));
@@ -507,4 +534,5 @@ try {
 } catch (error) {
   $('wait').textContent = error instanceof Problem ? error.message : 'This browser is too old for the vault.';
   if (!(error instanceof Problem)) console.error(error);
+  $('wait-backup').hidden = !crypto.subtle;
 }

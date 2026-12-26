@@ -45,7 +45,7 @@ function recovery(array $in): array
 function maySetUp(array $in): void
 {
     if (load('account')) throw new Refused('exists', 409);
-    if (parts()) throw new RuntimeException('account.php is missing, but there are files. Restore it from the backup.');
+    if (parts()) throw new RuntimeException('account.php is missing, but there are files. Restore the folder private/ from the backup of the hosting.');
     if (!is_string($in['setup'] ?? null) || !hash_equals(SETUP_HASH, hash('sha256', $in['setup']))) throw new Refused('link', 403);
 }
 
@@ -136,6 +136,7 @@ try {
     if (!signedIn($token)) throw new Refused('signed out', 401);
     switch ($in['do'] ?? '') {
         case 'index': reply(load('index'));
+        case 'old files': reply(['ids' => oldFiles()]);
         case 'save':
             $index = code($in, 'index', MAX_INDEX);
             reply(locked(function () use ($in, $index) {
