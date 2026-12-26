@@ -57,7 +57,7 @@ const lab={
     const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),entries=lab.menu();
     entries.forEach((p,i)=>{
       const entry=el('a','entry');entry.href=`/${p.path}/`;
-      if(location.pathname.startsWith(`/${p.path}/`))entry.setAttribute('aria-current','page');
+      if(location.pathname.startsWith(`/${p.path.split('/')[0]}/`))entry.setAttribute('aria-current','page');
       if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
       entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
       if(lab.figure(p))entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
