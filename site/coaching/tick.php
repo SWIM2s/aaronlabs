@@ -27,11 +27,15 @@ function remind(array $config): void
     $list = implode("\n\n", array_map(fn($t) => "{$t['title']}, due " . left($t['due']) . " (" . day($t['due']) . ")\nhttps://{$config['host']}/coaching/desk/?t={$t['id']}", $due));
     $n = count($due);
     $subject = $n === 1 ? "Still open: {$due[0]['title']}, due " . left($due[0]['due']) : num($n) . ' questions are still open';
-    if (!send($config, $config['mail'], $subject, ($n === 1 ? 'This question has no answer yet:' : 'These questions have no answer yet:') . "\n\n$list\n")) throw new RuntimeException('The reminder could not be sent');
-    foreach ($due as $t) {
-        // It may have been deleted meanwhile
-        try { change($t['id'], function ($now) use ($t) { $now['reminded'] = $t['due']; return $now; }); } catch (Problem $gone) {}
-    }
+    // Marked before sending: if saving fails, no email goes out, instead of the same one every hour
+    $mark = function (bool $done) use ($due) {
+        // A question may have been deleted meanwhile
+        foreach ($due as $t) try { change($t['id'], function ($now) use ($done, $t) { $now['reminded'] = $done ? $t['due'] : ''; return $now; }); } catch (Problem $gone) {}
+    };
+    $mark(true);
+    if (send($config, $config['mail'], $subject, ($n === 1 ? 'This question has no answer yet:' : 'These questions have no answer yet:') . "\n\n$list\n")) return;
+    $mark(false);
+    throw new RuntimeException('The reminder could not be sent');
 }
 
 /**

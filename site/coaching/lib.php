@@ -193,7 +193,9 @@ function create(array $t): array
 {
     return locked(function () use ($t) {
         // The number is never used twice, even after a ticket is deleted
-        $last = (load('/counter') ?? ['last' => 0])['last'] + 1;
+        // The counter can be behind the questions, for example after going back to a backup
+        $used = array_map(fn($file) => (int) basename($file), glob(store('/tickets/*')) ?: []);
+        $last = max([(load('/counter') ?? ['last' => 0])['last'], ...$used]) + 1;
         save('/counter', ['last' => $last]);
         $t = ['id' => $last] + $t;
         save("/tickets/$last", $t);
