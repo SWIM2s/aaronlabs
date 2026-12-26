@@ -4,7 +4,7 @@ The source of https://aaronlab.de.
 
 | Path | What it is |
 | --- | --- |
-| `site/` | **Everything in here is online**, at the same path. Nothing outside it is copied to the website. |
+| `site/` | **Everything in here is online**, at the same path. Apart from `vault/`, nothing outside it is copied to a website. |
 | `site/running/` | https://aaronlab.de/running/, the running dashboard |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
@@ -13,6 +13,7 @@ The source of https://aaronlab.de.
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space that opens with a private link |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
+| `vault/` | https://vault.aaronlab.de, private documents, encrypted. A website of its own with its own folder on the server |
 | `tools/` | Scripts that prepare data |
 | `.github/workflows/` | Jobs that GitHub runs on a timer or on request |
 
@@ -27,7 +28,7 @@ The server looks for changes every five minutes and publishes them by itself. No
 | Live branch, `claude/project-thread-oxq3n3` | https://aaronlab.de |
 | Preview branch, `claude/project-thread-ugilcl` | https://lab.aaronlab.de |
 
-Two scheduled tasks in Plesk (**Geplante Aufgaben**) do this. Each downloads its branch from GitHub if it changed and unpacks only `site/` over the website's folder. If a branch or the repository is renamed, change the address and the folder name in the task. Files deleted here are not deleted on the server.
+Two scheduled tasks in Plesk (**Geplante Aufgaben**) do this, and a third one publishes the [vault](#how-the-vault-works). Each downloads its branch from GitHub if it changed and unpacks only `site/` over the website's folder. If a branch or the repository is renamed, change the address and the folder name in the task. Files deleted here are not deleted on the server.
 
 To undo a change, revert its commit on the branch. The server publishes the older version within about five minutes.
 
@@ -107,6 +108,30 @@ https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, fini
 - **`engine/` holds ready-made parts:** Typst, its fonts and the CodeMirror text editor. All are free to use; their licences are next to them. `tools/write-engine/build.sh` builds them again, for example for a newer Typst. How documents look is in `look` in `pages.js`.
 
 To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK_HASH`. Delete `site/write/private/` afterwards.
+
+## How the vault works
+
+https://vault.aaronlab.de keeps Aaron's private documents in one place, with categories, search and expiry dates. `vault/` holds only the program. It is not linked from the other pages and asks search engines to stay away.
+
+- **Encryption happens in the browser**, before anything is uploaded (`crypto.js` explains how). The server, a hosting backup and anyone who copies them see only unreadable data. They can see how many files there are, how large they are and when they were saved, but no names, categories or notes.
+- **The password cannot be reset by anyone.** The recovery key, shown when the vault is created, opens it too. Without both, everything in it is lost.
+- **What it cannot protect against:** someone who can change this repository or the hosting could change the page itself and catch the password the next time it is typed. The same goes for a device with malicious software on it. Keep two-step sign-in on for GitHub and netcup.
+- **Why a subdomain:** browsers keep it apart from aaronlab.de, so a mistake in another page, such as the coaching form, cannot reach an open vault. Never load a script from another website here, and never publish `vault/` inside `site/`.
+- **Signing in** lasts until the page is closed, reloaded, locked, or not used for 10 minutes. After 10 wrong tries, a connection has to wait 15 minutes.
+- **The set-up link** can only create a vault, and only while there is none. The repository holds the fingerprint of its key, `SETUP_HASH` in `store.php`.
+- **The data** is in `private/` in the vault's folder on the server. Never empty that folder.
+- **Backup:** "Download a backup" saves everything in one file, still encrypted. The page opens it again under "Open a backup file". Without the website, `node tools/open-vault-backup.mjs <backup file> <new folder>` does the same. A backup opens with the password and recovery key from the day it was made.
+- **One document** can have up to 300 MB. PDFs, pictures and text are shown on the page; everything else can only be downloaded, because it could run as a program inside the vault.
+- **Publishing:** a third scheduled task in Plesk copies `vault/`, `site/assets/` and `site/coaching/engine/` from the live branch into the vault's folder, without their first folder, so the vault finds the shared look at `/assets/` and the PDF viewer at `/coaching/engine/`.
+
+To test it, use a folder outside the repository:
+
+```sh
+mkdir -p /tmp/vault/coaching && cp vault/* /tmp/vault && cp -r site/assets /tmp/vault && cp -r site/coaching/engine /tmp/vault/coaching
+php -S localhost:8000 -t /tmp/vault
+```
+
+Put the SHA-256 of a key of your own in `SETUP_HASH` of the copy, and open `http://localhost:8000/#setup=` with that key.
 
 ## Privacy
 
