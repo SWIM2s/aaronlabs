@@ -4,7 +4,7 @@
 
 // The projects. A new one needs one entry here: it then shows up in the menu and on the home page.
 // photo: a picture variable from brand.css, for the menu. number: a function that returns the live figure for the menu.
-// photo, number and label can be left out.
+// photo, number and label can be left out. url: the full address, for a project on a subdomain.
 const lab={
   projects:[
     // Strava only allows the data to be shown to Aaron. "locked" means: no figure on devices that are not signed in there
@@ -12,6 +12,8 @@ const lab={
       number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.php')).runs.map(r=>r[3]||Infinity)))},
     // On Aaron's own devices it leads straight to the desk, on all others to the form
     {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something'},
+    // Only the link is here. The vault has its own password, and its documents are encrypted
+    {name:'Vault',path:'vault',url:'https://vault.aaronlab.de/',short:'My private documents',text:'My own documents in one safe place, encrypted. Only I can open them.',button:'Open my vault'},
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
@@ -26,6 +28,7 @@ const lab={
   isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},
   figure:p=>p.locked&&!lab.isIn(p.path)?undefined:p.number,
   menu:()=>[...lab.mine.filter(p=>lab.isIn(p.path)),...lab.projects],
+  link:p=>p.url||`/${p.path}/`,
 
   // Numbers: 1.234,5 and times: 25:30 or 1:05:00
   num:(n,digits=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits}),
@@ -56,10 +59,10 @@ const lab={
     bar.after(el('div','veil'));
     const menu=bar.querySelector('.menu'),opener=bar.querySelector('.open'),entries=lab.menu();
     entries.forEach((p,i)=>{
-      const entry=el('a','entry');entry.href=`/${p.path}/`;
+      const entry=el('a','entry');entry.href=lab.link(p);
       if(location.pathname.startsWith(`/${p.path.split('/')[0]}/`))entry.setAttribute('aria-current','page');
       if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
-      entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path','aaronlab.de/'+p.path)));
+      entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path',p.url?new URL(p.url).host:'aaronlab.de/'+p.path)));
       if(lab.figure(p))entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
       const row=el('li','',entry);row.style.setProperty('--i',i);menu.querySelector('ul').append(row);
     });
