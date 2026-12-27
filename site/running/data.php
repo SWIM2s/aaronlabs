@@ -1,9 +1,7 @@
 <?php
-// The running data, only for Aaron. It uses the password of the coaching desk and its private folder on the server.
-//   GET              the data, on a device that is signed in; otherwise 401
-//   POST password    signs this device in and answers with the data
-//   POST out         signs this device out
-//   GET ?key         the public key that .github/workflows/update-running.yml locks the data with
+// The running data, only for Aaron. It uses the private folder of the coaching desk on the server.
+//   GET         the data, on a device that is signed in at /signin/; otherwise 401
+//   GET ?key    the public key that .github/workflows/update-running.yml locks the data with
 // data.enc is public, but only this server has the key that opens it.
 declare(strict_types=1);
 const LANGUAGE = 'en';
@@ -46,8 +44,6 @@ function answer(int $status, string $json): void
     echo $json;
 }
 
-function refuse(string $problem = ''): void { answer(401, json_encode(['problem' => $problem], JSON_THROW_ON_ERROR)); }
-
 run(function () {
     if (isset($_GET['key'])) {
         header('Content-Type: text/plain; charset=utf-8');
@@ -55,13 +51,9 @@ run(function () {
         return;
     }
     $config = config();
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (typed('do') === 'out') { remember('lab-running', '', '/running/'); refuse(); return; }
-        if (!isset($config['password'])) { refuse('There is no password yet. Please choose one on your coaching desk first.'); return; }
-        try { limited(['enter-' . visitor() => 10], 900, 'Too many tries. Please wait 15 minutes.'); } catch (Problem $p) { refuse($p->getMessage()); return; }
-        if (!password_verify(typed('password'), $config['password'])) { refuse('This password is not right.'); return; }
-    } elseif (!isset($config['password']) || !hash_equals(runningKey($config), cookie('lab-running'))) { refuse(); return; }
+    $in = isCoach($config) || hash_equals(runningKey($config), cookie('lab-running'));
+    if (!isset($config['password']) || !$in) { answer(401, '{}'); return; }
     $data = runningData();
-    remember('lab-running', runningKey($config), '/running/');   // another 400 days
+    if (isCoach($config)) signIn($config);   // another 400 days
     answer($data === null ? 503 : 200, $data ?? '{}');
 });

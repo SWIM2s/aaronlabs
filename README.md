@@ -5,13 +5,14 @@ The source of https://aaronlab.de.
 | Path | What it is |
 | --- | --- |
 | `site/` | **Everything in here is online**, at the same path. Apart from `vault/`, nothing outside it is copied to a website. |
-| `site/running/` | https://aaronlab.de/running/, the running dashboard, behind the password of the coaching desk |
+| `site/running/` | https://aaronlab.de/running/, the running dashboard, only for Aaron after signing in |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
 | `site/coaching/` | https://aaronlab.de/coaching/, a form for questions and files, and the desk behind a password where Aaron edits and answers them |
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
-| `site/write/` | https://aaronlab.de/write/, a private writing space that opens with a private link |
+| `site/write/` | https://aaronlab.de/write/, a private writing space |
+| `site/signin/` | https://aaronlab.de/signin/, the one sign-in for Aaron's private pages, with Face ID, Touch ID or a password |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `vault/` | https://vault.aaronlab.de, private documents, encrypted. A website of its own with its own folder on the server |
 | `tools/` | Scripts that prepare data |
@@ -43,6 +44,20 @@ GitHub's own schedule often starts late or not at all, so the [Hourly timer](.gi
 
 The `schedule` lines in the two update workflows stay as a backup.
 
+## How signing in works
+
+https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. There is one user, Aaron, and nobody can register. The vault is separate and keeps its own password.
+
+- **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
+- **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
+- **Forgotten password:** "I forgot my password" emails a link to the saved address. It works once and for one hour.
+- **A new password** signs out all other devices and turns off Face ID and Touch ID everywhere, in case someone else had access. Turn them on again afterwards. The older private link of Write is separate and keeps working until `LINK_HASH` in `site/write/store.php` is replaced.
+- **A lost device:** remove it at `/signin/` and change the password. Removing alone does not sign it out.
+- **The settings** are in the coaching section's private folder on the server. The cookie `lab` signs a device in; `private/signin.php` holds its fingerprint for Write.
+- Passkeys belong to `aaronlab.de`. They stop working if the website moves to another address; the password does not.
+
+To test it, run `php -S localhost:8000 -t site` and use the address `localhost`, because browsers do not allow Face ID at `127.0.0.1`.
+
 ## How the running dashboard is updated
 
 Strava → GitHub Actions → `site/running/data.enc` → the server → aaronlab.de/running
@@ -52,7 +67,7 @@ Strava's rules say that the data may only be shown to Aaron, so the page is priv
 - `site/running/data.enc` is for the website. Only the server has the key that opens it, in the private folder of the coaching section. `data.php` hands the data out on devices that are signed in.
 - `tools/running-data.enc` is for the update script and locked with the Strava client secret. Without it, the script fetches all runs again.
 
-**Signing in** takes the password of the coaching desk, and a device that opens the desk is signed in to the running page as well. A new password signs out all devices. Running is always in the Projects menu and on the home page, but its numbers only show on devices that are signed in (`locked` in `brand.js`); on all others the entry leads to the password.
+**Signing in** happens at [/signin/](#how-signing-in-works). Running is always in the Projects menu and on the home page, but its numbers only show on devices that are signed in (`locked` in `brand.js`); on all others the entry leads to the password.
 
 The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs, asks the website for its public key and saves both files, also without a new run, because the dates of the commits would otherwise show the days of the runs. The page writes its headlines and charts from the data.
 
@@ -95,8 +110,7 @@ Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It make
 
 Without the private link, at most 8 messages a day from one connection and 15 in total get through, their files are limited to 10 MB a message and 200 MB in total, and are not emailed. Both pages ask search engines to stay away. Coaching is always in the Projects menu and on the home page. It leads to the form, which has a button to the desk, and on devices that are signed in straight to the desk.
 
-- **The password** is chosen on the desk itself. Only its fingerprint is saved. The first one can only be chosen on a device that was already signed in at the old address, or with an old private link to the board; those links end when it is chosen. A new password signs out all other devices. After 10 wrong tries, a connection has to wait 15 minutes.
-- **Forgotten password:** "I forgot my password" emails a link to the saved address. It works once and for one hour.
+- **Signing in** to the desk happens at [/signin/](#how-signing-in-works). The first password can only be chosen on a device that was already signed in at the old address, or with an old private link to the board; those links end when it is chosen.
 - **Nothing private is in this repository.** Questions, files, email addresses and the settings are in `site/abitur/private/`, where they were before the section moved. That folder exists only on the server and is ignored by Git. The hosting does not let PHP write outside the website's folder. So the web server's own account cannot read these files, opening their address shows nothing, and their content is encrypted. The key is in the same folder, so anyone with the hosting login or a full backup can still read everything.
 - **Never delete `private/key.php`.** Nothing can be read without it. A backup needs the whole `private/` folder.
 - **Never empty the website's folder on the server**, because this would delete all questions and answers. A normal release only adds and replaces files. Nothing is copied to GitHub, so only the hosting's own backup covers this folder.
@@ -111,9 +125,9 @@ To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` a
 
 ## How the writing space works
 
-https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is in the Projects menu only on devices that are signed in to it, and asks search engines to stay away.
+https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is in the Projects menu only on devices that are signed in, and asks search engines to stay away.
 
-- **Signing in:** one private link signs in a device for 400 days. "Open on another device" on the page shares it. The repository only holds the fingerprint of its key, `LINK_HASH` in `store.php`; the comment there says how to make a new link.
+- **Signing in** happens at [/signin/](#how-signing-in-works). The older private link still works too and signs in a device for 400 days, only here. "Open on another device" shares it, on devices that used it. The repository only holds the fingerprint of its key, `LINK_HASH` in `store.php`; the comment there says how to make a new link.
 - **Laying out pages happens in the browser**, not on the server. The first document on a device downloads about 13 MB, which the browser then keeps.
 - **Documents and pictures are only on the server**, encrypted, in `site/write/private/`, which works like the private folder of the coaching section: never delete `key.php` in it, never empty the website's folder, and only the hosting's own backup covers it.
 - **Text the server does not have yet** stays in the browser and is saved once there is a connection. If a document was changed on two devices at once, the second one becomes a separate copy, so nothing is overwritten.
