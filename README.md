@@ -137,7 +137,7 @@ To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK
 
 ## How the vault works
 
-https://vault.aaronlab.de keeps Aaron's private documents in one place, with categories, search and expiry dates. `vault/` holds only the program. It is not linked from the other pages and asks search engines to stay away.
+https://vault.aaronlab.de keeps Aaron's private documents in one place, with categories, search and expiry dates. `vault/` holds only the program. The Projects menu links to it, the home page does not (`menuOnly` in `brand.js`), and it asks search engines to stay away.
 
 - **Encryption happens in the browser**, before anything is uploaded (`crypto.js` explains how). The server, a hosting backup and anyone who copies them see only unreadable data. They can see how many files there are, how large they are and when they were saved, but no names, categories or notes.
 - **The password cannot be reset by anyone.** The recovery key, shown when the vault is created, opens it too. Without both, everything in it is lost.
@@ -148,10 +148,10 @@ https://vault.aaronlab.de keeps Aaron's private documents in one place, with cat
 - **The data** is in `private/` in the vault's folder on the server. Never empty that folder.
 - **Backup:** "Download a backup" saves everything in one file, still encrypted. The page opens it again under "Open a backup file". Without the website, `node tools/open-vault-backup.mjs <backup file> <new folder>` does the same. A backup opens with the password and recovery key from the day it was made, also when there is no vault on the server any more. The page cannot copy a backup back into a vault: download the documents from it and add them again.
 - **One document** can have up to 300 MB. PDFs, pictures and text are shown on the page; everything else can only be downloaded, because it could run as a program inside the vault.
-- **Publishing:** a third scheduled task in Plesk copies `vault/`, `site/assets/` and `site/coaching/engine/` from the live branch into the vault's folder, without their first folder, so the vault finds the shared look at `/assets/` and the PDF viewer at `/coaching/engine/`. It runs every five minutes (`*/5 * * * *`) and also removes the hosting's placeholder page:
+- **Publishing:** a third scheduled task in Plesk copies `vault/`, `site/assets/` and `site/coaching/engine/` from the live branch into the vault's folder, `vault.aaronlab.de/httpdocs`, without their first folder, so the vault finds the shared look at `/assets/` and the PDF viewer at `/coaching/engine/`. It runs every five minutes (`*/5 * * * *`) and also removes the hosting's placeholder page:
 
 ```sh
-for d in vault.aaronlab.de aaronlab.de/vault.aaronlab.de aaronlab.de/vault; do [ -d "$d" ] && break; done; r=aaronlabs-claude-project-thread-oxq3n3; curl -fsS -m 120 --etag-compare v.etag --etag-save v.etag -o v.tgz https://codeload.github.com/SWIM2s/aaronlabs/tar.gz/refs/heads/claude/project-thread-oxq3n3 && { [ ! -s v.tgz ] || { tar -xzf v.tgz -C "$d" --strip-components=2 $r/vault $r/site/assets $r/site/coaching/engine && rm -f "$d/index.html" && echo "published to $d"; }; } && rm -f v.tgz || { rm -f v.tgz v.etag; echo failed; }
+d=vault.aaronlab.de/httpdocs; r=aaronlabs-claude-project-thread-oxq3n3; curl -fsS -m 120 --etag-compare v.etag --etag-save v.etag -o v.tgz https://codeload.github.com/SWIM2s/aaronlabs/tar.gz/refs/heads/claude/project-thread-oxq3n3 && { [ ! -s v.tgz ] || { tar -xzf v.tgz -C $d --strip-components=2 $r/vault $r/site/assets $r/site/coaching/engine && rm -f $d/index.html && echo published; }; } && rm -f v.tgz || { rm -f v.tgz v.etag; echo failed; }
 ```
 
 To test it, use a folder outside the repository:

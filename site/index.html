@@ -47,9 +47,9 @@
 <script>
 const {el,num}=lab;
 
-// One row for every project in brand.js: the name, a sentence and a small drawing of the last twelve months
+// One row for every project in brand.js, except those only in the menu: the name, a sentence and a small drawing of the last twelve months
 const arrow='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
-const rows=lab.projects.map(p=>{
+const rows=lab.projects.filter(p=>!p.menuOnly).map(p=>{
   const go=el('span','to'),say=el('span','say quiet'),year=el('span','year'),row=el('a','row',el('span','name',el('span','fig',p.name),el('span','quiet',p.short)),say,year,go);
   go.innerHTML=arrow;row.href=`/${p.path}/`;
   document.querySelector('.rows').append(el('li','',row));

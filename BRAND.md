@@ -136,7 +136,7 @@ Every page starts like this:
 
 `brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu, the way to sign in (a person icon on a phone) and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
 
-**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
+**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. A project on a subdomain also gets `url`, its full address, and `menuOnly:true` leaves out the row on the home page. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
 
 What `brand.js` offers a page:
 
