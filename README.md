@@ -123,7 +123,7 @@ To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK
 
 ## How the vault works
 
-https://vault.aaronlab.de keeps Aaron's private documents in one place, with categories, search and expiry dates. `vault/` holds only the program. The Projects menu and the home page link to it, but it asks search engines to stay away.
+https://vault.aaronlab.de keeps Aaron's private documents in one place, with categories, search and expiry dates. `vault/` holds only the program. The Projects menu links to it, the home page does not (`menuOnly` in `brand.js`), and it asks search engines to stay away.
 
 - **Encryption happens in the browser**, before anything is uploaded (`crypto.js` explains how). The server, a hosting backup and anyone who copies them see only unreadable data. They can see how many files there are, how large they are and when they were saved, but no names, categories or notes.
 - **The password cannot be reset by anyone.** The recovery key, shown when the vault is created, opens it too. Without both, everything in it is lost.

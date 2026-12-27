@@ -5,6 +5,7 @@
 // The projects. A new one needs one entry here: it then shows up in the menu and on the home page.
 // photo: a picture variable from brand.css, for the menu. number: a function that returns the live figure for the menu.
 // photo, number and label can be left out. url: the full address, for a project on a subdomain.
+// menuOnly: no row on the home page.
 const lab={
   projects:[
     // Strava only allows the data to be shown to Aaron. "locked" means: no figure on devices that are not signed in there
@@ -13,7 +14,7 @@ const lab={
     // On Aaron's own devices it leads straight to the desk, on all others to the form
     {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something'},
     // Only the link is here. The vault has its own password, and its documents are encrypted
-    {name:'Vault',path:'vault',url:'https://vault.aaronlab.de/',short:'My private documents',text:'My own documents in one safe place, encrypted. Only I can open them.',button:'Open my vault'},
+    {name:'Vault',path:'vault',url:'https://vault.aaronlab.de/',short:'My private documents',menuOnly:true},
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
