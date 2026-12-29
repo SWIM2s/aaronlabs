@@ -105,7 +105,7 @@ function news(string $me, array $accounts, bool $self): array
         $there = array_filter($room['players'], fn($p) => !$p['left']);
         $others = array_filter($there, fn($p, $id) => (string) $id !== $me && $p['seen'] > now() - 180000, ARRAY_FILTER_USE_BOTH);
         $names = array_column(array_values($others), 'name');
-        foreach ($there as $id => $p) if (here($p) && empty($p['self'])) $online[$id] = $between ? ($online[$id] ?? 'frei') : 'spielt';
+        foreach ($there as $id => $p) if (!$between && here($p) && empty($p['self'])) $online[$id] = 'spielt';
         if ($in && $between) $mine = ['drin' => $there, 'rufe' => $room['calls'] ?? []];
         $call = $room['calls'][$me] ?? null;
         if ($call && !$call['no'] && $call['until'] > now() && $between && !$in && count($there) < 4 && isset($others[$call['from']])) {
@@ -171,8 +171,8 @@ function live(string $do, string $me, array $accounts, bool $self): array
             $room['players'] = array_filter($room['players'], fn($p) => !$p['left']);
             if (count($room['players']) >= 4) throw new Problem('In diesem Duell sind schon vier Leute.');
             $room['players'][$me] = $player;
-            unset($room['calls'][$me]);
         } elseif (!$in) throw new Problem($gone);
+        if ($do === 'live-rein') unset($room['calls'][$me]);
         $room['used'] = now();
         $my = &$room['players'][$me];
         $my['seen'] = now();
@@ -191,7 +191,7 @@ function live(string $do, string $me, array $accounts, bool $self): array
             $there = (load(HERE) ?? [])[$who] ?? null;
             if ($self || !$there || !empty($there['self']) || $there['seen'] < now() - ONLINE) throw new Problem('Diese Person ist gerade nicht mehr online.');
             $old = $room['calls'][$who] ?? null;
-            if (!isset($room['players'][$who]) || $room['players'][$who]['left']) if (!$old || $old['until'] < now()) $room['calls'][$who] = ['from' => $me, 'until' => now() + CALL, 'no' => false];
+            if (!isset($room['players'][$who]) || $room['players'][$who]['left']) if (!$old || $old['until'] < now() || (!$old['no'] && ($room['players'][$old['from']]['left'] ?? true))) $room['calls'][$who] = ['from' => $me, 'until' => now() + CALL, 'no' => false];
         } elseif ($do === 'live-tipp' && $phase === 'frage' && typed('runde') === (string) $round && !isset($room['tips'][$round][$me])) {
             foreach (['x', 'y', 'km'] as $n) if (!preg_match('/^-?\d{1,5}$/D', typed($n))) throw new Problem('Dieser Punkt ist nicht lesbar.');
             $km = max(0, min(20100, (int) typed('km')));

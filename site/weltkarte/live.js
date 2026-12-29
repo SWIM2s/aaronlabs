@@ -68,7 +68,7 @@ const Live={
   async betrete(was,statt){
     const vorher=Live.raum&&Live.id,start=Date.now(),d=await Stand.frage({...was,id:Stand.konto.id}),r=Raum,l={art:'live',live:Live};
     // Wer inzwischen etwas anderes angefangen hat, wird nicht herausgerissen
-    if(r.offen&&(!statt||r.lauf!==statt))return Live.raus(d.id);
+    if(r.offen&&(!statt||r.lauf!==statt||Live.raum&&!['lobby','ende'].includes(Live.raum.phase)))return Live.raus(d.id);
     clearTimeout(r.gleich);r.n.classList.remove('knapp');
     if(vorher&&vorher!==d.id)Live.raus(vorher);
     r.auf();r.lauf=l;r.jetzt=null;r.antwort=null;r.fertig=false;r.n.dataset.art='live';
@@ -90,11 +90,14 @@ const Live={
     const nr=Live.nr=(Live.nr||0)+1;let d={offen:[],rufe:[],da:null};
     if(Stand.konto&&!Stand.abgelaufen)try{d=await Stand.frage({do:'live-offen',id:Stand.konto.id})}catch{return}
     if(nr!==Live.nr)return;
-    Object.assign(Live,d);Live.zeigeOffene();Live.zeigeDa();Live.melde();
+    Object.assign(Live,d);Live.zeige();
   },
+  zeige(){Live.zeigeOffene();Live.zeigeDa();Live.melde()},
   // Alle fünf Sekunden, aber nicht während einer Runde. Wer eine Viertelstunde nichts tut, gilt nicht mehr als online
   puls(){
-    if(!document.hidden&&Stand.konto&&Date.now()-Live.wach<9e5&&(!Live.raum||['lobby','ende'].includes(Live.raum.phase)))Live.schau();
+    if(document.hidden||!Stand.konto||Live.raum&&!['lobby','ende'].includes(Live.raum.phase))return;
+    if(Date.now()-Live.wach<9e5)return Live.schau();
+    Live.nr++;Object.assign(Live,{offen:[],rufe:[],da:Live.da&&[]});Live.zeige();
   },
   wach:Date.now(),
   zeigeOffene(){
@@ -135,17 +138,21 @@ const Live={
   // Die Meldung oben am Rand: Jemand lädt ein, oder jemand wartet. Bei einem Test stört nur eine echte Einladung
   weg:new Set(),
   melde(){
+    // Während einer Runde und hinter einem offenen Fenster bleibt sie weg
+    const still=$('dialog').open||Live.raum&&!['lobby','ende'].includes(Live.raum.phase);
     const lauf=Raum.lauf,karteZuSehen=!Raum.offen&&$('wartet').getBoundingClientRect().bottom>60&&$('wartet').getBoundingClientRect().top<innerHeight-60;
-    const ruf=Live.rufe.find(o=>!Live.weg.has(o.id+o.bis));
-    const wartet=!ruf&&!Live.raum&&!karteZuSehen&&(!Raum.offen||['lernen','wiederholen'].includes(lauf?.art))&&Live.offen.find(o=>!o.laeuft&&!Live.weg.has(o.id));
+    const ruf=!still&&Live.rufe.find(o=>!Live.weg.has(o.id+o.bis));
+    const wartet=!ruf&&!still&&!Live.raum&&!karteZuSehen&&(!Raum.offen||['lernen','wiederholen'].includes(lauf?.art))&&Live.offen.find(o=>!o.laeuft&&!Live.weg.has(o.id));
     const o=ruf||wartet,orte=[$('klopf'),Raum.klopf].filter(Boolean),ort=Raum.offen?Raum.klopf:$('klopf');
     const was=o?o.id+(o.bis||''):'';
-    orte.forEach(n=>{if(n!==ort||!o){n.replaceChildren();n.dataset.war=''}});
+    const drin=orte.some(n=>n.contains(document.activeElement));
+    orte.forEach(n=>{if(n!==ort||n.dataset.war!==was){n.replaceChildren();n.dataset.war=''}});
+    // Verschwindet die Meldung unter den Tasten, geht es im Raum oder auf der Seite weiter
+    if(drin&&!orte.some(n=>n.contains(document.activeElement)))(Raum.offen?Raum.ort:$('los').querySelector('button'))?.focus({preventScroll:true});
     if(!o||!ort||ort.dataset.war===was)return;
     ort.dataset.war=was;
     const nein=()=>{
-      Live.weg.add(was);const drin=ort.contains(document.activeElement);Live.melde();
-      if(drin)(Raum.offen?Raum.ort:$('los').querySelector('button'))?.focus({preventScroll:true});
+      Live.weg.add(was).add(o.id);Live.melde();
       if(ruf)Stand.frage({do:'live-nein',id:Stand.konto?.id||'',raum:o.id}).catch(()=>{});
     };
     ort.replaceChildren(el('div','',el('p','',ruf?`${o.name} lädt dich zum Live-Duell ein, mit Ländern aus ${gebietName(o.gebiet)}.`:Live.satz(o)),
@@ -197,7 +204,8 @@ const Live={
     const bild=[d.phase,d.runde,d.laender.join()].join();
     if(bild!==Live.bild){
       // Klänge nur bei einem Wechsel, nicht beim Zurückkommen in ein laufendes Duell
-      Live.wechsel=!!Live.bild;Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]()}
+      Live.wechsel=!!Live.bild;Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]();
+      if(d.phase==='ende')Live.schau();else Live.melde()}
     Live.leute();Live.uhr();
     // Ein Punkt, der unterwegs verloren ging, geht noch einmal los
     if(d.phase==='frage'&&Live.gesendet===d.runde&&!Live.tipps(d.runde)[Stand.konto.id])Live.schicke();
