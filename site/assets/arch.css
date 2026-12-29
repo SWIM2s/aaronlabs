@@ -1,0 +1,18 @@
+/* The logo as a sculpture, with the sun behind it in the light look and the moon in the dark one. On the home page and the "page not found" page.
+   <div class="arch"><i class="sky"><b class="sol"></b><b class="luna"></b></i><i class="night"></i><i class="day"></i></div>, with its width in --w */
+.arch{position:absolute;width:var(--w);aspect-ratio:1600/1120}
+.arch>.night,.arch>.day{position:absolute;inset:0;background:center/100% 100% no-repeat;opacity:0;
+  -webkit-mask:linear-gradient(#000 82%,#0000),linear-gradient(90deg,#0000,#000 30% 80%,#0000);-webkit-mask-composite:source-in;
+  mask:linear-gradient(#000 82%,#0000) intersect,linear-gradient(90deg,#0000,#000 30% 80%,#0000)}
+:root:not([data-theme=light]) .arch>.night,[data-theme=light] .arch>.day{opacity:1}
+.both>.night,:root:not([data-theme=light]) .arch>.night{background-image:url(arch-night.webp)}
+.both>.day,[data-theme=light] .arch>.day{background-image:url(arch-day.webp)}
+.sky{position:absolute;left:50%;top:40.2%;width:0;height:0}
+.sky b{position:absolute;width:calc(var(--w)*.27);aspect-ratio:1;border-radius:50%;translate:-50% -50%}
+.sol{background:radial-gradient(circle at 50% 35%,#f0a070,#d9673a 75%)}
+.luna{background:radial-gradient(circle at 42% 38%,#fbf6e9,#d9d3c4 80%);box-shadow:0 0 calc(var(--w)*.09) #efe8d62e}
+/* The one that is not up waits behind the ground */
+:root:not([data-theme=light]) .sol,[data-theme=light] .luna{transform:translateY(calc(var(--w)*.34)) scale(.8);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .sky b{transition:transform 1.5s cubic-bezier(.3,.1,.1,1),opacity .7s}
+}

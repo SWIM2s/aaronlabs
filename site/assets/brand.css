@@ -79,9 +79,9 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 [data-theme=light] .rays{scale:1;rotate:0deg;opacity:1}
 [data-theme=light] .stars{opacity:0;translate:-6px 0}
 [data-theme=light] .cloud{opacity:1;translate:0 0}
-/* The new look spreads out from the switch (lab.flip); the switch itself stays on top and moves */
-::view-transition{pointer-events:none}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* The new look spreads out from the switch (lab.flip, which sets "turning"); the switch itself stays on top and moves */
+::view-transition{pointer-events:none;background:var(--page)}
+.turning::view-transition-old(root),.turning::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-group(look){animation:none}
 ::view-transition-old(look){display:none}::view-transition-new(look){animation:none}
 @media(prefers-reduced-motion:no-preference){
@@ -89,6 +89,17 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
   .stars,.cloud{transition:opacity .45s .1s,translate .65s cubic-bezier(.2,.8,.2,1)}
   .switch{transition:background-color .5s,border-color .5s}
 }
+
+/* From page to page: the header stays, the old page fades out and the new one glides in */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  html:not(.turning) .bar{view-transition-name:bar}
+  html:not(.turning)::view-transition-old(root){animation:page-out .16s ease-in both}
+  html:not(.turning)::view-transition-new(root){animation:page-in .46s .08s cubic-bezier(.2,.8,.2,1) both}
+  ::view-transition-group(bar),::view-transition-old(bar),::view-transition-new(bar){animation-duration:.24s}
+}
+@keyframes page-out{to{opacity:0}}
+@keyframes page-in{from{opacity:0;transform:translateY(18px)}}
 
 /* Buttons */
 .button{display:inline-grid;align-items:center;min-height:52px;padding:0 22px;border:1px solid transparent;border-radius:12px;background:var(--button);color:var(--on-button);font-weight:500;text-decoration:none;white-space:nowrap}
@@ -146,6 +157,7 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 /* Footer */
 footer{border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding-block:36px 44px;color:var(--quiet)}
+.legal{display:flex;gap:24px}
 footer a{display:inline-grid;align-items:center;min-height:44px;text-underline-offset:.25em}
 
 @media(hover:hover){

@@ -6,6 +6,9 @@
   </FilesMatch>
 </IfModule>
 
+# A page that does not exist
+ErrorDocument 404 /404.html
+
 # Requests that go through admin/page.php (see "How the admin panel works" in README.md):
 <IfModule mod_rewrite.c>
   RewriteEngine On

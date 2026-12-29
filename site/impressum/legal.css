@@ -1,0 +1,9 @@
+/* Impressum and Datenschutz: plain text in one column */
+main{padding-block:clamp(48px,6vw,96px) clamp(80px,9vw,136px)}
+h1{font-size:clamp(2.5rem,4.6vw,4.4rem);margin-bottom:clamp(28px,4vw,56px)}
+section{display:grid;grid-template-columns:1fr 2.1fr;gap:12px clamp(28px,4vw,72px);padding-block:30px;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.35rem,1.7vw,1.6rem);line-height:1.25;hyphens:auto}
+section>div{display:grid;gap:14px;max-width:62ch;line-height:1.6}
+address{font-style:normal}
+main a{text-underline-offset:.25em;overflow-wrap:anywhere}
+@media(max-width:1020px){section{grid-template-columns:1fr}}

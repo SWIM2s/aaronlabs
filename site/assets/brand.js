@@ -116,6 +116,24 @@ const lab={
     addEventListener('pageshow',e=>{if(e.persisted)set(false)});
 
     lab.addSwitch(bar.querySelector('#look'));
+    if(!location.hostname.startsWith('vault.')){lab.app();addEventListener('load',lab.legal)}
+  },
+
+  // "Add to Home Screen" on a phone makes an app that opens the website full screen
+  app(){
+    const add=(tag,values)=>document.head.append(Object.assign(document.createElement(tag),values));
+    add('link',{rel:'manifest',href:'/app.json'});
+    add('meta',{name:'apple-mobile-web-app-title',content:'aaronlab'});
+  },
+
+  // Impressum and Datenschutz in the footer, once Aaron has filled them in (site/impressum/)
+  async legal(){
+    const foot=document.querySelector('footer .wrap');if(!foot)return;
+    let pages;try{pages=sessionStorage.getItem('lab-legal')}catch{}
+    if(!pages||location.pathname==='/admin/')try{pages=await(await fetch('/impressum/?ready')).text();sessionStorage.setItem('lab-legal',pages)}catch{pages??=''}
+    const all={impressum:'Impressum',datenschutz:'Datenschutz'},links=lab.el('span','legal');
+    for(const page in all)if(pages.split(' ').includes(page)){const a=lab.el('a','',all[page]);a.href=`/${page}/`;links.append(a)}
+    if(links.childElementCount)foot.append(links);
   },
 };
 
