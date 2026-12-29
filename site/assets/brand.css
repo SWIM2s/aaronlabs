@@ -50,7 +50,6 @@ h3{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.2}
 .me svg{flex:none;width:36px}
 .me circle{fill:var(--button-2);stroke:var(--shade);stroke-width:.7}
 .me path{fill:var(--quiet)}
-.me.on circle{fill:var(--leaf-panel);stroke:none}.me.on path{fill:var(--on-panel)}
 .me span{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me span:empty{display:none}
 
 /* Projects menu: slides open under the header */

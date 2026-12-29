@@ -215,7 +215,7 @@ Use one `.band` to mark the most important section, not several.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
 
-- **The account** is in one place only: the unknown person in the header. When someone is signed in, it is green and the username stands next to it. No page shows its own sign-in or "signed in as".
+- **The account** is in one place only: the unknown person in the header. It is always grey. When someone is signed in, the username stands next to it. No page shows its own sign-in or "signed in as".
 
 ## 8. Movement
 

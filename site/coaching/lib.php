@@ -526,6 +526,7 @@ function run(callable $page): void
     headers();
     checkOrigin();
     try { $page(); } catch (Throwable $error) {
+        while (ob_get_level()) ob_end_clean();
         error_log('abitur: ' . $error);
         http_response_code(500);
         header('Content-Type: text/plain; charset=utf-8');
@@ -548,7 +549,8 @@ function explain(Problem $p): string
 
 /** "own" is the address of a page's own style and script, without the ending. */
 function page(string $title, callable $body, ?callable $footer = null, string $own = ''): void
-{ ?>
+{
+    ob_start();   // if something fails halfway, run() throws the unfinished page away ?>
 <!DOCTYPE html>
 <html lang="<?= LANGUAGE ?>" data-theme="dark">
 <head>
@@ -558,10 +560,10 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=15"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=13">
+<script src="/assets/brand.js?v=16"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=14">
 <link rel="stylesheet" href="/coaching/coaching.css?v=3">
-<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=2">
+<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=3">
 <script src="<?= $own ?>.js?v=2" defer></script>
 <?php } ?>
 </head>
@@ -572,7 +574,9 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 <footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
 </body>
 </html>
-<?php }
+<?php
+    ob_end_flush();
+}
 
 function notice(?string $text, string $role = 'alert'): void
 {
