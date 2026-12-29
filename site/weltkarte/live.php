@@ -71,7 +71,7 @@ function view(string $key, array $room, string $me): array
 function countries(): array
 {
     $ids = explode(',', typed('laender'));
-    if (count($ids) !== ROUNDS || count(array_unique($ids)) !== ROUNDS || preg_grep('/^[A-Z]{3}$/D', $ids, PREG_GREP_INVERT)) throw new Problem('Das Duell konnte nicht starten.');
+    if (count($ids) !== ROUNDS || count(array_unique($ids)) !== ROUNDS || preg_grep('/^(?!PSE)[A-Z]{3}$/D', $ids, PREG_GREP_INVERT)) throw new Problem('Das Duell konnte nicht starten. Lade die Seite bitte neu.');
     return $ids;
 }
 

@@ -277,7 +277,7 @@ const Raum={
     }else{
       const n=naechstes();
       r.frage.replaceChildren(el('h2','',l.art==='wiederholen'?'Alles wiederholt':l.dinge.length===1?'Das hast du gelernt':`${zahl(l.dinge.length)} gelernt`),
-        el('p','quiet',l.art==='wiederholen'?(fehler.length?`${fehler.length===1?'Ein Land kommt':`${zahl(fehler.length)} kommen`} morgen noch einmal.`:'Ohne Fehler. Die nächste Pause wird länger.'):'Morgen fragt dich die Karte danach. So bleibt es im Kopf.'));
+        el('p','quiet',l.art==='wiederholen'?(fehler.length?`${fehler.length===1?'Ein Eintrag kommt':`${zahl(fehler.length)} kommen`} morgen noch einmal.`:'Ohne Fehler. Die nächste Pause wird länger.'):'Morgen fragt dich die Karte danach. So bleibt es im Kopf.'));
       if(n)knoepfe.append(r.knopf(n.text,n.tun),r.knopf('Fertig',zurueck,'soft'));else knoepfe.append(r.knopf('Fertig',zurueck));
     }
     r.unten.append(knoepfe);

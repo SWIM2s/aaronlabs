@@ -12,7 +12,7 @@ const offenIn=s=>s.dinge.filter(d=>!Stand.stufe(d.id));
 // Was als Nächstes dran ist: erst Wiederholungen, dann der nächste Schritt
 function naechstes(){
   const f=faellige();
-  if(f.length){const n=f.slice(0,25);return {text:n.length===1?'Ein Land wiederholen':`${num(n.length)} wiederholen`,tun:()=>wiederhole(n)}}
+  if(f.length){const n=f.slice(0,25);return {text:n.length===1?'Einmal wiederholen':`${num(n.length)} wiederholen`,tun:()=>wiederhole(n)}}
   return naechsterSchritt();
 }
 function naechsterSchritt(){
@@ -54,7 +54,7 @@ function regionen(naechster){
       bild.innerHTML=`<svg viewBox="${a-rand} ${b-rand} ${c-a+rand*2} ${d-b+rand*2}" stroke-width="${Math.max(c-a,d-b)/(r.id==='ueberblick'?320:130)}" aria-hidden="true">${r.id==='ueberblick'?'<use href="#land"/>':r.dinge.map(d=>`<use href="#l-${d.id}"/>`).join('')}</svg>`;
     }
     const balken=el('span','balken',el('i','sitzt'),el('i','uebt'));balken.children[0].style.flexGrow=sitzt;balken.children[1].style.flexGrow=uebt;balken.append(el('i'));balken.children[2].style.flexGrow=n-sitzt-uebt;
-    kopf.append(bild,el('span','titel',el('span','fig',r.name),el('span','quiet',sitzt===n?'Alle sitzen':uebt+sitzt?`${sitzt} von ${n} sitzen, ${uebt} in Arbeit`:r.id==='ueberblick'?'7 Kontinente, 5 Ozeane':`${r.dinge.filter(istLand).length} Länder`)),balken);
+    kopf.append(bild,el('span','titel',el('span','fig',r.name),el('span','quiet',sitzt===n?'Alle sitzen':uebt+sitzt?`${sitzt} von ${n} sitzen, ${uebt} in Arbeit`:r.id==='ueberblick'?'7 Kontinente, 5 Ozeane':[`${r.dinge.filter(istLand).length} Länder`,mehr(r.dinge.filter(istGebiet).length,'1 Gebiet','Gebiete')].filter(t=>!t.startsWith('0')).join(', '))),balken);
     const pfeil=el('span','pfeil');pfeil.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>';kopf.append(pfeil);
     const innen=el('div','innen');innen.id='r-'+r.id;innen.hidden=!auf;
     if(auf){
