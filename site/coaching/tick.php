@@ -1,10 +1,11 @@
 <?php
-// The hourly work: a reminder the evening before a deadline, and the nightly backup.
+// The hourly work: a reminder the evening before a deadline, the nightly backup, and deleting old notes of visits.
 // The "Hourly timer" on GitHub opens this address. It needs no password, because it gives nothing away
 // and does nothing twice, however often it is opened.
 declare(strict_types=1);
 const LANGUAGE = 'en';
 require __DIR__ . '/lib.php';
+require __DIR__ . '/../admin/visits.php';
 
 const EVENING = 18;     // o'clock in Berlin
 const KEEP_DAYS = 14;
@@ -92,9 +93,9 @@ run(function () {
     $config = config();
     $lock = fopen(store('/tick'), 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) { echo "busy\n"; return; }
-    // One of the two failing must not stop the other
+    // One of them failing must not stop the others
     $failed = null;
-    foreach (['backUp', fn() => remind($config)] as $job) try { $job(); } catch (Throwable $error) { error_log('abitur: ' . $error); $failed = $error; }
+    foreach (['backUp', 'forgetVisits', fn() => remind($config)] as $job) try { $job(); } catch (Throwable $error) { error_log('abitur: ' . $error); $failed = $error; }
     if ($failed) throw $failed;
     echo "done\n";
 });

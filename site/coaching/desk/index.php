@@ -4,6 +4,8 @@
 declare(strict_types=1);
 const LANGUAGE = 'en';
 require __DIR__ . '/../lib.php';
+require __DIR__ . '/../../admin/accounts.php';
+require __DIR__ . '/../../admin/visits.php';
 
 /** Puts the answer on the student's page and emails it, with its files, to the address of the question. */
 function answer(array $config): void
@@ -42,8 +44,8 @@ function item(array $t, bool $open, ?string $problem): void
 <?php filePicker('files-' . $t['id']) ?>
 <div class="field"><label for="mail-<?= $t['id'] ?>">Email the answer to</label><input id="mail-<?= $t['id'] ?>" name="mail" type="email" value="<?= e($again ? typed('mail') : $t['mail']) ?>" maxlength="200" autocomplete="off"></div>
 <button class="button" name="do" value="answer">Send answer</button></form>
-<form method="post" action="/coaching/desk/" class="small"><?php seen($t); if (!$answered) { ?><button name="do" value="close">No answer needed</button><?php } ?>
-<details><summary>Delete</summary><p class="quiet">This removes the question, the answers and all files. Backups keep them for up to 14 more days.</p><button name="do" value="delete">Delete now</button></details></form></div></details>
+<form method="post" action="/coaching/desk/" class="small"><?php seen($t); if (!$answered) { ?><button name="do" value="close">No answer needed</button><?php } if (isCoach(config())) { ?>
+<details><summary>Delete</summary><p class="quiet">This removes the question, the answers and all files. Backups keep them for up to 14 more days.</p><button name="do" value="delete">Delete now</button></details><?php } ?></form></div></details>
 <?php }
 
 function boardPage(array $config, ?string $problem): void
@@ -53,9 +55,10 @@ function boardPage(array $config, ?string $problem): void
     $answered = array_filter($all, fn($t) => $t['status'] === 'answered');
     usort($answered, fn($a, $b) => end($b['entries'])['at'] <=> end($a['entries'])['at']);
     $n = count($waiting);
-    define('OPEN', true);
-    signIn($config);   // another 400 days
-    page('Coaching desk', function () use ($config, $problem, $waiting, $answered, $n) {
+    // Someone else that Aaron lets in reads and answers questions. The settings stay his: whoever changes the email address could get his password
+    $aaron = isCoach($config);
+    if ($aaron) { define('OPEN', true); signIn($config); }   // another 400 days
+    page('Coaching desk', function () use ($aaron, $config, $problem, $waiting, $answered, $n) {
         $wanted = number($_GET, 't');
         $shown = in_array($wanted, array_column(array_merge($waiting, $answered), 'id'), true) ? $wanted : ($waiting[0]['id'] ?? 0); ?>
 <section class="top"><h1><?= $n === 0 ? 'No open questions' : ($n === 1 ? 'One open question' : num($n) . ' open questions') ?></h1>
@@ -69,7 +72,7 @@ function boardPage(array $config, ?string $problem): void
         if (!$waiting) { ?><p class="quiet">New questions from <a href="/coaching/">the form</a> show up here.</p><?php }
         if ($waiting) { echo '<div class="items">'; foreach ($waiting as $t) item($t, $t['id'] === $shown, $problem); echo '</div>'; } ?></section>
 <?php   if ($answered) { ?><section class="list"><h2>Answered</h2><?php foreach ($answered as $t) item($t, $t['id'] === $shown, $problem); ?></section><?php } ?>
-<section class="list links"><h2>Settings</h2>
+<?php   if ($aaron) { ?><section class="list links"><h2>Settings</h2>
 <div><h3>For the person you help</h3><p class="quiet">Send this once. It opens the form, and all questions and answers show up on every device.</p>
 <button class="button" type="button" data-share="https://<?= e($config['host']) ?>/coaching/#key=<?= $config['student_key'] ?>">Share this link</button></div>
 <div><h3>Backup</h3><p class="quiet"><?= ($saved = backups()) ? 'The last one is from ' . day(end($saved)) . '. The last 14 days are kept.' : 'The first one is made within the next hour.' ?></p></div>
@@ -78,8 +81,8 @@ function boardPage(array $config, ?string $problem): void
 <form method="post" action="/coaching/desk/"><div class="field"><label for="mail">Email address for new questions</label><input id="mail" name="mail" type="email" value="<?= e($config['mail']) ?>" required maxlength="200" autocomplete="email"></div>
 <button class="button line" name="do" value="save">Save</button></form>
 <form method="post" action="/coaching/desk/"><p class="quiet">If the link for the person you help got into the wrong hands, make a new one. The old one stops working.</p>
-<button class="button line" name="do" value="renew">Make a new link</button></form></details></section>
-<?php }, function () { ?><form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form><?php });
+<button class="button line" name="do" value="renew">Make a new link</button></form></details></section><?php } ?>
+<?php }, !$aaron ? null : function () { ?><form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form><?php });
 }
 
 run(function () {
@@ -89,14 +92,16 @@ run(function () {
     $problem = null;
     // Pages from before the move, and links from older emails, still send these here
     if (in_array($do, ['open', 'choose', 'enter', 'mail', 'out'], true)) { header('Location: /signin/', true, 307); return; }
-    if (!isCoach($config) || !isset($config['password'])) {
+    if (isCoach($config) ? !isset($config['password']) : !mayOpen('desk')) {
         // A device from before the move is only known here, so it gets the cookie that /signin/ can see
         if (isCoach($config)) signIn($config);
         // The browser takes the part after # of a private link along
         header('Location: /signin/?to=' . rawurlencode('/coaching/desk/' . (($id = number($_GET, 't')) ? "?t=$id" : '')), true, 303);
         return;
     }
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') visited('/coaching/desk/');
     try {
+        if (in_array($do, ['save', 'renew', 'delete'], true) && !isCoach($config)) throw new Problem('Only Aaron can do this.');
         if ($_SERVER['REQUEST_METHOD'] === 'POST') checkSize();
         if ($do === 'answer') answer($config);
         if ($do === 'close') { change(number($_POST, 't'), function ($t) { checkSeen($t); $t['status'] = 'answered'; return $t; }); go('desk/'); }

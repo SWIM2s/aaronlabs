@@ -11,3 +11,5 @@
 .devices a{flex:1;display:grid;align-items:center;min-height:56px;text-underline-offset:.3em}
 .ways summary{display:inline-grid;align-items:center;min-height:44px;color:var(--quiet);text-decoration:underline;text-underline-offset:.25em}
 @media(max-width:640px){.ways form>.button:not(.line){width:100%;text-align:center}}
+.ways details[open]>summary{margin-bottom:18px}
+.ways details{display:grid}.ways details>form+form{margin-top:22px}.ways details>.quiet{margin-top:14px}

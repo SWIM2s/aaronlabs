@@ -9,7 +9,7 @@ require __DIR__ . '/store.php';
 privateHeaders();
 $in = signedIn();
 // The menu shows this page only on devices that are signed in here
-$header = "lab.signedIn('write'," . ($in ? 'true' : 'false') . ');lab.header()';
+$header = "lab.signedIn('write'," . ($in ? 'true' : 'false') . ');lab.header()' . ($in ? ";fetch('/admin/visit.php',{method:'POST'}).catch(()=>{})" : '');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-" . base64_encode(hash('sha256', $header, true)) . "'; "
     . "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 $link = right($_COOKIE['write'] ?? null);

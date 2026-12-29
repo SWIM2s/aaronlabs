@@ -238,7 +238,7 @@ Use one `.band` to mark the most important section, not several.
 - Everything works with a keyboard, with a visible outline (2 px, `--leaf`).
 - Buttons and links are at least 44 px high.
 - Charts have a text alternative that says the result, not only "chart".
-- Pages load nothing from other companies' servers and do not track visitors.
+- Pages load nothing from other companies' servers. Visits are only noted on Aaron's own server, without cookies or internet addresses (see the admin panel in `README.md`).
 
 ## 11. Before you call it done
 

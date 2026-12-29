@@ -1,0 +1,51 @@
+/* What only the admin panel adds to coaching.css */
+.top .quiet{margin-top:16px}
+.facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px);margin-top:44px}
+.facts dt{color:var(--quiet);font-size:1rem}
+.facts dd{font-size:clamp(1.9rem,3.3vw,3.1rem);line-height:1.1}
+figure{margin:52px 0 0}
+.chart{width:100%;height:auto;overflow:visible}
+.chart>path{stroke:var(--line)}
+.field{fill:transparent}
+.count{fill:var(--leaf)}
+.chart .on .count{fill:var(--ink)}
+.top figcaption.quiet{max-width:none;display:flex;justify-content:space-between;margin-top:10px;font-size:.98rem}
+
+.part{display:grid;grid-template-columns:1fr 2fr;gap:32px clamp(40px,6vw,100px)}
+.part>div:first-child .quiet{max-width:40ch;margin-top:14px}
+.rows{margin:0;padding:0;list-style:none}
+.rows li{display:grid;gap:4px 24px;padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rows li:last-child{border-bottom:1px solid var(--line)}
+.rows b,.fixed b{font-weight:500}
+.rows small,.access small{display:block;color:var(--quiet);font-size:1rem;font-weight:400}
+.visits li{grid-template-columns:10.5rem 1fr 1.3fr}
+.at{font-variant-numeric:tabular-nums}
+.accounts li{grid-template-columns:1fr 2fr}
+.accounts .fig{font-size:1.5rem;line-height:1.2}
+.more summary{display:inline-grid;align-items:center;min-height:44px;margin-top:8px;color:var(--quiet);text-decoration:underline;text-underline-offset:.25em}
+.more .quiet{max-width:60ch}
+.more .rows{margin-top:8px}
+
+.access{gap:0;justify-items:stretch}
+.access fieldset,.fixed{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:10px 24px;margin:0;padding:16px 0;border:0;border-top:1px solid var(--line)}
+.access legend{float:left;padding:0;font-weight:500}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}
+.ticks>small{flex-basis:100%}
+.access .button{justify-self:start;margin-top:28px}
+.ticks label{position:relative;cursor:pointer}
+.access .ticks input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.ticks span{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 15px 0 12px;border:1px solid var(--shade);border-radius:12px;color:var(--quiet)}
+/* An empty box, and a tick in it. Not only the colour says what is on */
+.ticks span::before{content:"";flex:none;display:grid;place-items:center;width:20px;height:20px;border:1px solid var(--shade);border-radius:6px;font-size:.95rem;line-height:1}
+.ticks :checked+span{border-color:var(--ink);background:var(--button-2);color:var(--ink)}
+.ticks :checked+span::before{content:"✓";border-color:var(--button);background:var(--button);color:var(--on-button)}
+.ticks :focus-visible+span{outline:2px solid var(--leaf);outline-offset:3px}
+/* Open to everyone: single people make no difference */
+.ticks:has(.all :checked) .person{display:none}
+
+@media(max-width:1020px){.part{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .visits li,.accounts li,.access fieldset,.fixed{grid-template-columns:1fr}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .access .button{width:100%;text-align:center}
+}

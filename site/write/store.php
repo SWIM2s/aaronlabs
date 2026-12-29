@@ -25,7 +25,7 @@ function remember(string $key): void
 
 function right($key): bool { return is_string($key) && hash_equals(LINK_HASH, hash('sha256', $key)); }
 
-function signedIn(): bool { return right($_COOKIE['write'] ?? null) || signedInEverywhere(); }
+function signedIn(): bool { return right($_COOKIE['write'] ?? null) || signedInEverywhere() || invited(); }
 
 /** The sign-in of all private pages. signIn() in ../coaching/lib.php keeps the fingerprint of its cookie in this file. */
 function signedInEverywhere(): bool
@@ -33,6 +33,14 @@ function signedInEverywhere(): bool
     $key = $_COOKIE['lab'] ?? null;
     $print = @file_get_contents(dirname(__DIR__) . '/abitur/private/signin.php');
     return is_string($key) && is_string($print) && hash_equals($print, GUARD . hash('sha256', $key));
+}
+
+/** An account of someone else that Aaron opened Write to in the admin panel. tellWrite() in ../admin/accounts.php keeps the list. */
+function invited(): bool
+{
+    $key = $_COOKIE['welt-konto'] ?? null;
+    $list = json_decode(substr((string) @file_get_contents(dirname(__DIR__) . '/abitur/private/write.php'), strlen(GUARD)), true);
+    return is_string($key) && is_array($list) && ($list[hash('sha256', $key)] ?? 0) > time();
 }
 
 /** Changes only count when they come from this website. */
