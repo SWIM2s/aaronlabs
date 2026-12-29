@@ -101,7 +101,7 @@ Don't use capitals for whole words, italics or bold inside headlines, a small la
 - **Page width:** `.wrap` is at most 1400 px, with a margin of 20 px on a phone, growing to 64 px.
 - **Between sections:** `clamp(80px, 9vw, 136px)`. **Inside a band:** `clamp(84px, 11vw, 176px)` above and below.
 - **Between a headline and its text:** 14 to 24 px. **Between text and its button:** 24 to 28 px.
-- **Corners:** the larger the thing, the rounder it is. Picture cards `clamp(26px, 2.6vw, 38px)`, menu cards 22 px, pictures inside cards 14 px, buttons 12 px, bars in a chart at most 6 px.
+- **Corners:** the larger the thing, the rounder it is. Picture cards `clamp(26px, 2.6vw, 38px)`, menu cards 18 px, pictures inside cards 14 px, buttons 12 px, bars in a chart at most 6 px.
 - **Lines:** 1 px in `--line`. A line separates items in a list. It never goes around a card.
 - **Shadow:** none. Space and a thin line separate things.
 - **Alignment:** left.
@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=10"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=9">
+<script src="/assets/brand.js?v=11"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=10">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -136,7 +136,7 @@ Every page starts like this:
 
 `brand.js` comes first and is not deferred, so the page never flashes in the wrong look. `lab.header()` draws the logo, the Projects menu, the way to sign in (a person icon on a phone) and the light/dark switch. Raise `?v=` whenever a shared file changes, on every page that loads it.
 
-**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. A project on a subdomain also gets `url`, its full address, and `menuOnly:true` leaves out the row on the home page. To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
+**A new project** needs one entry in `lab.projects` at the top of `brand.js`. It then appears in the menu and as a row under "My projects" on the home page, with its text. A project on a subdomain also gets `url`, its full address, and `menuOnly:true` leaves out the row on the home page. It needs a `draw` for its menu card (section 7). To give the row a live sentence and a drawing, add the project to `live` in `site/index.html`.
 
 What `brand.js` offers a page:
 
@@ -206,8 +206,10 @@ Use one `.band` to mark the most important section, not several.
 ## 7. Pictures and icons
 
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, matte grass green and clay red. The two project pictures are a pair: running is a clay track on grass, chess is a clay board with a green diagonal, the path a bishop runs. Nothing is glossy.
-- Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). Save them as variables in `brand.css`, like `--track`.
+- Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). They sit in the text of a page, never in the menu.
 - **One big picture per page.** On the home page that is the gate. Aaron found three large project pictures below it too colourful and scattered, so the projects are a calm list: name, one sentence, a small drawing of the last twelve months in grey with only the newest mark in the project's colour. Do not bring picture tiles back there.
+- **Menu cards** all look the same: name, a few words, the address, and one small drawing at the bottom right. No photos, no live figures. Aaron asked for this on 29 December 2026.
+- **Menu drawings** are `draw` in `lab.projects`: a field of 96 by 96 filled almost to the edge, lines 3 wide in `--ink` with round ends (`brand.css` sets this), and exactly one filled shape with `class="tint"`, always green. Three to six simple shapes that show the subject at a glance, straight from the front. The filled shape comes first, so the lines lie on top.
 - **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
 - Rendered pictures: no stock photos, no real people, no text inside pictures, no pictures of other brands' products.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
@@ -301,8 +303,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=10"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=9">
+<script src="/assets/brand.js?v=11"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=10">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}

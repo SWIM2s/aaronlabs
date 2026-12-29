@@ -8,8 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=10"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=9">
+<script src="/assets/brand.js?v=11"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=10">
 <style>
 /* Only what the guide needs to show things. The colour codes in the page are the subject, not styling. */
 .toc{display:flex;flex-wrap:wrap;gap:10px}
@@ -166,8 +166,8 @@ footer{margin-top:clamp(80px,9vw,136px)}
 </tbody></table></section>
 
 <section class="part" id="build"><h2>Building a page</h2><p class="quiet">Two shared files carry the whole identity. A page adds only what is special about it.</p>
-<pre tabindex="0"><code style="font:inherit">&lt;script src="/assets/brand.js?v=10"&gt;&lt;/script&gt;
-&lt;link rel="stylesheet" href="/assets/brand.css?v=9"&gt;
+<pre tabindex="0"><code style="font:inherit">&lt;script src="/assets/brand.js?v=11"&gt;&lt;/script&gt;
+&lt;link rel="stylesheet" href="/assets/brand.css?v=10"&gt;
 …
 &lt;header class="bar"&gt;&lt;/header&gt;&lt;script&gt;lab.header()&lt;/script&gt;</code></pre>
 <ul class="rules"><li><b>1. Headline that says the result</b><span class="quiet">Written from the data, with one quiet sentence beside it.</span></li><li><b>2. The one chart that proves it</b><span class="quiet">Large, before anything else.</span></li><li><b>3. Three or four key figures</b><span class="quiet">Without boxes around them.</span></li><li><b>4. Sections in two columns</b><span class="quiet">Headline and sentence left, chart or list right. Stacked on a phone.</span></li><li><b>5. Details last</b><span class="quiet">Tables and notes stay closed until someone opens them.</span></li><li><b>A new project</b><span class="quiet">One entry in brand.js puts it in the menu and on the home page.</span></li></ul>
@@ -186,7 +186,7 @@ fill('s1',[
 ['ink','Ink','Headlines, figures','#FAF8F2','#1C1B17'],['quiet','Quiet','Secondary text','#A19E94','#67635A'],['shade','Shade','Outlines, icon fill','#8F8C83','#CFC8B8'],['button','Button','Main button','#FAF8F2','#1C1B17'],['on-button','On button','Text on it','#1A1916','#FAF7F0'],['button-2','Button 2','Second button, hover','#2D2C29','#ECE6D8']]);
 fill('s2',[['leaf','Leaf','Green marks and lines','#A9C48A','#6F9550'],['clay','Clay','Orange marks and lines','#E08A5E','#C55A2C'],['leaf-text','Leaf text','Green words','#B9D29C','#47692F'],['clay-text','Clay text','Orange words','#EDA27B','#A8431A'],['mute','Mute','Less important marks','#6C6A62','#948B78']]);
 fill('s3',[['leaf-panel','Leaf panel','A single highlight','#A9C48A'],['clay-panel','Clay panel','A single highlight','#E08A5E'],['on-panel','On panel','Text on both panels','#1D211A'],['right','Right','Correct answer','#2C7A3F'],['wrong','Wrong','Incorrect answer','#C3261B']]);
-document.getElementById('corners').append(...[['26 to 38 px','Picture cards',38],['22 px','Menu cards, code',22],['12 px','Buttons, 14 px for small pictures',12]].map(([a,b,r])=>{const s=lab.el('div','shape fig',a);s.style.borderRadius=r+'px';return lab.el('div','',s,lab.el('p','quiet',b))}));
+document.getElementById('corners').append(...[['26 to 38 px','Picture cards',38],['18 to 22 px','Menu cards, code',20],['12 px','Buttons, 14 px for small pictures',12]].map(([a,b,r])=>{const s=lab.el('div','shape fig',a);s.style.borderRadius=r+'px';return lab.el('div','',s,lab.el('p','quiet',b))}));
 document.querySelectorAll('#corners p').forEach(p=>p.style.marginTop='12px');
 </script>
 </body>
