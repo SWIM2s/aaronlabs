@@ -13,7 +13,6 @@ require __DIR__ . '/accounts.php';
 
     $asked = is_string($_GET['p'] ?? null) ? $_GET['p'] : '-';
     $page = explode('/', $asked)[0];
-    if (isset(PAGES[$page]) && $asked === $page) { header("Location: /$page/", true, 302); return; }
     $name = $asked === '' || substr($asked, -1) === '/' ? $asked . 'index.html' : $asked;
     $type = $types[pathinfo($name, PATHINFO_EXTENSION)] ?? null;
     $file = dirname(__DIR__) . "/$name";
@@ -44,7 +43,8 @@ require __DIR__ . '/accounts.php';
         header("Content-Type: $type");
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') readfile($file);
     }
-    if ($type !== $types['html']) return;
+    // Atelier Hiestand has a privacy page of its own, which says what is saved there. Visits are not part of it
+    if ($type !== $types['html'] || $page === 'hiestand') return;
     // The visitor has the page already. Whatever happens from here on does not matter to them
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     try { $library(); visited('/' . preg_replace('/index\.html$/', '', $name)); } catch (Throwable $error) { error_log('page: ' . $error); }

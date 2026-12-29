@@ -52,9 +52,9 @@ function visited(string $path, bool $script = false, string $who = ''): void
         $day = date('Y-m-d');
         $file = store("/visits/$day");
         if (!is_dir(dirname($file)) && !@mkdir(dirname($file), 0700) && !is_dir(dirname($file))) return;
-        // A flood of requests must not fill the server. Programs reach the limit first, so people still show up
+        // A flood of requests must not fill the server or make the panel too heavy to open. Programs reach the limit first, so people still show up
         clearstatcache();
-        if ((is_file($file) ? filesize($file) : 0) > ($crawler === '' ? 4 : 2) * 1024 ** 2) return;
+        if ((is_file($file) ? filesize($file) : 0) > ($crawler === '' ? 400 : 200) * 1024) return;
         $line = json_encode([
             'at' => time(), 'by' => substr(hash_hmac('sha256', visitor() . $agent . $day, vault()['key']), 0, 12),
             'path' => $path, 'who' => $who, 'crawler' => $crawler, 'device' => $crawler === '' ? device($agent) : '',

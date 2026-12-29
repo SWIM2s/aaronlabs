@@ -128,15 +128,15 @@ function panel(?string $problem): void
 <section class="list part" id="access"><div><h2>Who may open what</h2><p class="quiet">Untick “Everyone” to close a page. Then only the people you tick can open it, after signing in. You always can.</p></div>
 <div><?php notice($problem); notice(!$problem && isset($_GET['saved']) ? 'Saved. It applies from now on.' : null, 'status'); accessForm($accounts) ?></div></section>
 
-<section class="list part"><div><h2>Latest visits</h2><p class="quiet">A visit ends after half an hour without a new page. Names only show for people who are signed in.</p></div>
+<section class="list part"><div><h2>Latest visits</h2><p class="quiet">A visit ends after half an hour without a new page. Names only show for people who are signed in. Atelier Hiestand is not noted, because its privacy page does not mention it.</p></div>
 <div><?php if (!$people) { ?><p class="quiet">Nothing yet. Visits are noted from now on.</p><?php } else { ?>
 <ul class="rows visits"><?php foreach (array_slice($people, 0, SHOWN) as $v) visitRow($v, $accounts) ?></ul>
 <?php   if (count($people) > SHOWN) { ?><details class="more"><summary>Show more</summary><ul class="rows visits"><?php foreach (array_slice($people, SHOWN, 300) as $v) visitRow($v, $accounts) ?></ul></details><?php } } ?></div></section>
 
 <section class="list part"><div><h2>Crawlers</h2><p class="quiet">Programs that opened a page, under the name they give themselves. “<?= UNKNOWN ?>” gave none or only pretended to be a browser.</p></div>
-<?php   if (!$programs) { ?><p class="quiet">None so far.</p><?php } else { ?><ul class="rows visits"><?php foreach ($programs as $name => $p) { ?>
+<?php   if (!$programs) { ?><p class="quiet">None so far.</p><?php } else { ?><ul class="rows visits"><?php foreach (array_slice($programs, 0, 30, true) as $name => $p) { ?>
 <li><span class="at"><?= moment($p['last']) ?></span><span><b><?= e($name) ?></b><small><?= e(CRAWLERS[$name] ?? '') ?></small></span><span class="quiet"><?= plural($p['count'], 'visit', 'visits') ?>: <?= e(pageNames(array_slice(array_keys($p['pages']), 0, 12))) ?></span></li>
-<?php   } ?></ul><?php } ?></section>
+<?php   } ?></ul><?php } if (count($programs) > 30) { ?><p class="quiet">And <?= num(count($programs) - 30) ?> more that came earlier.</p><?php } ?></section>
 
 <section class="list"><details class="more"><summary>What is saved about visitors</summary><p class="quiet">The time, the page, the kind of browser and device, and the account if someone is signed in. It is encrypted on your server and deleted after <?= VISIT_DAYS ?> days. No internet address is saved and no cookie is set for it. A code tells the visitors of one day apart and changes every day, so someone without an account is a new visitor tomorrow.</p></details></section>
 <?php }, function () { ?><a href="/signin/">Your account</a><?php }, '/admin/admin');

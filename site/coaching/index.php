@@ -74,7 +74,8 @@ run(function () {
     }
 
     // Aaron can close the form in the admin panel. Whoever has the private link or already asked something still gets in
-    $shut = $owner === '' && !mayOpen('coaching');
+    $known = $owner === 'main' || ($owner !== '' && in_array($owner, array_column(tickets(), 'owner'), true));
+    $shut = !$known && !mayOpen('coaching');
     $toSignIn = function () { header('Location: /signin/?to=/coaching/', true, 303); };
     if ($shut && !in_array($do, ['', 'open'], true)) { $toSignIn(); return; }
 

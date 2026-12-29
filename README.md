@@ -149,10 +149,10 @@ https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in
 
 **Visits**
 
-- `.htaccess` sends requests for a page to `page.php`, which hands out the same file and then notes the visit (`visits.php`). Pages in PHP note it themselves. So programs that run no JavaScript, such as most crawlers, are seen too. Only pages count, not pictures or data, and not addresses that do not exist.
+- `.htaccess` sends requests for a page to `page.php`, which hands out the same file and then notes the visit (`visits.php`). Pages in PHP note it themselves. So programs that run no JavaScript, such as most crawlers, are seen too. Only pages count, not pictures or data, and not addresses that do not exist. Atelier Hiestand is left out, because its own privacy page does not mention such notes.
 - **Saved:** the time, the page, the kind of browser and device, the account if someone is signed in, and a code that tells the visitors of one day apart. No internet address and no cookie. It is encrypted in the private folder of the coaching section, under `visits/`, deleted after 30 days and not in the backup.
 - **Crawlers** are known by the name they give themselves, so a program can lie. One that pretends to be a browser is mostly found out, because it does not say that it is opening a page (`Sec-Fetch-Mode`); it is shown as "Unknown program". Very old browsers are too.
-- A day stops being noted at 4 MB, for crawlers at 2 MB, so a flood of requests cannot fill the server.
+- A day stops being noted at 400 KB, about 1.500 pages, and for crawlers at half of that, so a flood of requests can neither fill the server nor block the panel.
 
 **Access**
 

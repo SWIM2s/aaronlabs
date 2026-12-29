@@ -112,7 +112,7 @@ function accountPart(string $id, array $all, bool $first): void
 <p class="quiet">It is the name and password from the world map. Forgotten? Ask Aaron for a new link.</p><?php return; }
     $pages = array_filter(PAGES + PRIVATE_PAGES, fn($page) => in_array($page, $all['accounts'][$id]['pages'] ?? [], true), ARRAY_FILTER_USE_KEY); ?>
 <div><h2>Your pages</h2><ul class="devices"><li><a href="/weltkarte/">World map</a></li><?php foreach ($pages as $page => $name) { ?><li><a href="<?= pageAddress($page) ?>"><?= e($name) ?></a></li><?php } ?></ul></div>
-<form method="post" action="/signin/" class="small"><button name="do" value="bye">Sign out</button></form>
+<form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form>
 <?php }
 
 function lockedPage(array $config, ?string $problem): void
@@ -124,7 +124,7 @@ function lockedPage(array $config, ?string $problem): void
         page($id === '' ? 'Sign in' : 'Your account', function () use ($config, $problem, $all, $id) {
             $page = wantedPage(); ?>
 <section class="ask"><div><h1><?= $id === '' ? 'Sign in' : 'Hello ' . e($all['accounts'][$id]['name']) ?></h1>
-<p class="quiet"><?= $id === '' ? ($page === '' ? 'With your account on aaronlab.de.' : 'Aaron opens this page only to some people.') : ($page === '' ? 'You’re signed in on this device.' : e((PAGES + PRIVATE_PAGES)[$page]) . ' is not open to your account. Ask Aaron if you need it.') ?></p></div>
+<p class="quiet"><?= $id === '' ? ($page === '' ? 'With your account on aaronlab.de.' : 'Aaron opens this page only to some people.') : ($page === '' ? (in_array(wanted(), ['/running/', '/admin/'], true) ? 'That page is only for Aaron.' : 'You’re signed in on this device.') : e((PAGES + PRIVATE_PAGES)[$page]) . ' is not open to your account. Ask Aaron if you need it.') ?></p></div>
 <div class="ways"><?php notice($problem); mailedNotice(); accountPart($id, $all, true) ?>
 <details<?= $problem && typed('do') !== 'account' ? ' open' : '' ?>><summary>Are you Aaron?</summary><?php aaronPart($config, false) ?></details></div></section>
 <?php   }, null, '/signin/signin');
@@ -188,8 +188,7 @@ run(function () {
             enterAccount(line('name', 100), is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
             leave(here());
         }
-        if ($do === 'bye') { leaveAccount(); leave('/signin/'); }
-        if ($do === 'out') { signOut(); leave('/signin/?out'); }
+        if ($do === 'out') { signOut(); leaveAccount(); leave('/signin/?out'); }   // of everything on this device, also an account
         if ($do === 'open') {
             if (mayChoose($config, $key)) { choosePage($config, null, $key); return; }
             throw new Problem('This link no longer works.' . (isset($config['password']) ? ' Please sign in with your password.' : ''));
