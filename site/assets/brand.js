@@ -112,31 +112,24 @@ const lab={
     turn.finished.finally(()=>{if(lab.turn===turn){lab.turn=null;page.classList.remove('turning','rising')}});
   },
 
-  // The small clock next to the logo. Digital: a digit that changes rolls up. Analog: the green hand sweeps along
+  // The small clock next to the logo, with seconds. A digit that changes rolls up
   addTime(place){
-    let kind;try{kind=new URLSearchParams(location.search).get('clock')||sessionStorage.getItem('lab-clock');if(kind)sessionStorage.setItem('lab-clock',kind)}catch{}
-    const n=lab.el('time','time');
-    if(kind==='analog')n.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.500"/><path class="hour" d="M14 14V8.500"/><path class="minute" d="M14 14V5"/><path class="second" d="M14 16.500V4.500"/></svg>';
-    else n.innerHTML='<i></i><i></i><b>:</b><i></i><i></i>';
+    const n=lab.el('time','time');n.innerHTML='<i></i><i></i><b>:</b><i></i><i></i><b>:</b><i></i><i></i>';
     place.replaceWith(n);
-    const turn=(name,deg)=>n.querySelector(name).style.rotate=deg+'deg';
+    const cells=n.querySelectorAll('i'),calm=matchMedia('(prefers-reduced-motion:reduce)');
     let later;
     const tick=()=>{
-      const d=new Date(),h=d.getHours(),m=d.getMinutes(),text=[h,m].map(x=>String(x).padStart(2,'0')).join(':');
-      clearTimeout(later);later=setTimeout(tick,60050-d%60000);
-      n.dateTime=text;n.setAttribute('aria-label',text);
-      if(kind==='analog'){
-        turn('.hour',h%12*30+m/2);turn('.minute',m*6);
-        const hand=n.querySelector('.second');hand.getAnimations().forEach(a=>a.cancel());
-        if(!matchMedia('(prefers-reduced-motion:reduce)').matches)hand.animate({rotate:['0deg','360deg']},{duration:60000,iterations:Infinity}).currentTime=d%60000;else turn('.second',0);
-      }else [...text.replace(':','')].forEach((digit,i)=>{
-        const cell=n.querySelectorAll('i')[i],old=cell.lastElementChild;
+      const d=new Date(),text=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'),short=text.slice(0,5);
+      clearTimeout(later);if(!document.hidden)later=setTimeout(tick,1005-d%1000);
+      if(n.dateTime!==short){n.dateTime=short;n.setAttribute('aria-label',short)}
+      [...text.replaceAll(':','')].forEach((digit,i)=>{
+        const cell=cells[i],old=cell.lastElementChild;
         if(old?.textContent===digit)return;
-        cell.append(lab.el('span','',digit));
-        if(!old)return;
-        if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return old.remove();
-        const how={duration:700,delay:(3-i)*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'};
-        cell.lastElementChild.animate({translate:['0 100%','0 0'],opacity:[0,1]},how);
+        const fresh=lab.el('span','',digit);
+        if(!old||document.hidden||calm.matches)return cell.replaceChildren(fresh);
+        cell.replaceChildren(old,fresh);
+        const how={duration:450,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'};
+        fresh.animate({translate:['0 100%','0 0'],opacity:[0,1]},how);
         old.animate({translate:['0 0','0 -100%'],opacity:[1,0]},how).onfinish=()=>old.remove();
       });
       // 9:00 and 18:00 also change the look of a page that is open, and so does a switch in another tab

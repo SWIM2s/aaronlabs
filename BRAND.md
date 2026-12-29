@@ -216,7 +216,7 @@ Use one `.band` to mark the most important section, not several.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
 
 - **Light or dark** follows the clock of the visitor's device: light from 9:00 to 18:00, dark otherwise (`lab.byHour`). What someone picks with the switch holds until the next of these two times.
-- **The clock** stands next to the logo, small and quiet. On phones it takes the place of the word aaronlab.
+- **The clock** stands next to the logo, small and quiet, with seconds. On phones it takes the place of the word aaronlab.
 - **The account** is in one place only: the unknown person in the header. It is always grey. When someone is signed in, the username stands next to it. No page shows its own sign-in or "signed in as".
 
 ## 8. Movement
