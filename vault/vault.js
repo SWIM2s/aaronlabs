@@ -516,8 +516,7 @@ $('change-recovery').addEventListener('click', () => confirm('New recovery key',
 
 // ---------- Start ----------
 
-document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { lab.look(b.dataset.set); try { localStorage.setItem('aaronlab-theme', b.dataset.set); } catch {} }));
-lab.look(document.documentElement.dataset.theme);
+lab.addSwitch($('look'));
 
 try {
   const link = new URLSearchParams(location.hash.slice(1)).get('setup');

@@ -19,16 +19,16 @@ $categories = ['Personal', 'Education', 'Work', 'Money', 'Home', 'Health', 'Trav
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=12"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=10">
+<script src="/assets/brand.js?v=13"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=11">
 <link rel="stylesheet" href="vault.css?v=1">
-<script type="module" src="vault.js?v=1"></script>
+<script type="module" src="vault.js?v=2"></script>
 </head>
 <body>
 <header class="bar"><div class="wrap">
   <a class="brand" href="https://aaronlab.de/" aria-label="aaronlab, home"><svg class="mark" viewBox="4 6 92 90" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88"/><path class="lane" d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88"/></svg>aaronlab</a>
   <button class="open" type="button" id="lock" hidden>Lock</button>
-  <div class="switch" role="group" aria-label="Look of the page"><button type="button" data-set="light" aria-label="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><span>Light</span></button><button type="button" data-set="dark" aria-label="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/></svg><span>Dark</span></button></div>
+  <i id="look"></i>
 </div></header>
 
 <main class="wrap">
