@@ -74,7 +74,7 @@ const Live={
     r.auf();r.lauf=l;r.jetzt=null;r.antwort=null;r.fertig=false;r.n.dataset.art='live';
     r.karte.ozeane=r.karte.kontinente=false;r.karte.sibirien.style.display='none';
     Object.assign(Live,{raum:d,id:d.id,bild:'',punkt:null,gesendet:-1,sendet:false,aus:'',versatz:null,stumm:0});
-    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten den Punkt bewegen, mit der Eingabetaste setzen. Dieses Spiel geht nur mit Blick auf die Karte.');
+    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten den Punkt bewegen, mit der Leertaste setzen. Dieses Spiel geht nur mit Blick auf die Karte.');
     r.zu.focus({preventScroll:true});
     Live.neues(d,start);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();Live.schau();
   },
@@ -265,7 +265,7 @@ const Live={
   setzeKnopf(){
     const r=Raum,gesetzt=Live.gesendet===Live.raum.runde;
     Live.knopf.disabled=!Live.punkt||gesetzt;Live.knopf.hidden=gesetzt;
-    Live.info.textContent=gesetzt?'Dein Punkt ist gesetzt.':Live.punkt?'Du kannst den Punkt noch verschieben.':'Tippe auf die Karte. Mit zwei Fingern oder den Tasten + und − zoomst du.';
+    Live.info.textContent=gesetzt?'Dein Punkt ist gesetzt.':Live.punkt?`Du kannst den Punkt noch verschieben.${matchMedia('(hover:hover) and (pointer:fine)').matches?' Die Leertaste setzt ihn fest.':''}`:'Tippe auf die Karte. Mit zwei Fingern oder den Tasten + und − zoomst du.';
   },
   tipp([x,y]){
     const d=Live.raum;
@@ -347,11 +347,13 @@ const Live={
     if(!weg)Live.zeile.remove();else if(!Live.zeile.isConnected)Raum.unten.append(Live.zeile);
   },
 
-  // Mit der Tastatur: Pfeile bewegen den Punkt, die Eingabetaste setzt ihn
+  // Mit der Tastatur: Pfeile bewegen den Punkt, die Leertaste oder die Eingabetaste setzt ihn
   taste(e){
     const r=Raum,k=r.karte,w={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(Live.raum?.phase!=='frage')return;
     if(e.key==='Enter'&&document.activeElement===r.ort){e.preventDefault();return Live.setzen()}
+    // Die Leertaste setzt den Punkt auch nach einem Klick auf einen Knopf. Nur wer mit den Tasten zu einem Knopf gegangen ist, drückt damit den Knopf
+    if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(r.mitTab&&document.activeElement?.tagName==='BUTTON')){e.preventDefault();r.ort.focus({preventScroll:true});if(!e.repeat)Live.setzen();return}
     if(!w)return;
     e.preventDefault();r.ort.focus({preventScroll:true});
     const [x,y]=Live.punkt||k.mitte,s=(e.shiftKey?60:15)/k.k;

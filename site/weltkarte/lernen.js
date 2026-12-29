@@ -63,7 +63,7 @@ const Raum={
   offen:false,
   bau(daten){
     const {el}=lab,r=Raum;r.daten=daten;
-    r.n=document.getElementById('raum');
+    r.n=document.getElementById('raum');r.n.tabIndex=-1;   // so kommen die Tasten auch nach einem Klick neben die Knöpfe an
     r.zu=el('button','zu');r.zu.type='button';r.zu.setAttribute('aria-label','Schließen');
     r.zu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     r.strich=el('span');r.stand=el('span','quiet');r.ton=Ton.knopf();
@@ -97,6 +97,7 @@ const Raum={
     };
     addEventListener('popstate',()=>{if(r.offen)r.schliesse()});
     r.n.addEventListener('keydown',e=>r.taste(e));
+    r.n.addEventListener('pointerdown',()=>{r.mitTab=false},true);
     // Auf dem iPhone verdeckt die Tastatur sonst den unteren Teil
     const vv=visualViewport;
     const hoehe=()=>{if(r.offen&&vv){r.n.style.height=vv.height+'px';r.n.style.top=vv.offsetTop+'px'}};
@@ -291,6 +292,7 @@ const Raum={
     r.mitTasten=true;
     if(e.key==='Escape'){e.preventDefault();r.zu.click();return}
     if(e.key==='Tab'){
+      r.mitTab=true;
       const alle=[...r.n.querySelectorAll('button:not(:disabled),input,[tabindex="0"]')].filter(n=>n.offsetParent),i=alle.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();alle.at(-1).focus()}else if(!e.shiftKey&&i===alle.length-1){e.preventDefault();alle[0].focus()}
       return;
