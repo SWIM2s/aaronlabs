@@ -10,6 +10,31 @@ const [way, device] = /iPhone|iPod/.test(agent) ? ['Face ID', 'iPhone']
 const mine = { get() { try { return localStorage.getItem('lab-passkey') } catch {} }, set(id) { try { localStorage.setItem('lab-passkey', id) } catch {} } };
 const title = text => text[0].toUpperCase() + text.slice(1);
 
+// An invitation. Its key comes after the #, so it never shows up in the server's log
+const invited = () => {
+  const key = location.hash.match(/^#invite=([0-9a-f]{48})$/)?.[1];
+  if (!key) return;
+  const form = lab.el('form');
+  form.method = 'post'; form.action = location.pathname + location.search; form.hidden = true;
+  for (const [name, value] of [['do', 'invite'], ['key', key]]) { const f = lab.el('input'); f.type = 'hidden'; f.name = name; f.value = value; form.append(f) }
+  history.replaceState(null, '', location.pathname + location.search);
+  document.body.append(form);
+  form.submit();
+};
+addEventListener('hashchange', invited);
+invited();
+
+// The header shows who is signed in
+lab.person(document.querySelector('[data-me]')?.dataset.me || '');
+// After signing out, the copy of the progress leaves the device, unless the server does not have all of it yet ("1" in front, see stand.js)
+if (/[?&](out|gone)\b/.test(location.search)) try {
+  const id = localStorage.getItem('welt-konto'), copy = 'welt-konto-' + id;
+  if (id && (location.search.includes('gone') || localStorage.getItem(copy)?.[0] !== '1')) localStorage.removeItem(copy);
+  localStorage.removeItem('welt-konto');
+} catch {}
+const aaron = document.querySelector('.aaron');
+if (aaron && mine.get() && !location.search.includes('up')) aaron.open = true;
+
 const pack = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 

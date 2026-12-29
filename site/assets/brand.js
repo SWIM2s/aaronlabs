@@ -8,8 +8,8 @@
 // menuOnly: no row on the home page.
 const lab={
   projects:[
-    // Strava only allows the data to be shown to Aaron. "locked" means: no numbers on the home page on devices that are not signed in there
-    {name:'Running',path:'running',locked:true,short:'My distance and best times',text:'My runs, month by month, and how my best times are coming down. Only I can open them.',button:'See my running',
+    // Only for people with an account. "locked" means: no numbers on the home page on devices that have not opened the page signed in
+    {name:'Running',path:'running',locked:true,short:'My distance and best times',text:'My runs, month by month, and how my best times are coming down. Open to everyone with an account.',button:'See my running',
       draw:'<rect class="tint" x="27" y="37" width="42" height="24" rx="12"/><rect x="3" y="13" width="90" height="72" rx="36"/><rect x="15" y="25" width="66" height="48" rx="24"/><path d="M48 13v12"/>'},
     // On Aaron's own devices it leads straight to the desk, on all others to the form
     {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something',
@@ -35,12 +35,20 @@ const lab={
   ],
   signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
   isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},
-  // The way to the one sign-in for all private pages. The vault loads this file too, but has its own password
+  // The account is in one place: the person in the header leads to /signin/, for signing in, signing up and the profile.
+  // Who is signed in stands next to it. The vault loads this file too, but has its own password
   signIn(){
     if(location.hostname.startsWith('vault.'))return '';
-    const text=lab.isIn('coaching/desk')?'Account':'Sign in';
-    return `<a class="open me" href="/signin/" aria-label="${text}"${location.pathname==='/signin/'?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 20c.7-4.300 3.700-6.300 7.500-6.300s6.800 2 7.500 6.300"/></svg><span>${text}</span></a>`;
+    const de=document.documentElement.lang==='de',name=lab.name();
+    return `<a class="me${name?' on':''}" href="/signin/${de?'?de':''}" aria-label="${de?(name?'Dein Konto':'Anmelden oder Konto anlegen'):name?'Your account':'Sign in or create an account'}"${location.pathname==='/signin/'?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M12 12.600a3.900 3.900 0 1 0 0-7.800 3.900 3.900 0 0 0 0 7.800zM4.600 20.100c1-3.600 3.800-5.200 7.400-5.200s6.400 1.600 7.400 5.200A11 11 0 0 1 12 23a11 11 0 0 1-7.400-2.900z"/></svg><span></span></a>`;
   },
+  name:()=>{try{return localStorage.getItem('lab-name')||(lab.isIn('coaching/desk')?'Aaron':'')}catch{return ''}},
+  // Pages that ask the server who is signed in pass it on. An empty name: nobody
+  person(name){
+    try{name?localStorage.setItem('lab-name',name):localStorage.removeItem('lab-name')}catch{}
+    const old=document.querySelector('.bar .me');if(old){old.outerHTML=lab.signIn();lab.greet()}
+  },
+  greet(){const n=document.querySelector('.me span'),name=lab.name();if(n){n.textContent=name;if(name)n.parentNode.setAttribute('aria-label',n.parentNode.getAttribute('aria-label')+': '+name)}},
   menu:()=>[...lab.mine.filter(p=>lab.isIn(p.path)),...lab.projects],
   link:p=>p.url||`/${p.path}/`,
 
@@ -96,6 +104,7 @@ const lab={
   ${lab.signIn()}<i id="look"></i>
 </div>
 <nav class="menu" id="menu" aria-label="Projects" inert><div><ul class="wrap"></ul></div></nav>`;
+    lab.greet();
     bar.after(el('div','veil'));
     const menu=bar.querySelector('.menu'),opener=bar.querySelector('#menu-button'),entries=lab.menu();
     entries.forEach((p,i)=>{

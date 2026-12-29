@@ -1,28 +1,31 @@
 <?php
-// The one place to sign in, for all of Aaron's private pages: the coaching desk, Running, Write and the admin panel.
-// People with an account (../admin/accounts.php) sign in here too, for pages that Aaron opened only to some of them.
+// The one place to sign in, for all of Aaron's private pages: the coaching desk, Write and the admin panel.
+// Everyone else signs in, signs up and has a profile here too (../admin/accounts.php). An account opens a private page only after Aaron ticked it.
 // Face ID and Touch ID are in passkeys.php, the password and the emailed link are the way in without them.
 //   /signin/?to=/running/   goes on to that page afterwards
-//   /signin/#key=…          a link from an email. It leads to the page where a password is chosen
+//   /signin/#key=…          a link from an email. It leads to the page where Aaron chooses his password
+//   /signin/#invite=…       an invitation from the admin panel, for a new account or a new password
 // The vault is a website of its own and keeps its own password.
 declare(strict_types=1);
-const LANGUAGE = 'en';
+// German for people who come from the world map, which is in German. Aaron's own part is always in English
+define('LANGUAGE', (isset($_GET['de']) || ($_GET['to'] ?? '') === '/weltkarte/') && !isset($_COOKIE['lab']) ? 'de' : 'en');
 require __DIR__ . '/../coaching/lib.php';
 require __DIR__ . '/passkeys.php';
 require __DIR__ . '/../admin/accounts.php';
 require __DIR__ . '/../admin/visits.php';
+require __DIR__ . '/../impressum/legal.php';
 
 /** The page someone came from. Only pages of this website count, so a link can never lead to another website. */
 function wanted(): string
 {
     $to = $_GET['to'] ?? '';
-    return is_string($to) && preg_match('~^/(coaching/desk/(\?t=\d{1,9})?|(running|admin|write|' . implode('|', array_keys(PAGES)) . ')/)$~D', $to) ? $to : '';
+    return is_string($to) && preg_match('~^/(coaching/desk/(\?t=\d{1,9})?|(running|admin|write|weltkarte|' . implode('|', array_keys(PAGES)) . ')/)$~D', $to) ? $to : '';
 }
 
 /** The address of this page, still knowing where to go afterwards. */
 function here(string $more = ''): string
 {
-    $query = implode('&', array_filter([$more, wanted() === '' ? '' : 'to=' . rawurlencode(wanted())]));
+    $query = implode('&', array_filter([$more, LANGUAGE === 'de' && wanted() !== '/weltkarte/' ? 'de' : '', wanted() === '' ? '' : 'to=' . rawurlencode(wanted())]));
     return '/signin/' . ($query === '' ? '' : "?$query");
 }
 
@@ -102,42 +105,129 @@ function wantedPage(): string
     return '';
 }
 
-/** For people with an account: signing in, or what they may open. */
-function accountPart(string $id, array $all, bool $first): void
-{
-    if ($id === '') { ?>
-<form method="post" action="<?= e(here()) ?>"><div class="field"><label for="name">Your name</label><input id="name" name="name" value="<?= e(typed('name')) ?>" required maxlength="100" autocomplete="username"></div>
-<div class="field"><label for="own">Your password</label><input id="own" name="password" type="password" required autocomplete="current-password"></div>
-<button class="button<?= $first ? '' : ' soft' ?>" name="do" value="account">Sign in</button></form>
-<p class="quiet">It is the name and password from the world map. Forgotten? Ask Aaron for a new link.</p><?php return; }
-    $pages = array_filter(PAGES + PRIVATE_PAGES, fn($page) => in_array($page, $all['accounts'][$id]['pages'] ?? [], true), ARRAY_FILTER_USE_KEY); ?>
-<div><h2>Your pages</h2><ul class="devices"><li><a href="/weltkarte/">World map</a></li><?php foreach ($pages as $page => $name) { ?><li><a href="<?= pageAddress($page) ?>"><?= e($name) ?></a></li><?php } ?></ul></div>
-<form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form>
+/** The username and password of an account. $new: for a new one. */
+function nameField(bool $new, string $fixed = ''): void
+{ ?>
+<div class="field"><label for="name"><?= tr('Benutzername', 'Username') ?></label><input id="name" name="name" value="<?= e($fixed ?: typed('name')) ?>"<?= $fixed === '' ? '' : ' readonly' ?> required<?= $new ? ' maxlength="20"' : ' maxlength="100"' ?> autocomplete="username" autocapitalize="none" spellcheck="false"></div>
 <?php }
+
+function ownField(string $id, string $label, bool $new, string $name = 'password'): void
+{ ?>
+<div class="field"><label for="<?= $id ?>"><?= $label . ($new ? tr(', mindestens 8 Zeichen', ', at least 8 characters') : '') ?></label><input id="<?= $id ?>" name="<?= $name ?>" type="password"<?= $new ? ' minlength="8" maxlength="72"' : '' ?> required autocomplete="<?= $new ? 'new' : 'current' ?>-password"></div>
+<?php }
+
+/** Signing in and signing up, one next to the other. */
+function guestForms(bool $up): void
+{ ?>
+<nav class="tabs" aria-label="<?= tr('Konto', 'Account') ?>"><a href="<?= e(here()) ?>"<?= $up ? '' : ' aria-current="page"' ?>><?= tr('Anmelden', 'Sign in') ?></a><a href="<?= e(here('up')) ?>"<?= $up ? ' aria-current="page"' : '' ?>><?= tr('Konto anlegen', 'Create account') ?></a></nav>
+<form method="post" action="<?= e(here($up ? 'up' : '')) ?>"><?php nameField($up); ownField('own', tr('Passwort', 'Password'), $up);
+    if ($up) { ?><input class="trap" name="website" autocomplete="off" tabindex="-1" aria-hidden="true"><?php } ?>
+<button class="button" name="do" value="<?= $up ? 'up' : 'account' ?>"><?= $up ? tr('Konto anlegen', 'Create account') : tr('Anmelden', 'Sign in') ?></button></form>
+<p class="quiet"><?= $up ? tr('Merk dir dein Passwort gut. Es gibt keine E-Mail-Adresse, um es zurückzusetzen.', 'Remember your password well. There is no email address to reset it with.') . (in_array('datenschutz', legalPages(), true) ? ' <a href="/datenschutz/">Datenschutz</a>' : '')
+        : tr('Passwort vergessen? Aaron kann dir einen neuen Link schicken.', 'Forgot your password? Ask Aaron for a new link.') ?></p>
+<?php }
+
+/** How far someone is on the world map. */
+function mapPart(string $id): void
+{
+    $known = countriesKnown($id); ?>
+<div class="known"><h2><?= tr('Weltkarte', 'World map') ?></h2><p><b class="fig"><?= num($known) ?></b> <span class="quiet"><?= tr('von 196 Ländern sitzen', 'of 196 countries learned') ?></span></p><progress max="196" value="<?= $known ?>" aria-hidden="true"></progress>
+<a class="button soft" href="/weltkarte/"><?= $known ? tr('Weiterlernen', 'Keep learning') : tr('Loslegen', 'Start learning') ?></a></div>
+<?php }
+
+/** Changing the password of an account, and deleting it. */
+function ownSettings(array $a): void
+{ ?>
+<details<?= typed('do') === 'own-new' ? ' open' : '' ?>><summary><?= tr('Passwort ändern', 'Change password') ?></summary><form method="post" action="<?= e(here()) ?>"><input class="trap" name="user" value="<?= e($a['name']) ?>" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+<?php ownField('old', tr('Dein jetziges Passwort', 'Your password now'), false, 'old'); ownField('new', tr('Neues Passwort', 'New password'), true) ?>
+<p class="quiet"><?= tr('Deine anderen Geräte sind danach abgemeldet.', 'Your other devices are then signed out.') ?></p><button class="button line" name="do" value="own-new"><?= tr('Passwort ändern', 'Change password') ?></button></form></details>
+<details<?= typed('do') === 'own-gone' ? ' open' : '' ?>><summary><?= tr('Konto löschen', 'Delete account') ?></summary><form method="post" action="<?= e(here()) ?>"><p class="quiet"><?= tr('Das löscht dein Konto und deinen Fortschritt auf der Weltkarte. Es lässt sich nicht rückgängig machen.', 'This deletes your account and your progress on the world map. It cannot be undone.') ?></p>
+<?php ownField('gone', tr('Dein Passwort', 'Your password'), false, 'old') ?>
+<button class="button line" name="do" value="own-gone"><?= tr('Konto löschen', 'Delete account') ?></button></form></details>
+<?php }
+
+/** The profile of someone with an account. */
+function profile(string $id, array $all): void
+{
+    $a = $all['accounts'][$id];
+    $pages = array_filter(PAGES + PRIVATE_PAGES, fn($page) => in_array($page, $a['pages'] ?? [], true), ARRAY_FILTER_USE_KEY);
+    mapPart($id);
+    if ($pages) { ?><div><h2><?= tr('Offen für dich', 'Open to you') ?></h2><ul class="devices"><?php foreach ($pages as $page => $name) { ?><li><a href="<?= pageAddress($page) ?>"><?= e($name) ?></a></li><?php } ?></ul></div><?php } ?>
+<div class="settings"><?php ownSettings($a) ?>
+<form method="post" action="<?= e(here()) ?>" class="small"><button name="do" value="out"><?= tr('Abmelden', 'Sign out') ?></button></form></div>
+<?php }
+
+/** What an invitation opens: a new account, or a new password for one that exists. */
+function invitePage(?string $problem): void
+{
+    $all = people();
+    $for = invitation($all)['for'];
+    $name = $for === null ? '' : $all['accounts'][$for]['name'];
+    page(tr('Dein Konto', 'Your account'), function () use ($problem, $name) { ?>
+<section class="ask"><div><h1><?= $name === '' ? tr('Leg dein Konto an', 'Create your account') : tr('Neues Passwort für ', 'New password for ') . e($name) ?></h1>
+<p class="quiet"><?= $name === '' ? tr('Dein Fortschritt ist dann auf jedem Gerät da, auf dem du dich anmeldest.', 'Your progress is then on every device where you sign in.') : tr('Deine anderen Geräte sind danach abgemeldet.', 'Your other devices are then signed out.') ?></p></div>
+<div class="ways"><?php notice($problem) ?><form method="post" action="<?= e(here()) ?>"><input type="hidden" name="key" value="<?= e(key48()) ?>"><?php nameField(true, $name); ownField('own', tr('Passwort', 'Password'), true) ?>
+<button class="button" name="do" value="join"><?= $name === '' ? tr('Konto anlegen', 'Create account') : tr('Passwort speichern', 'Save password') ?></button></form></div></section>
+<?php }, null, '/signin/signin');
+}
+
+/** Changes the password of an account, or deletes the account. */
+function changeOwn(string $do): void
+{
+    $id = me(people());
+    if ($id === '') throw new Problem(tr('Du bist nicht mehr angemeldet.', 'You are no longer signed in.'));
+    checkOwn($id, is_string($_POST['old'] ?? null) ? $_POST['old'] : '');
+    if ($do === 'own-gone') {
+        changePeople(function (array &$all) use ($id) { removeAccount($all, $id); });
+        leaveAccount();
+        leave(here('gone'));
+    }
+    $hash = newPassword(is_string($_POST['password'] ?? null) ? $_POST['password'] : '', people()['accounts'][$id]['name']);
+    changePeople(function (array &$all) use ($id, $hash) {
+        if (!isset($all['accounts'][$id])) throw new Problem(tr('Dieses Konto gibt es nicht mehr.', 'This account no longer exists.'));
+        $all['accounts'][$id] = ['hash' => $hash, 'devices' => []] + $all['accounts'][$id];
+        dropLinks($all, $id);
+        welcome($all['accounts'][$id]);
+    });
+    leave(here('changed'));
+}
+
+/** Does someone want a page that belongs to Aaron alone? Then his own ways in come first. */
+function wantsAarons(): bool { return preg_match('~^/(admin|write|coaching/desk)/~', wanted()) === 1; }
 
 function lockedPage(array $config, ?string $problem): void
 {
     $all = people();
     $id = me($all);
-    // Whoever comes from a page that can be opened to others is probably one of them
-    if ($id !== '' || typed('do') === 'account' || isset(PAGES[wantedPage()])) {
-        page($id === '' ? 'Sign in' : 'Your account', function () use ($config, $problem, $all, $id) {
-            $page = wantedPage(); ?>
-<section class="ask"><div><h1><?= $id === '' ? 'Sign in' : 'Hello ' . e($all['accounts'][$id]['name']) ?></h1>
-<p class="quiet"><?= $id === '' ? ($page === '' ? 'With your account on aaronlab.de.' : 'Aaron opens this page only to some people.') : ($page === '' ? (in_array(wanted(), ['/running/', '/admin/'], true) ? 'That page is only for Aaron.' : 'You’re signed in on this device.') : e((PAGES + PRIVATE_PAGES)[$page]) . ' is not open to your account. Ask Aaron if you need it.') ?></p></div>
-<div class="ways"><?php notice($problem); mailedNotice(); accountPart($id, $all, true) ?>
-<details<?= $problem && typed('do') !== 'account' ? ' open' : '' ?>><summary>Are you Aaron?</summary><?php aaronPart($config, false) ?></details></div></section>
+    $page = wantedPage();
+    if ($id !== '') {
+        page(tr('Dein Konto', 'Your account'), function () use ($problem, $all, $id, $page) {
+            $name = $all['accounts'][$id]['name'];
+            $why = $page !== '' ? (PAGES + PRIVATE_PAGES)[$page] . ' is not open to your account. Ask Aaron if you need it.' : (wanted() === '/admin/' ? 'That page is only for Aaron.' : ''); ?>
+<section class="ask" data-me="<?= e($name) ?>"><div><span class="face-of fig" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><h1><?= e($name) ?></h1>
+<p class="quiet"><?= tr('Dabei seit', 'Here since') ?> <?= date('d.m.Y', $all['accounts'][$id]['made']) ?></p></div>
+<div class="ways"><?php notice($problem ?? ($why ?: null)); notice(isset($_GET['changed']) ? tr('Dein Passwort ist geändert.', 'Your password is changed.') : null, 'status'); profile($id, $all) ?></div></section>
+<?php   }, null, '/signin/signin');
+        return;
+    }
+    if (!wantsAarons() || in_array(typed('do'), ['account', 'up'], true) || isset($_GET['up'])) {
+        $up = isset($_GET['up']);
+        page($up ? tr('Konto anlegen', 'Create account') : tr('Anmelden', 'Sign in'), function () use ($config, $problem, $page, $up) { ?>
+<section class="ask"><div><h1><?= $up ? tr('Leg dein Konto an', 'Create your account') : tr('Anmelden', 'Sign in') ?></h1>
+<p class="quiet"><?= $page !== '' ? 'Aaron opens this page only to some people.' : (wanted() === '/running/' ? 'My runs are open to everyone with an account.' : ($up ? tr('Du brauchst nur einen Benutzernamen und ein Passwort. Dein Fortschritt auf der Weltkarte ist dann auf allen deinen Geräten.', 'All you need is a username and a password. Your progress on the world map is then on all your devices.') : tr('Mit deinem Konto auf aaronlab.de.', 'With your account on aaronlab.de.'))) ?></p></div>
+<div class="ways"><?php notice($problem); notice(isset($_GET['gone']) ? tr('Dein Konto ist gelöscht.', 'Your account is deleted.') : null, 'status'); mailedNotice(); guestForms($up) ?>
+<details class="aaron"<?= $problem && !in_array(typed('do'), ['account', 'up'], true) ? ' open' : '' ?>><summary><?= tr('Bist du Aaron?', 'Are you Aaron?') ?></summary><?php aaronPart($config, false) ?></details></div></section>
 <?php   }, null, '/signin/signin');
         return;
     }
     $set = isset($config['password']);
-    page('Sign in', function () use ($config, $problem, $set, $all) {
+    page('Sign in', function () use ($config, $problem, $set) {
         $why = !$set ? 'There is no password yet. Open your private link once to choose one.'
-            : (wanted() === '/running/' ? 'My running is private, because Strava only allows me to show my runs to myself.' : 'These pages are private. This device then stays signed in.'); ?>
+            : 'These pages are private. This device then stays signed in.'; ?>
 <section class="ask"><div><h1><?= $set ? 'Sign in' : 'Your pages are locked' ?></h1><p class="quiet"><?= $why ?></p></div>
 <div class="ways"><?php notice($problem); mailedNotice();
     aaronPart($config, true) ?>
-<details><summary>I have an account from Aaron</summary><?php accountPart('', $all, false) ?></details></div></section>
+<details><summary>I have an account</summary><?php guestForms(false) ?></details></div></section>
 <?php }, null, '/signin/signin');
 }
 
@@ -158,10 +248,12 @@ function aaronPart(array $config, bool $first): void
 function accountPage(array $config, ?string $problem): void
 {
     $keys = $config['passkeys'] ?? [];
+    $all = people();
+    $id = me($all);
     define('OPEN', true);
-    page('Signed in', function () use ($config, $keys, $problem) { ?>
-<section class="ask"><div><h1>You’re signed in</h1><p class="quiet">This device stays signed in.</p></div>
-<div class="ways"><?php notice($problem);
+    page('Your account', function () use ($config, $keys, $problem, $all, $id) { ?>
+<section class="ask" data-me="<?= e($id === '' ? 'Aaron' : $all['accounts'][$id]['name']) ?>"><div><span class="face-of fig" aria-hidden="true">A</span><h1>Aaron</h1><p class="quiet">This device stays signed in.</p></div>
+<div class="ways"><?php notice($problem); notice(isset($_GET['changed']) ? 'The password of your account is changed.' : (isset($_GET['gone']) ? 'The account is deleted.' : null), 'status');
     notice(isset($_GET['added']) ? 'That worked. Next time you can sign in without your password.' : null, 'status') ?>
 <div class="face"><h2 data-way>Face ID</h2>
 <p class="quiet" data-none>This browser cannot sign you in without your password.</p>
@@ -170,10 +262,12 @@ function accountPage(array $config, ?string $problem): void
 <?php faceForm('add', $config);
     if ($keys) { ?><ul class="devices"><?php foreach ($keys as $id => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
 <form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
-<?php if (wanted() !== '') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
+<?php if (wanted() !== '' && wanted() !== '/weltkarte/') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
 <div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li><li><a href="/admin/">Admin: visits, accounts and access</a></li></ul></div><?php } ?>
+<?php if ($id !== '') mapPart($id); else { ?><details<?= isset($_GET['up']) || wanted() === '/weltkarte/' || in_array(typed('do'), ['account', 'up'], true) ? ' open' : '' ?>><summary>Your account for the world map</summary><?php guestForms(isset($_GET['up'])) ?></details><?php } ?>
 <details><summary>Change your password</summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again. Only the old private link of Write keeps working.</p>
-<?php passwordField('New password, at least 10 characters', true) ?><button class="button line" name="do" value="choose">Change password</button></form></details></div></section>
+<?php passwordField('New password, at least 10 characters', true) ?><button class="button line" name="do" value="choose">Change password</button></form></details>
+<?php if ($id !== '') { ?><details<?= in_array(typed('do'), ['own-new', 'own-gone'], true) ? ' open' : '' ?>><summary>Your account for the world map, <?= e($all['accounts'][$id]['name']) ?></summary><?php ownSettings($all['accounts'][$id]) ?></details><?php } ?></div></section>
 <?php }, function () { ?><form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form><?php }, '/signin/signin');
 }
 
@@ -188,7 +282,19 @@ run(function () {
             enterAccount(line('name', 100), is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
             leave(here());
         }
-        if ($do === 'out') { signOut(); leaveAccount(); leave('/signin/?out'); }   // of everything on this device, also an account
+        if ($do === 'up') {
+            [$id] = signUp(line('name', 100), is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
+            visited('/signin/', true, $id);
+            leave(here());
+        }
+        if ($do === 'invite') { invitePage(null); return; }
+        if ($do === 'join') {
+            $id = joinIn(line('name', 20), is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
+            visited('/signin/', true, $id);
+            leave(wanted() ?: '/weltkarte/');
+        }
+        if ($do === 'own-new' || $do === 'own-gone') changeOwn($do);
+        if ($do === 'out') { signOut(); leaveAccount(); leave(here('out')); }   // of everything on this device, also an account
         if ($do === 'open') {
             if (mayChoose($config, $key)) { choosePage($config, null, $key); return; }
             throw new Problem('This link no longer works.' . (isset($config['password']) ? ' Please sign in with your password.' : ''));
@@ -207,6 +313,8 @@ run(function () {
             if ($do === 'remove') { removePasskey(typed('id')); leave(here('new')); }
         }
     } catch (Problem $p) { $problem = $p->getMessage(); }
+    // The link still works, so the form comes back
+    if ($do === 'join') try { invitePage($problem); return; } catch (Problem $p) { $problem = $p->getMessage(); }
     if ($do === 'choose' && (isCoach($config) || mayChoose($config, $key))) { choosePage($config, $problem, $key); return; }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') visited('/signin/');
     if (!isCoach($config)) {
@@ -215,12 +323,14 @@ run(function () {
             if ($page === 'write') tellWrite(people());   // it keeps its own list, which may be older after going back to a backup
             leave(wanted());
         }
+        // These two are open to every account
+        if (!$problem && in_array(wanted(), ['/weltkarte/', '/running/'], true) && me(people()) !== '') leave(wanted());
         lockedPage($config, $problem);
         return;
     }
     // Devices from before there was a password choose one first
     if (!isset($config['password'])) { choosePage($config, $problem, ''); return; }
     signIn($config);   // another 400 days
-    if (wanted() !== '' && !$problem && !isset($_GET['new']) && !isset($_GET['added'])) leave(wanted());
+    if (wanted() !== '' && !$problem && (wanted() !== '/weltkarte/' || me(people()) !== '') && !isset($_GET['new']) && !isset($_GET['added'])) leave(wanted());
     accountPage($config, $problem);
 });

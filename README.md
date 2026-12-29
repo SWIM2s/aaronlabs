@@ -5,7 +5,7 @@ The source of https://aaronlab.de.
 | Path | What it is |
 | --- | --- |
 | `site/` | **Everything in here is online**, at the same path. Apart from `vault/`, nothing outside it is copied to a website. |
-| `site/running/` | https://aaronlab.de/running/, the running dashboard, only for Aaron after signing in |
+| `site/running/` | https://aaronlab.de/running/, the running dashboard, for Aaron and everyone with an account |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
 | `site/weltkarte/` | https://aaronlab.de/weltkarte/, a page in German for learning all countries on the world map |
@@ -48,7 +48,7 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How signing in works
 
-https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone, and nobody can register. People with an [account](#how-the-world-map-page-works) sign in on the same page with their name, and only get what Aaron opened to them. The vault is separate and keeps its own password.
+https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone. Everyone else can create an [account](#how-the-world-map-page-works) on the same page and has a profile there, with their progress on the world map, a new password and deleting the account. An account opens a private page only after Aaron ticked it. The person in the header leads here. The vault is separate and keeps its own password.
 
 - **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
 - **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
@@ -64,12 +64,12 @@ To test it, run `php -S localhost:8000 -t site` and use the address `localhost`,
 
 Strava → GitHub Actions → `site/running/data.enc` → the server → aaronlab.de/running
 
-Strava's rules say that the data may only be shown to Aaron, so the page is private and this public repository only holds encrypted copies:
+Strava's rules say that data from its connection may only be shown to the person it belongs to. Aaron knows this and decided on 29 December 2026 to open the page to everyone with an account anyway. Strava may cut the connection because of it. The page stays closed to people without an account, and this public repository only holds encrypted copies:
 
 - `site/running/data.enc` is for the website. Only the server has the key that opens it, in the private folder of the coaching section. `data.php` hands the data out on devices that are signed in.
 - `tools/running-data.enc` is for the update script and locked with the Strava client secret. Without it, the script fetches all runs again.
 
-**Signing in** happens at [/signin/](#how-signing-in-works). Running is always in the Projects menu and on the home page, but its numbers only show on devices that are signed in (`locked` in `brand.js`); on all others the entry leads to the password.
+**Signing in** happens at [/signin/](#how-signing-in-works). Running is always in the Projects menu and on the home page, but its numbers only show on devices that are signed in (`locked` in `brand.js`); on all others the entry leads to signing in or creating an account.
 
 The [Update running data](.github/workflows/update-running.yml) workflow runs every evening after 20:00, or when someone presses **Run workflow**. It fetches recent runs, asks the website for its public key and saves both files, also without a new run, because the dates of the commits would otherwise show the days of the runs. The page writes its headlines and charts from the data.
 
@@ -109,12 +109,13 @@ https://aaronlab.de/weltkarte/ teaches the world map in 32 small steps, in Germa
 
 - **Learning:** in groups of up to four, each country is shown with a memory aid and then has to be found on the map. Every answer moves it up or down between seven levels (`PAUSE` in `stand.js`), which decide when it is asked again: after 1, 3, 7, 16, 35 and 90 days. From level 3 it counts as known. A test marks countries that someone already knows, so they can be skipped.
 - **Words:** `laender.js` holds all names, capitals, memory aids and accepted spellings, one line for each country. The order matters, because saved progress follows it: never reorder or remove a line. A new country has to go last in `order`.
-- **Accounts:** every person has a name, a password and their own progress, on every device where they sign in, for 400 days. `konto.php` handles this. The accounts are separate from Aaron's own sign-in. Outside this page they open only what Aaron ticks in the [admin panel](#how-the-admin-panel-works). What other pages need of them is in `site/admin/accounts.php`.
-- **Inviting someone:** on a device that is signed in at [/signin/](#how-signing-in-works), the page shows **Konten verwalten**. It makes a link that works once, for 14 days. The person chooses a name and a password with it. The same place takes back open invitations, makes a link for a forgotten password and deletes accounts. Nobody can register without a link.
+- **Accounts:** every person has a name, a password and their own progress, on every device where they sign in, for 400 days. `site/admin/accounts.php` and `/signin/` handle this; `konto.php` keeps the progress. The accounts are separate from Aaron's own sign-in. Apart from this page and Running they open only what Aaron ticks in the [admin panel](#how-the-admin-panel-works). What other pages need of them is in `site/admin/accounts.php`.
+- **Inviting someone** happens in the [admin panel](#how-the-admin-panel-works), under Accounts. It makes a link that works once, for 14 days. The person chooses a name and a password with it. The same place takes back open invitations, makes a link for a forgotten password and deletes accounts. The world map itself shows no sign-in: the person in the header leads to `/signin/` on every page.
+- **Signing up** without an invitation is open to everyone at `/signin/` (`signUp` in `site/admin/accounts.php`): a username of 3 to 20 characters and a password. Names that sound like Aaron or the website are refused, one connection can make 5 accounts a day, all together 40, and there are 300 at most. There is no email address, so only Aaron can help with a forgotten password. These accounts carry `self`: they do not see the list of people waiting for a live duel and are not in it, so strangers never see the names of the people Aaron invited. They play with a link.
 - **Where the accounts are:** in the private folder of the coaching section on the server, encrypted, as `welt` and `welt-<id>`. Its daily backup includes them, so a deleted account stays there for up to 14 days. Never write a person's name into this repository.
 - **Two devices at once:** for each country, the one practised last counts, and on the same day a mistake counts more. `merge` in `konto.php` and `mische` in `stand.js` do the same, so change them together.
 - **Without an account** the progress stays on the visitor's device. Safari deletes what a page saves by itself after seven days without a visit, so `keep.php` also hands it back as a cookie, which Safari keeps. After signing in, the page offers to move it to the account.
-- **Live duel:** two to four people with an account look for the same ten countries at the same time and set a point on the map. Inside the country it gives 1.000 points, otherwise fewer with every kilometre to its border (`points` in `live.php`). There are 60 seconds for each country, and 30 for the others once someone has set a point. The last ten seconds turn the time red and tick; the sounds are made in the browser and can be turned off. `live.php` keeps the rooms in `welt-live`. After an hour without a move, the next duel clears them away. The page (`live.js`) asks for news once a second, so the hosting needs nothing that runs all the time. Everyone with an account sees on the page who is waiting for a duel.
+- **Live duel:** two to four people with an account look for the same ten countries at the same time and set a point on the map. Inside the country it gives 1.000 points, otherwise fewer with every kilometre to its border (`points` in `live.php`). There are 60 seconds for each country, and 30 for the others once someone has set a point. The last ten seconds turn the time red and tick; the sounds are made in the browser and can be turned off. `live.php` keeps the rooms in `welt-live`. After an hour without a move, the next duel clears them away. The page (`live.js`) asks for news once a second, so the hosting needs nothing that runs all the time. Everyone who was invited sees on the page which other invited people are waiting for a duel.
 - **Links:** an invitation, a duel and a live duel travel in the part of the address behind `#`, which browsers do not send to the server.
 - **The map** is `karte.json`, made by `tools/world-map.mjs` from [Natural Earth](https://www.naturalearthdata.com/) (public domain). Natural Earth draws Crimea as Russian; the script moves it to Ukraine. It also gives Morocco most of Western Sahara; the script draws the border at 27° 40' north instead. Northern Cyprus belongs to Cyprus and Somaliland to Somalia. Aaron decided this, and that Kosovo and Taiwan are countries. The Gaza Strip, the West Bank and Western Sahara are asked by name as areas (`g-` in `laender.js`), but do not count as countries and do not come up in duels. Ask Aaron before changing anything about a disputed place. `PSE` keeps an empty place in `order`, so saved progress stays right.
 - After a change to one of its files, raise its `?v=` in `index.html`; for `karte.json` in `seite.js` too.
@@ -145,7 +146,7 @@ To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` a
 
 ## How the admin panel works
 
-https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in-works). The page behind **Account** in the header links to it. It shows visits, accounts, access and crawlers.
+https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in-works). The page behind the person in the header links to it. It shows visits, accounts, access and crawlers.
 
 **Visits**
 
@@ -158,7 +159,7 @@ https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in
 
 - **Open pages** (`PAGES` in `accounts.php`) are open to everyone until Aaron unticks "Everyone". Then only he and the accounts he ticks can open them. Closing a page also closes its pictures and data: it puts an empty file with its name into `site/admin/closed/` on the server, and `.htaccess` then sends every request for that folder through `page.php`.
 - **Private pages** (`PRIVATE_PAGES`) are the coaching desk and Write. Other people get in only with a tick. On the desk they cannot delete questions or change settings, because whoever changes the email address could have Aaron's password sent to them. In Write they share all of Aaron's documents.
-- **Not on the list:** Running, because Strava only allows it to be shown to Aaron; the vault, which has its own password; and the world map, because invitations are accepted there.
+- **Not on the list:** Running, because it is open to every account; the vault, which has its own password; and the world map, which is open to everyone.
 - **This repository is public.** Closing a page hides it on the website, but its files can still be read on GitHub.
 - **The coaching form** stays open to whoever has the private link or already asked something.
 - **A new page** needs an entry in `PAGES` and its folder in the first rule of `.htaccess`. Without them it is simply open, and visits to it are noted all the same.

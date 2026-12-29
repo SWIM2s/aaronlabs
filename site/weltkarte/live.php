@@ -75,20 +75,22 @@ function countries(): array
     return $ids;
 }
 
-function live(string $do, string $me, string $name): array
+/** $self: the account was made without an invitation. The list of waiting people only connects those Aaron invited; everyone else plays with a link. */
+function live(string $do, string $me, string $name, bool $self): array
 {
     if ($do === 'live-offen') {   // duels to join, and one's own that is still running
         $list = [];
+        $hidden = fn(array $players) => $self || array_filter($players, fn($p) => !empty($p['self']));
         foreach (load(ROOMS) ?? [] as $key => $room) {
             $phase = stage($room)[0];
             $mine = isset($room['players'][$me]);
             $others = array_filter($room['players'], fn($p, $id) => (string) $id !== $me && !$p['left'] && $p['seen'] > now() - 180000, ARRAY_FILTER_USE_BOTH);
-            $open = $phase === 'lobby' && $others && count($room['players']) < 4;
+            $open = $phase === 'lobby' && !$hidden($room['players']) && $others && count($room['players']) < 4;
             if ($open || ($mine && $others && $phase !== 'lobby' && $phase !== 'ende')) $list[] = ['id' => (string) $key, 'laeuft' => !$open, 'namen' => array_column(array_values($others), 'name')];
         }
         return ['offen' => array_reverse($list)];   // the newest first
     }
-    $player = ['name' => $name, 'seen' => now(), 'left' => false, 'ready' => false, 'wins' => 0];
+    $player = ['name' => $name, 'seen' => now(), 'left' => false, 'ready' => false, 'wins' => 0] + ($self ? ['self' => true] : []);
     if ($do === 'live-neu') {
         $area = typed('gebiet');
         if (!preg_match('/^[a-z]{1,20}$/D', $area)) throw new Problem('Dieses Gebiet gibt es nicht.');

@@ -1,8 +1,6 @@
 <?php
-// Accounts for the world map page: a name, a password and the learning progress of each person.
-// They have nothing to do with Aaron's own sign-in. Which other pages an account opens is decided in the admin panel.
-// What other pages need of them too is in ../admin/accounts.php.
-// Only an invitation makes an account. Aaron creates invitations on a device that is signed in at /signin/.
+// The learning progress of people with an account, and their live duels.
+// Signing in, signing up and the profile are at /signin/, inviting and removing people in the admin panel. The accounts are in ../admin/accounts.php.
 // Everything is kept in the private folder of the coaching section on the server, encrypted and in its daily backup.
 //   GET                who is signed in here, with the progress
 //   POST do=…          see below. Answers are JSON; {"problem": "…"} is shown to the person
@@ -10,7 +8,6 @@ declare(strict_types=1);
 const LANGUAGE = 'de';
 require __DIR__ . '/../coaching/lib.php';
 require __DIR__ . '/../admin/accounts.php';
-require __DIR__ . '/../admin/visits.php';
 require __DIR__ . '/live.php';
 
 const PAUSES = [0, 1, 3, 7, 16, 35, 90];   // the same as PAUSE in stand.js
@@ -41,37 +38,6 @@ function merge(string $a, string $b): string
     return implode('', $out);
 }
 
-function password(): string
-{
-    $password = $_POST['passwort'] ?? '';
-    if (!is_string($password) || mb_strlen($password) < 8) throw new Problem('Das Passwort braucht mindestens 8 Zeichen.');
-    if (strlen($password) > 72) throw new Problem('Das Passwort ist zu lang.');
-    return password_hash($password, PASSWORD_DEFAULT);
-}
-
-/** An invitation that still works: null for a new account, or the id of an account that gets a new password. */
-function invitation(array $all): array
-{
-    $invite = $all['invites'][hash('sha256', key48())] ?? null;
-    if (!$invite || $invite['until'] < time() || ($invite['for'] !== null && !isset($all['accounts'][$invite['for']]))) {
-        throw new Problem('Dieser Link gilt nicht mehr. Lass dir bitte einen neuen schicken.');
-    }
-    return $invite;
-}
-
-/** Takes back the links for one account, or with null those for new accounts. */
-function dropLinks(array &$all, ?string $id): void
-{
-    $all['invites'] = array_filter($all['invites'], fn($i) => $i['for'] !== $id);
-}
-
-function removeAccount(array &$all, string $id): void
-{
-    unset($all['accounts'][$id]);
-    dropLinks($all, $id);
-    @unlink(store("/welt-$id"));
-}
-
 function state(array $all, string $id): array
 {
     return ['id' => $id, 'name' => $all['accounts'][$id]['name'], 'stand' => progress($id)];
@@ -87,68 +53,6 @@ function answer(array $data, int $status = 200): void
 function handle(): array
 {
     $do = $_SERVER['REQUEST_METHOD'] === 'POST' ? typed('do') : '';
-    $boss = isCoach(config());
-
-    if ($do === 'einladung') {   // what a link is for
-        $for = invitation(people())['for'];
-        return ['name' => $for === null ? null : people()['accounts'][$for]['name']];
-    }
-    if ($do === 'anlegen') {
-        limited(['welt-neu-' . visitor() => 30], 900, 'Zu viele Versuche. Bitte warte 15 Minuten.');
-        $new = invitation(people())['for'] === null;
-        $name = line('name', 20);
-        if ($new && !preg_match('/[\p{L}\p{N}\p{S}]/u', $name)) throw new Problem('Bitte gib einen Namen ein.');
-        $hash = password();
-        $new = changePeople(function (array &$all) use ($name, $hash) {
-            $id = invitation($all)['for'];
-            if ($id === null) {
-                foreach ($all['accounts'] as $a) if (same($a['name'], $name)) throw new Problem('Diesen Namen gibt es schon. Nimm bitte einen anderen.');
-                $id = bin2hex(random_bytes(4));
-                $all['accounts'][$id] = ['name' => $name, 'made' => time()];
-            }
-            // A new password signs out all other devices and ends all older links for this account
-            $all['accounts'][$id] = ['hash' => $hash, 'devices' => []] + $all['accounts'][$id];
-            unset($all['invites'][hash('sha256', key48())]);
-            dropLinks($all, (string) $id);
-            welcome($all['accounts'][$id]);
-            return ['ich' => state($all, (string) $id)];
-        });
-        visited('/weltkarte/', true, $new['ich']['id']);
-        return $new;
-    }
-    if ($do === 'anmelden') {
-        [$id, $all] = enterAccount(line('name', 100), is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '');
-        visited('/weltkarte/', true, $id);
-        return ['ich' => state($all, $id)];
-    }
-    if ($do === 'abmelden') {
-        leaveAccount();
-        return ['ich' => null];
-    }
-
-    // Aaron's own part
-    if (in_array($do, ['liste', 'einladen', 'zurueckziehen', 'entfernen'], true)) {
-        if (!$boss) { http_response_code(403); throw new Problem('Das geht nur, wenn Aaron angemeldet ist.'); }
-        $id = typed('id');
-        if ($do === 'einladen') {
-            $key = bin2hex(random_bytes(24));
-            changePeople(function (array &$all) use ($key, $id) {
-                if ($id !== '' && !isset($all['accounts'][$id])) throw new Problem('Dieses Konto gibt es nicht mehr.');
-                $all['invites'] = array_filter($all['invites'], fn($i) => $i['until'] > time());
-                if ($id !== '') dropLinks($all, $id);
-                if (count($all['invites']) >= 50) throw new Problem('Es sind schon sehr viele Einladungen offen.');
-                $all['invites'][hash('sha256', $key)] = ['until' => time() + 14 * 86400, 'for' => $id === '' ? null : $id];
-            });
-            return ['key' => $key];
-        }
-        if ($do === 'entfernen') changePeople(function (array &$all) use ($id) { if (isset($all['accounts'][$id])) removeAccount($all, $id); });
-        if ($do === 'zurueckziehen') changePeople(function (array &$all) { dropLinks($all, null); });
-        $list = [];
-        foreach (people()['accounts'] as $key => $a) $list[] = ['id' => (string) $key, 'name' => $a['name']];
-        $open = array_filter(people()['invites'], fn($i) => $i['for'] === null && $i['until'] > time());
-        return ['konten' => $list, 'offen' => count($open)];
-    }
-
     $all = people();
     $id = me($all);
     if ($do === '') {
@@ -158,7 +62,7 @@ function handle(): array
             changePeople(function (array &$all) use ($id, $print) { if (isset($all['accounts'][$id]['devices'][$print])) $all['accounts'][$id]['devices'][$print] = time() + 400 * 86400; });
         }
         if ($id !== '') rememberMe(cookie(COOKIE));
-        return ['ich' => $id === '' ? null : state($all, $id), 'chef' => $boss];
+        return ['ich' => $id === '' ? null : state($all, $id)];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab
     if ($id === '' || typed('id') !== $id) { http_response_code(401); throw new Problem('Du bist nicht mehr angemeldet.'); }
@@ -171,12 +75,7 @@ function handle(): array
             return ['stand' => $stand];
         });
     }
-    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'][$id]['name']);
-    if ($do === 'loeschen') {
-        changePeople(function (array &$all) use ($id) { removeAccount($all, $id); });
-        leaveAccount();
-        return ['ich' => null];
-    }
+    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'][$id]['name'], isset($all['accounts'][$id]['self']));
     throw new Problem('Das kennt diese Seite nicht.');
 }
 

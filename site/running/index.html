@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>Running | Aaron's lab</title>
-<meta name="description" content="Aaron's private running page.">
+<meta name="description" content="My runs, month by month, for people with an account.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:site_name" content="aaronlab">
 <meta property="og:title" content="Running | Aaron's lab">
-<meta property="og:description" content="Aaron's private running page.">
+<meta property="og:description" content="My runs, month by month, for people with an account.">
 <meta property="og:url" content="https://aaronlab.de/running/">
 <meta property="og:image" content="https://aaronlab.de/assets/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/brand.js?v=14"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=12">
+<script src="/assets/brand.js?v=15"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=13">
 <style>
 /* Only what this page adds to the shared look */
 :root{--under:var(--band)}
 /* Key figures, straight on the page */
 .now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-block:clamp(32px,3.6vw,52px) clamp(40px,4.4vw,64px)}
 .now h1{font-size:clamp(1.9rem,2.8vw,2.6rem);line-height:1.2}
+.now .button{margin-left:auto}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px clamp(20px,3vw,44px);width:100%;margin-top:clamp(22px,2.2vw,30px);padding-top:clamp(22px,2.2vw,30px);border-top:1px solid var(--line)}
 .facts dt,.facts dd{color:var(--quiet);font-size:1rem;line-height:1.45}
 .facts .fig{margin:4px 0 6px;color:var(--ink);font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.1}
@@ -54,8 +55,7 @@ th{color:var(--quiet);font-weight:400}
 th:first-child,td:first-child{text-align:left}
 .note{max-width:78ch;margin-top:26px;font-size:1rem}
 @media(max-width:1020px){.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.plot text{font-size:14px}.facts{gap:28px 20px}table{font-size:1rem}}
-#out button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+@media(max-width:640px){.plot text{font-size:14px}.now .button{margin:12px 0 0}.facts{gap:28px 20px}table{font-size:1rem}}
 </style>
 </head>
 <body>
@@ -63,12 +63,12 @@ th:first-child,td:first-child{text-align:left}
 
 <main>
 <section class="wrap hero" id="locked">
-  <h1>My running is private</h1>
+  <h1>My running</h1>
   <p class="quiet" id="why" role="status">Loading.</p>
 </section>
 <div id="open" hidden>
 <section class="wrap page now" aria-label="Key figures">
-  <h1>Best 5K <span id="best"></span></h1><p class="quiet" id="when"></p>
+  <h1>Best 5K <span id="best"></span></h1><p class="quiet" id="when"></p><a class="button line" href="https://www.strava.com/athletes/175560008" target="_blank" rel="noopener">Follow me on Strava</a>
   <dl class="facts" id="facts"></dl>
 </section>
 
@@ -96,7 +96,7 @@ th:first-child,td:first-child{text-align:left}
 </div>
 </main>
 
-<footer><div class="wrap"><span>aaronlab.de</span><form method="post" action="/signin/" id="out" hidden><button name="do" value="out">Sign out</button></form></div></footer>
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
 <div class="tip" id="tip" role="status" hidden></div>
 
 <script>
@@ -200,10 +200,10 @@ async function load(){
   try{
     const r=await fetch('data.php',{cache:'no-store'});
     if(r.status===401){lab.signedIn('running',false);location.replace('/signin/?to=/running/');return}
-    if(r.status===503){lab.signedIn('running',true);why.textContent='You are signed in. The runs arrive with the next update, this evening at the latest.';$('out').hidden=false;return}
+    if(r.status===503){lab.signedIn('running',true);why.textContent='You are signed in. The runs arrive with the next update, this evening at the latest.';return}
     if(!r.ok)throw new Error(r.status);
     const data=await r.json();
-    lab.signedIn('running',true);$('locked').hidden=true;$('open').hidden=false;$('out').hidden=false;start(data);
+    lab.signedIn('running',true);$('locked').hidden=true;$('open').hidden=false;start(data);
   }catch(e){console.error(e);$('locked').hidden=false;$('open').hidden=true;why.textContent='My running data could not be loaded. Reload the page to try again.'}
 }
 load();

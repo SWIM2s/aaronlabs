@@ -49,3 +49,8 @@ figure{margin:52px 0 0}
   .facts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
   .access .button{width:100%;text-align:center}
 }
+/* Links for people */
+.link{overflow-wrap:anywhere;color:var(--quiet);font-size:1rem}.notice .link,.notice .button{margin-top:12px}
+.invite{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:26px}
+.accounts form{display:flex;flex-wrap:wrap;gap:0 20px;align-items:start}
+.accounts summary{display:inline-grid;align-items:center;min-height:44px;color:var(--quiet);text-decoration:underline;text-underline-offset:.25em}
