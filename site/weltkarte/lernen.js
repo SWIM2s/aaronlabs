@@ -33,7 +33,6 @@ const Raum={
     r.frage=el('div','frage');r.frage.setAttribute('aria-live','polite');
     r.unten=el('div','unten');
     r.ort=el('div','feld');r.ort.tabIndex=0;r.ort.setAttribute('role','application');
-    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten ein Land wählen, mit der Eingabetaste antworten. Diese Übung geht nur mit Blick auf die Karte.');
     const plus=el('button','','+'),minus=el('button','','−'),ganz=el('button');
     plus.setAttribute('aria-label','Näher heran');minus.setAttribute('aria-label','Weiter weg');ganz.setAttribute('aria-label','Ausschnitt zurücksetzen');
     ganz.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
@@ -69,6 +68,7 @@ const Raum={
   // lauf: {art:'lernen'|'wiederholen'|'test'|'duell', dinge, fragen, titel, …}
   oeffne(lauf){
     const r=Raum;r.auf();
+    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten ein Land wählen, mit der Eingabetaste antworten. Diese Übung geht nur mit Blick auf die Karte.');
     Object.assign(lauf,{alle:lauf.fragen.length,erledigt:0,beantwortet:0,punkte:0,fehler:new Set(),gezeigt:new Set(),start:performance.now()});
     r.lauf=lauf;r.fertig=false;r.ausschnitt=null;r.n.dataset.art=lauf.art;
     r.zu.focus({preventScroll:true});

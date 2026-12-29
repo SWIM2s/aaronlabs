@@ -190,7 +190,7 @@ function link(){
     $('ruf-ab').onclick=zurueck;
     $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit})});
   }else if(was==='live'){
-    weg();if(/^[0-9a-f]{8}r$/.test(wert))mitKonto(()=>Live.rein(wert),wert);
+    weg();if(/^[0-9a-f]{8}r$/.test(wert))erste.then(()=>mitKonto(()=>Live.rein(wert),wert));   // erst dann ist sicher, wer angemeldet ist
   }else if(was==='einladung'){weg();if(/^[0-9a-f]{48}$/.test(wert))einladung(wert)}
 }
 
@@ -203,7 +203,7 @@ $('gebiete').append(...[['welt','Ganze Welt'],...REGIONEN.slice(1).map(r=>[r.id,
 $('stand').onclick=konto;
 zeichne();
 const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
-auffrischen();
+const erste=auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.offen)auffrischen()});
 setInterval(()=>{if(!document.hidden&&!Raum.offen&&Stand.konto)Live.schau()},15000);

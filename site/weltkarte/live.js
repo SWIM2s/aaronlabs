@@ -61,21 +61,26 @@ const Live={
   raum:null,offen:[],spaeter:'',
 
   // ---- Hinein und hinaus ----
-  async neu(gebiet){Live.oeffne(await Stand.frage({do:'live-neu',id:Stand.konto.id,gebiet}))},
-  async rein(id){Live.oeffne(await Stand.frage({do:'live-rein',id:Stand.konto.id,raum:id}))},
-  oeffne(d){
-    const r=Raum,l={art:'live',live:Live};
+  neu:gebiet=>Live.betrete({do:'live-neu',gebiet}),
+  rein:id=>Live.betrete({do:'live-rein',raum:id}),
+  async betrete(was){
+    const start=Date.now(),d=await Stand.frage({...was,id:Stand.konto.id}),r=Raum,l={art:'live',live:Live};
+    // Wer inzwischen etwas anderes angefangen hat, wird nicht herausgerissen
+    if(r.offen)return Live.raus(d.id);
+    clearTimeout(r.gleich);
     r.auf();r.lauf=l;r.jetzt=null;r.antwort=null;r.fertig=false;r.n.dataset.art='live';
     r.karte.ozeane=r.karte.kontinente=false;r.karte.sibirien.style.display='none';
-    Object.assign(Live,{raum:d,id:d.id,bild:'',punkt:null,gesendet:-1,versatz:null,stumm:0});
+    Object.assign(Live,{raum:d,id:d.id,bild:'',punkt:null,gesendet:-1,sendet:false,aus:'',versatz:null,stumm:0});
+    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten den Punkt bewegen, mit der Eingabetaste setzen. Dieses Spiel geht nur mit Blick auf die Karte.');
     r.zu.focus({preventScroll:true});
-    Live.neues(d);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();
+    Live.neues(d,start);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();
   },
   zu(){
     clearInterval(Live.takt);clearTimeout(Live.naechste);
     const id=Live.id;Live.raum=null;Raum.karte.stecke([]);
-    Stand.frage({do:'live-raus',id:Stand.konto?.id||'',raum:id},{keepalive:true}).catch(()=>{}).then(Live.schau);
+    Live.raus(id);
   },
+  raus:id=>Stand.frage({do:'live-raus',id:Stand.konto?.id||'',raum:id},{keepalive:true}).catch(()=>{}).then(Live.schau),
   // Welche Duelle warten gerade? Steht auf der Startseite
   async schau(){
     if(!Stand.konto||Stand.abgelaufen){Live.offen=[];return Live.zeigeOffene()}
@@ -108,15 +113,21 @@ const Live={
     try{
       const d=await Stand.frage({do:'live',id:Stand.konto?.id||'',raum:id,...mehr},{signal:AbortSignal.timeout(6000)});
       if(!Live.raum||Live.id!==id)return;
-      Live.stumm=0;Live.neues(d,start);
+      Live.stumm=0;Live.netz(false);Live.neues(d,start);
     }catch(e){
       if(!Live.raum||Live.id!==id)return;
       if(e.fuerDich){Live.aus=fehlertext(e);Live.ende();return}
-      Live.stumm++;Live.hinweis();
+      if(++Live.stumm>2)Live.netz(true);
       throw e;
     }
   },
-  plan(in_=1000){clearTimeout(Live.naechste);Live.naechste=setTimeout(()=>Live.frage().catch(()=>{}).then(()=>{if(Live.raum)Live.plan()}),in_)},
+  // In der Lobby und nach dem Spiel fragt eine vergessene Seite seltener und hört nach einer halben Stunde auf
+  plan(in_){
+    const wartet=['lobby','ende'].includes(Live.raum.phase)?Date.now()-Live.seit:0;
+    if(wartet>18e5){Live.aus='Hier ist länger nichts passiert.';Live.raus(Live.id);return Live.ende()}
+    in_??=document.hidden||wartet>18e4?5000:1000;
+    clearTimeout(Live.naechste);Live.naechste=setTimeout(()=>Live.frage().catch(()=>{}).then(()=>{if(Live.raum&&!Live.aus)Live.plan()}),in_);
+  },
   ende(){
     const r=Raum;clearInterval(Live.takt);clearTimeout(Live.naechste);
     r.frage.replaceChildren(el('h2','','Das Duell ist vorbei'),el('p','quiet',Live.aus));r.unten.replaceChildren(r.knopf('Fertig',()=>history.back()));r.stand.textContent='';
@@ -125,13 +136,17 @@ const Live={
   neues(d,start=Date.now()){
     // Die Uhr des Servers gilt. Am genauesten ist die Antwort, die am schnellsten kam
     const dauer=Date.now()-start;
-    if(Live.versatz===null||dauer<=Live.dauer){Live.versatz=d.jetzt+dauer/2-Date.now();Live.dauer=dauer}
+    if(Live.versatz===null||dauer<=Live.dauer){Live.versatz=d.jetzt+dauer/2-Date.now();Live.dauer=dauer}else Live.dauer+=10;
     // Eine langsame Antwort darf nicht hinter eine neuere zurück
     if(d.jetzt<Live.raum?.jetzt)return;
     Live.raum=d;
     const bild=[d.phase,d.runde,d.laender.join()].join();
-    if(bild!==Live.bild){Live.bild=bild;Live.bilder[d.phase]()}
+    if(bild!==Live.bild){Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]()}
     Live.leute();Live.uhr();
+    // Ein Punkt, der unterwegs verloren ging, geht noch einmal los
+    if(d.phase==='frage'&&Live.gesendet===d.runde&&!Live.tipps(d.runde)[Stand.konto.id])Live.schicke();
+    // Verschwindet ein Knopf, bleiben die Tasten trotzdem im Raum
+    if(!Raum.n.contains(document.activeElement))Raum.ort.focus({preventScroll:true});
   },
   ich:()=>Live.raum.wer.find(p=>p.id===Stand.konto?.id),
   tipps:i=>Live.raum.tipps[i]||{},
@@ -155,6 +170,7 @@ const Live={
     r.karte.stecke([]);r.karte.ohneSchilder();r.karte.male(()=>'');r.karte.zeige(WELT);
     const info=meldung();
     r.frage.replaceChildren(el('h2','','Live-Duell'),el('p','quiet',`Zehn Länder aus ${gebietName(Live.raum.gebiet)}. Setz deinen Punkt so nah wie möglich, im Land gibt es 1.000 Punkte.`));
+    r.frage.lastChild.classList.add('lang');
     Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=info;
     r.unten.replaceChildren(Live.liste,Live.wahl,info);
     Live.link=knopf('Link schicken',()=>teile('Spielst du mit? Live-Duell auf der Weltkarte:',`${location.origin+location.pathname}#live=${Live.id}`,info),'button soft');
@@ -193,9 +209,16 @@ const Live={
     const d=Live.raum,runde=d.runde;
     if(d.phase!=='frage'||Live.gesendet===runde||!Live.punkt)return;
     Live.gesendet=runde;Live.setzeKnopf();
-    const [x,y]=Live.punkt,{km}=Erde.weit(Live.land().id,x,y);
-    const sende=n=>Live.frage({do:'live-tipp',runde,x,y,km}).catch(()=>{if(n&&Live.raum?.runde===runde)setTimeout(()=>sende(n-1),400)});
-    sende(5);
+    Live.schicke();
+  },
+  schicke(){
+    if(Live.sendet||!Live.punkt)return;
+    const runde=Live.raum.runde,[x,y]=Live.punkt,{km}=Erde.weit(Live.land().id,x,y);
+    Live.sendet=true;
+    Live.frage({do:'live-tipp',runde,x,y,km}).then(()=>{Live.sendet=false},()=>{
+      Live.sendet=false;
+      if(Live.raum?.phase==='frage'&&Live.raum.runde===runde)setTimeout(()=>{if(Live.raum?.phase==='frage'&&Live.raum.runde===runde)Live.schicke()},500);
+    });
   },
   antwort(){
     const r=Raum,d=Live.raum,k=r.karte,land=Live.land(),tipps=Live.tipps(d.runde),ich=tipps[Stand.konto.id];
@@ -250,7 +273,10 @@ const Live={
     if(fokus)Live.wahl.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
     Live.info.textContent=!da.length?d.phase==='ende'?'Außer dir ist niemand mehr da.':'Wer angemeldet ist, sieht dein Duell auch auf der Startseite der Weltkarte.':'';
   },
-  hinweis(){if(Live.stumm>2&&Live.info)Live.info.textContent='Die Verbindung hakt gerade. Es geht weiter, sobald sie wieder da ist.'},
+  netz(weg){
+    Live.zeile||=Object.assign(meldung(),{textContent:'Die Verbindung hakt gerade. Es geht weiter, sobald sie wieder da ist.'});
+    if(!weg)Live.zeile.remove();else if(!Live.zeile.isConnected)Raum.unten.append(Live.zeile);
+  },
 
   // Mit der Tastatur: Pfeile bewegen den Punkt, die Eingabetaste setzt ihn
   taste(e){

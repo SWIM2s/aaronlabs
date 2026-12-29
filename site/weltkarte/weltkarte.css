@@ -128,7 +128,7 @@ button.button.line{font-size:1rem}
   .kopf{padding:4px 20px 4px 8px}
   .seite{gap:12px;justify-content:start;overflow-y:auto;padding:4px 14px 8px 20px}
   .frage{min-height:0;gap:2px}.frage h2{font-size:1.5rem}.frage .quiet,.urteil,.hilfe{font-size:1rem}
-  .unten{min-height:0}.hilfe{min-height:0}
+  .unten{min-height:0}.hilfe{min-height:0}.lang{display:none}
   .wahl{gap:6px}.wahl button{min-height:46px;padding-block:4px}
 }
 
@@ -143,8 +143,8 @@ button.button.line{font-size:1rem}
 .duell .klein{margin-top:22px;font-size:1rem}
 .spieler{margin:0 0 14px;padding:0;list-style:none}
 .spieler li{display:flex;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
-.spieler .name{overflow-wrap:anywhere}.spieler .ich .name{font-weight:600}
-.spieler .quiet{margin-left:auto;font-size:1rem;white-space:nowrap}
+.spieler .name{min-width:0;overflow-wrap:anywhere}.spieler .ich .name{font-weight:600}
+.spieler .quiet{margin-left:auto;font-size:1rem;text-align:right}
 .spieler .fig{min-width:3.2em;font-size:1.35rem;text-align:right}
 .zahl{font-size:clamp(3.4rem,16vw,6rem)!important;line-height:1!important}
 .kopf .knapp{color:var(--clay-text,var(--clay));font-weight:600}

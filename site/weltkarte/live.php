@@ -93,7 +93,12 @@ function live(string $do, string $me, string $name): array
         $area = typed('gebiet');
         if (!preg_match('/^[a-z]{1,20}$/D', $area)) throw new Problem('Dieses Gebiet gibt es nicht.');
         return changeRooms(function (array &$rooms) use ($me, $player, $area) {
-            // Nobody needs two rooms: those where this person waits alone go away
+            // A link that was already sent keeps working
+            foreach ($rooms as $key => $r) if (array_map('strval', array_keys($r['players'])) === [$me] && $r['area'] === $area && $r['start'] === null) {
+                $rooms[$key] = ['used' => now(), 'players' => [$me => $player]] + $r;
+                return view($key, $rooms[$key], $me);
+            }
+            // Nobody needs two rooms: others where this person waits alone go away
             $rooms = array_filter($rooms, fn($r) => array_map('strval', array_keys($r['players'])) !== [$me]);
             if (count($rooms) >= 50) throw new Problem('Gerade laufen zu viele Duelle. Versuch es später noch einmal.');
             $key = bin2hex(random_bytes(4)) . 'r';   // the letter keeps PHP from turning it into a number
