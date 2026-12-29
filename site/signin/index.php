@@ -1,6 +1,6 @@
 <?php
 // The one place to sign in, for all of Aaron's private pages: the coaching desk, Write and the admin panel.
-// Everyone else signs in, signs up and has a profile here too (../admin/accounts.php). An account opens a private page only after Aaron ticked it.
+// Everyone else signs in and signs up here too, and everyone has the same kind of profile (../admin/accounts.php). An account opens a private page only after Aaron ticked it.
 // Face ID and Touch ID are in passkeys.php, the password and the emailed link are the way in without them.
 //   /signin/?to=/running/   goes on to that page afterwards
 //   /signin/#key=…          a link from an email. It leads to the page where Aaron chooses his password
@@ -127,34 +127,33 @@ function guestForms(bool $up): void
         : tr('Passwort vergessen? Aaron kann dir einen neuen Link schicken.', 'Forgot your password? Ask Aaron for a new link.') ?></p>
 <?php }
 
-/** How far someone is on the world map. */
-function mapPart(string $id): void
+/** Everyone's profile looks the same: who it is on the left, then the world map, the pages and the settings. $settings prints the rows of the last part. */
+function profilePage(array $all, string $id, ?string $problem, ?string $done, array $pages, callable $settings, string $goOn = ''): void
 {
-    $known = countriesKnown($id); ?>
+    page(tr('Profil', 'Profile'), function () use ($all, $id, $problem, $done, $pages, $settings, $goOn) {
+        $a = $all['accounts'][$id];
+        $known = countriesKnown($id); ?>
+<section class="ask" data-me="<?= e($a['name']) ?>"><div><h1><?= tr('Profil', 'Profile') ?></h1>
+<div class="person"><span class="face-of fig" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($a['name'], 0, 1))) ?></span><p><b class="fig"><?= e($a['name']) ?></b><small><?= tr('Dabei seit', 'Here since') ?> <?= date('d.m.Y', $a['made']) ?></small></p></div></div>
+<div class="ways"><?php notice($problem); notice($done, 'status');
+        if ($goOn !== '') { ?><p><a class="button" href="<?= e($goOn) ?>">Continue</a></p><?php } ?>
 <div class="known"><h2><?= tr('Weltkarte', 'World map') ?></h2><p><b class="fig"><?= num($known) ?></b> <span class="quiet"><?= tr('von 196 Ländern sitzen', 'of 196 countries learned') ?></span></p><progress max="196" value="<?= $known ?>" aria-hidden="true"></progress>
 <a class="button soft" href="/weltkarte/"><?= $known ? tr('Weiterlernen', 'Keep learning') : tr('Loslegen', 'Start learning') ?></a></div>
-<?php }
+<div><h2><?= tr('Deine Seiten', 'Your pages') ?></h2><ul class="lines"><?php foreach ($pages as $to => $name) { ?><li><a href="<?= $to ?>"><?= e($name) ?></a></li><?php } ?></ul></div>
+<div><h2><?= tr('Einstellungen', 'Settings') ?></h2><div class="lines"><?php $settings($a) ?>
+<form method="post" action="<?= e(here()) ?>"><button name="do" value="out"><?= tr('Abmelden', 'Sign out') ?></button></form></div></div></div></section>
+<?php }, null, '/signin/signin');
+}
 
-/** Changing the password of an account, and deleting it. */
+/** The settings of an account: its password, and deleting it. */
 function ownSettings(array $a): void
 { ?>
-<details<?= typed('do') === 'own-new' ? ' open' : '' ?>><summary><?= tr('Passwort ändern', 'Change password') ?></summary><form method="post" action="<?= e(here()) ?>"><input class="trap" name="user" value="<?= e($a['name']) ?>" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+<details<?= typed('do') === 'own-new' ? ' open' : '' ?>><summary><?= tr('Passwort', 'Password') ?><span><?= tr('Ändern', 'Change') ?></span></summary><form method="post" action="<?= e(here()) ?>"><input class="trap" name="user" value="<?= e($a['name']) ?>" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
 <?php ownField('old', tr('Dein jetziges Passwort', 'Your password now'), false, 'old'); ownField('new', tr('Neues Passwort', 'New password'), true) ?>
-<p class="quiet"><?= tr('Deine anderen Geräte sind danach abgemeldet.', 'Your other devices are then signed out.') ?></p><button class="button line" name="do" value="own-new"><?= tr('Passwort ändern', 'Change password') ?></button></form></details>
+<p class="quiet"><?= tr('Deine anderen Geräte sind danach abgemeldet.', 'Your other devices are then signed out.') ?></p><button class="button" name="do" value="own-new"><?= tr('Passwort ändern', 'Change password') ?></button></form></details>
 <details<?= typed('do') === 'own-gone' ? ' open' : '' ?>><summary><?= tr('Konto löschen', 'Delete account') ?></summary><form method="post" action="<?= e(here()) ?>"><p class="quiet"><?= tr('Das löscht dein Konto und deinen Fortschritt auf der Weltkarte. Es lässt sich nicht rückgängig machen.', 'This deletes your account and your progress on the world map. It cannot be undone.') ?></p>
 <?php ownField('gone', tr('Dein Passwort', 'Your password'), false, 'old') ?>
 <button class="button line" name="do" value="own-gone"><?= tr('Konto löschen', 'Delete account') ?></button></form></details>
-<?php }
-
-/** The profile of someone with an account. */
-function profile(string $id, array $all): void
-{
-    $a = $all['accounts'][$id];
-    $pages = array_filter(PAGES + PRIVATE_PAGES, fn($page) => in_array($page, $a['pages'] ?? [], true), ARRAY_FILTER_USE_KEY);
-    mapPart($id);
-    if ($pages) { ?><div><h2><?= tr('Offen für dich', 'Open to you') ?></h2><ul class="devices"><?php foreach ($pages as $page => $name) { ?><li><a href="<?= pageAddress($page) ?>"><?= e($name) ?></a></li><?php } ?></ul></div><?php } ?>
-<div class="settings"><?php ownSettings($a) ?>
-<form method="post" action="<?= e(here()) ?>" class="small"><button name="do" value="out"><?= tr('Abmelden', 'Sign out') ?></button></form></div>
 <?php }
 
 /** What an invitation opens: a new account, or a new password for one that exists. */
@@ -201,13 +200,10 @@ function lockedPage(array $config, ?string $problem): void
     $id = me($all);
     $page = wantedPage();
     if ($id !== '') {
-        page(tr('Dein Konto', 'Your account'), function () use ($problem, $all, $id, $page) {
-            $name = $all['accounts'][$id]['name'];
-            $why = $page !== '' ? (PAGES + PRIVATE_PAGES)[$page] . ' is not open to your account. Ask Aaron if you need it.' : (in_array(wanted(), ['/admin/', '/subscriptions/'], true) ? 'That page is only for Aaron.' : ''); ?>
-<section class="ask" data-me="<?= e($name) ?>"><div><span class="face-of fig" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><h1><?= e($name) ?></h1>
-<p class="quiet"><?= tr('Dabei seit', 'Here since') ?> <?= date('d.m.Y', $all['accounts'][$id]['made']) ?></p></div>
-<div class="ways"><?php notice($problem ?? ($why ?: null)); notice(isset($_GET['changed']) ? tr('Dein Passwort ist geändert.', 'Your password is changed.') : null, 'status'); profile($id, $all) ?></div></section>
-<?php   }, null, '/signin/signin');
+        $why = $page !== '' ? (PAGES + PRIVATE_PAGES)[$page] . ' is not open to your account. Ask Aaron if you need it.' : (in_array(wanted(), ['/admin/', '/subscriptions/'], true) ? 'That page is only for Aaron.' : null);
+        $pages = ['/running/' => tr('Laufen', 'Running')];
+        foreach (PAGES + PRIVATE_PAGES as $p => $name) if (in_array($p, $all['accounts'][$id]['pages'] ?? [], true)) $pages[pageAddress($p)] = $name;
+        profilePage($all, $id, $problem ?? $why, isset($_GET['changed']) ? tr('Dein Passwort ist geändert.', 'Your password is changed.') : null, $pages, 'ownSettings');
         return;
     }
     if (!wantsAarons() || in_array(typed('do'), ['account', 'up'], true) || isset($_GET['up'])) {
@@ -233,42 +229,53 @@ function lockedPage(array $config, ?string $problem): void
 
 function mailedNotice(): void { notice(isset($_GET['mailed']) ? 'The link is on its way to your email address. It works for one hour.' : null, 'status'); }
 
-/** Aaron's own ways in. */
+/** Aaron's own ways in. $first: for a page that only he can open. Otherwise the form for everyone is above, and takes his password too. */
 function aaronPart(array $config, bool $first): void
 {
     $set = isset($config['password']);
-    if ($set) {
-        if (!empty($config['passkeys'])) faceForm('face', $config); ?>
+    if (!$first) { ?><p class="quiet">Sign in above with your username and password<?= empty($config['passkeys']) ? '' : ', or use a shorter way' ?>.</p><?php }
+    if ($set && !empty($config['passkeys'])) faceForm('face', $config);
+    if ($set && $first) { ?>
 <form method="post" action="<?= e(here()) ?>"><?php passwordField('Password', false) ?>
-<button class="button<?= $first && empty($config['passkeys']) ? '' : ' soft' ?>" name="do" value="enter">Sign in<?= empty($config['passkeys']) ? '' : ' with password' ?></button></form><?php }
+<button class="button<?= empty($config['passkeys']) ? '' : ' soft' ?>" name="do" value="enter">Sign in<?= empty($config['passkeys']) ? '' : ' with password' ?></button></form><?php }
     if ($config['mail'] !== '') { ?><form method="post" action="<?= e(here()) ?>" class="small"><button name="do" value="mail"><?= $set ? 'I forgot my password' : 'Email me a link' ?></button></form><?php }
 }
 
-/** What a device sees that is signed in: Face ID, its private pages, the password and signing out. */
+/** Aaron's profile: the same as everyone's, with his private pages and Face ID. */
 function accountPage(array $config, ?string $problem): void
 {
-    $keys = $config['passkeys'] ?? [];
-    $all = people();
-    $id = me($all);
+    $id = ownAccount();
     define('OPEN', true);
-    page('Your account', function () use ($config, $keys, $problem, $all, $id) { ?>
-<section class="ask" data-me="<?= e($id === '' ? 'Aaron' : $all['accounts'][$id]['name']) ?>"><div><span class="face-of fig" aria-hidden="true">A</span><h1>Aaron</h1><p class="quiet">This device stays signed in.</p></div>
-<div class="ways"><?php notice($problem); notice(isset($_GET['changed']) ? 'The password of your account is changed.' : (isset($_GET['gone']) ? 'The account is deleted.' : null), 'status');
-    notice(isset($_GET['added']) ? 'That worked. Next time you can sign in without your password.' : null, 'status') ?>
-<div class="face"><h2 data-way>Face ID</h2>
+    profilePage(people(), $id, $problem, isset($_GET['added']) ? 'That worked. Next time you can sign in without your password.' : null,
+        ['/coaching/desk/' => 'Coaching desk', '/running/' => 'Running', '/write/' => 'Write', '/subscriptions/' => 'Subscriptions', '/admin/' => 'Admin'],
+        function () use ($config) { $keys = $config['passkeys'] ?? []; ?>
+<details class="face"<?= typed('do') === 'remove' || typed('do') === 'add' ? ' open' : '' ?>><summary><span data-way>Face ID</span><span data-state></span></summary><div>
 <p class="quiet" data-none>This browser cannot sign you in without your password.</p>
 <p class="quiet" data-can hidden>Sign in with <span data-way>Face ID</span> instead of your password. Apple’s Passwords app shares it with your other Apple devices if iCloud Keychain is on.</p>
-<p data-on hidden><span data-way>Face ID</span> is on for this device.</p>
+<p class="quiet" data-on hidden><span data-way>Face ID</span> is on for this device.</p>
 <?php faceForm('add', $config);
-    if ($keys) { ?><ul class="devices"><?php foreach ($keys as $key => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
-<form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e((string) $key) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
-<?php if (wanted() !== '' && wanted() !== '/weltkarte/') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
-<div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li><li><a href="/subscriptions/">Subscriptions</a></li><li><a href="/admin/">Admin: visits, accounts and access</a></li></ul></div><?php } ?>
-<?php if ($id !== '') mapPart($id); else { ?><details<?= isset($_GET['up']) || wanted() === '/weltkarte/' || in_array(typed('do'), ['account', 'up'], true) ? ' open' : '' ?>><summary>Your account for the world map</summary><?php guestForms(isset($_GET['up'])) ?></details><?php } ?>
-<details><summary>Change your password</summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again. Only the old private link of Write keeps working.</p>
-<?php passwordField('New password, at least 10 characters', true) ?><button class="button line" name="do" value="choose">Change password</button></form></details>
-<?php if ($id !== '') { ?><details<?= in_array(typed('do'), ['own-new', 'own-gone'], true) ? ' open' : '' ?>><summary>Your account for the world map, <?= e($all['accounts'][$id]['name']) ?></summary><?php ownSettings($all['accounts'][$id]) ?></details><?php } ?></div></section>
-<?php }, function () { ?><form method="post" action="/signin/" class="small"><button name="do" value="out">Sign out</button></form><?php }, '/signin/signin');
+        if ($keys) { ?><ul class="devices"><?php foreach ($keys as $key => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
+<form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e((string) $key) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div></details>
+<details><summary>Password<span>Change</span></summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again. Only the old private link of Write keeps working.</p>
+<?php passwordField('New password, at least 10 characters', true) ?><button class="button" name="do" value="choose">Change password</button></form></details>
+<?php   }, wanted());
+}
+
+/** Signs Aaron in with his password. */
+function enterOwner(array $config): void
+{
+    limited(['enter-' . visitor() => 10], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
+    if (!isset($config['password']) || !password_verify(is_string($_POST['password'] ?? null) ? $_POST['password'] : '', $config['password'])) throw new Problem(typed('do') === 'account' ? tr('Name oder Passwort stimmt nicht.', 'The name or the password is not right.') : 'This password is not right.');
+    signIn($config);
+    leave(here('new'));
+}
+
+/** Is this Aaron's username? Password managers know his password under "aaronlab". */
+function isOwnerName(string $name): bool
+{
+    $all = people();
+    $id = ownId($all);
+    return same($name, 'aaronlab') || ($id !== '' && same($name, $all['accounts'][$id]['name']));
 }
 
 run(function () {
@@ -278,6 +285,7 @@ run(function () {
     $key = key48();
     $problem = null;
     try {
+        if ($do === 'account' && isOwnerName(line('name', 100))) enterOwner($config);
         if ($do === 'account') {
             enterAccount(line('name', 100), is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
             leave(here());
@@ -301,12 +309,7 @@ run(function () {
         }
         if ($do === 'choose') choose($key);
         if ($do === 'face' && isset($config['password'])) { signIn(usePasskey()); leave(wanted() ?: '/signin/'); }
-        if ($do === 'enter' && isset($config['password'])) {
-            limited(['enter-' . visitor() => 10], 900, 'Too many tries. Please wait 15 minutes.');
-            if (!password_verify(is_string($_POST['password'] ?? null) ? $_POST['password'] : '', $config['password'])) throw new Problem('This password is not right.');
-            signIn($config);
-            leave(here('new'));
-        }
+        if ($do === 'enter' && isset($config['password'])) enterOwner($config);
         if ($do === 'mail' && $config['mail'] !== '') mailLink($config);
         if (isCoach($config) && isset($config['password'])) {
             if ($do === 'add') { addPasskey(); leave(here('added')); }
@@ -331,6 +334,7 @@ run(function () {
     // Devices from before there was a password choose one first
     if (!isset($config['password'])) { choosePage($config, $problem, ''); return; }
     signIn($config);   // another 400 days
-    if (wanted() !== '' && !$problem && (wanted() !== '/weltkarte/' || me(people()) !== '') && !isset($_GET['new']) && !isset($_GET['added'])) leave(wanted());
+    // After the password, the profile first offers Face ID. The two pages for everyone open right away
+    if (wanted() !== '' && !$problem && (in_array(wanted(), ['/weltkarte/', '/running/'], true) || (!isset($_GET['new']) && !isset($_GET['added'])))) leave(wanted());
     accountPage($config, $problem);
 });

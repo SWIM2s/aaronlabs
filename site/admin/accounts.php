@@ -1,7 +1,7 @@
 <?php
 // The accounts of other people, and which pages they may open. Used by the world map (konto.php), the sign-in, the
 // admin panel and every page that can be closed. Needs ../coaching/lib.php, except for PAGES, isClosed() and closing.
-// Aaron himself is not an account: he signs in at /signin/ and may always open everything.
+// Aaron has one of these accounts too, for the world map ("owner"). It has no password of its own: his sign-in at /signin/ opens it, and everything else.
 declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
@@ -68,9 +68,35 @@ function tellWrite(array $all): void
     if ($devices ? @file_get_contents($file) !== $text : is_file($file)) write($file, $text);
 }
 
-/** The id of the account this device is signed in to, or an empty text. */
+/** The id of Aaron's own account, or an empty text before it exists. */
+function ownId(array $all): string
+{
+    foreach ($all['accounts'] as $id => $a) if (!empty($a['owner'])) return (string) $id;
+    return '';
+}
+
+/** Gives Aaron's sign-in its account, once. The account he was invited to for the world map becomes it and keeps its progress.
+ *  Its own password and devices end, because from then on his sign-in opens it. Only call it on a device where he is signed in. */
+function ownAccount(): string
+{
+    if (($id = ownId(people())) !== '') return $id;
+    return changePeople(function (array &$all) {
+        if (($id = ownId($all)) !== '') return $id;
+        $his = array_filter($all['accounts'], fn($a) => empty($a['self']) && preg_match('/^aaron\b/iu', $a['name']));
+        // If there are several: the one this device uses, then the one with exactly his name
+        $print = hash('sha256', cookie(COOKIE));
+        uasort($his, fn($a, $b) => [isset($b['devices'][$print]), same($b['name'], 'Aaron')] <=> [isset($a['devices'][$print]), same($a['name'], 'Aaron')]);
+        $id = $his ? (string) array_key_first($his) : newId();
+        $all['accounts'][$id] = ['owner' => true, 'hash' => '', 'devices' => []] + ($all['accounts'][$id] ?? ['name' => 'Aaron', 'made' => time()]);
+        dropLinks($all, $id);
+        return $id;
+    });
+}
+
+/** The id of the account this device is signed in to, or an empty text. Aaron's sign-in comes before any other. */
 function me(array $all): string
 {
+    if (($id = ownId($all)) !== '' && isCoach(config())) return $id;
     $key = cookie(COOKIE);
     if ($key === '') return '';
     $print = hash('sha256', $key);
@@ -180,6 +206,7 @@ function invite(string $id): string
     $key = bin2hex(random_bytes(24));
     changePeople(function (array &$all) use ($key, $id) {
         if ($id !== '' && !isset($all['accounts'][$id])) throw new Problem('This account no longer exists.');
+        if ($id !== '' && $id === ownId($all)) throw new Problem('This is your own account. You change its password in your profile.');
         $all['invites'] = array_filter($all['invites'], fn($i) => $i['until'] > time());
         if ($id !== '') dropLinks($all, $id);
         if (count($all['invites']) >= 50) throw new Problem('There are already very many open invitations.');
@@ -218,6 +245,7 @@ function dropLinks(array &$all, ?string $id): void
 
 function removeAccount(array &$all, string $id): void
 {
+    if ($id === ownId($all)) throw new Problem('This is your own account.');
     unset($all['accounts'][$id]);
     dropLinks($all, $id);
     @unlink(store("/welt-$id"));
