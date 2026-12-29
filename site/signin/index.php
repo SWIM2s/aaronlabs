@@ -19,7 +19,7 @@ require __DIR__ . '/../impressum/legal.php';
 function wanted(): string
 {
     $to = $_GET['to'] ?? '';
-    return is_string($to) && preg_match('~^/(coaching/desk/(\?t=\d{1,9})?|(running|admin|write|weltkarte|' . implode('|', array_keys(PAGES)) . ')/)$~D', $to) ? $to : '';
+    return is_string($to) && preg_match('~^/(coaching/desk/(\?t=\d{1,9})?|(running|admin|write|shopping|weltkarte|' . implode('|', array_keys(PAGES)) . ')/)$~D', $to) ? $to : '';
 }
 
 /** The address of this page, still knowing where to go afterwards. */
@@ -193,7 +193,7 @@ function changeOwn(string $do): void
 }
 
 /** Does someone want a page that belongs to Aaron alone? Then his own ways in come first. */
-function wantsAarons(): bool { return preg_match('~^/(admin|write|coaching/desk)/~', wanted()) === 1; }
+function wantsAarons(): bool { return preg_match('~^/(admin|write|shopping|coaching/desk)/~', wanted()) === 1; }
 
 function lockedPage(array $config, ?string $problem): void
 {
@@ -263,7 +263,7 @@ function accountPage(array $config, ?string $problem): void
     if ($keys) { ?><ul class="devices"><?php foreach ($keys as $key => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
 <form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e((string) $key) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
 <?php if (wanted() !== '' && wanted() !== '/weltkarte/') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
-<div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li><li><a href="/admin/">Admin: visits, accounts and access</a></li></ul></div><?php } ?>
+<div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li><li><a href="/shopping/">Shopping list</a></li><li><a href="/admin/">Admin: visits, accounts and access</a></li></ul></div><?php } ?>
 <?php if ($id !== '') mapPart($id); else { ?><details<?= isset($_GET['up']) || wanted() === '/weltkarte/' || in_array(typed('do'), ['account', 'up'], true) ? ' open' : '' ?>><summary>Your account for the world map</summary><?php guestForms(isset($_GET['up'])) ?></details><?php } ?>
 <details><summary>Change your password</summary><form method="post" action="<?= e(here()) ?>"><p class="quiet">All other devices are then signed out, and you turn on Face ID or Touch ID again. Only the old private link of Write keeps working.</p>
 <?php passwordField('New password, at least 10 characters', true) ?><button class="button line" name="do" value="choose">Change password</button></form></details>

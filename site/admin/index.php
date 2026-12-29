@@ -80,7 +80,8 @@ function accessForm(array $accounts): void
 <?php   if (isset(PAGES[$page])) echo $tick('open[]', $page, !isClosed($page), 'Everyone', 'all');
         foreach ($accounts as $id => $a) echo $tick("may[$id][]", $page, in_array($page, $a['pages'] ?? [], true), $a['name'], 'person'); ?>
 <?php   if ($page === 'desk') { ?><small>They read and answer all questions, but cannot delete them or change your settings.</small><?php }
-        if ($page === 'write') { ?><small>They read, change and delete the same documents as you.</small><?php } ?></div></fieldset>
+        if ($page === 'write') { ?><small>They read, change and delete the same documents as you.</small><?php }
+        if ($page === 'shopping') { ?><small>They see and change the same list as you.</small><?php } ?></div></fieldset>
 <?php } ?>
 <div class="fixed"><b>World map<small>aaronlab.de/weltkarte</small></b><p class="quiet">Always open to everyone.</p></div>
 <div class="fixed"><b>Running<small>aaronlab.de/running</small></b><p class="quiet">Open to everyone with an account.</p></div>

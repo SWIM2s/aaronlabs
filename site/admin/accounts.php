@@ -12,7 +12,7 @@ const COOKIE = 'welt-konto';
 // Pages that are open to everyone until Aaron closes them. The name is the folder. Add a new one to .htaccess too
 const PAGES = ['chess' => 'Chess', 'travels' => 'Travels', 'research' => 'Research', 'coaching' => 'Coaching form', 'hiestand' => 'Atelier Hiestand', 'brand' => 'Brand guideline'];
 // Pages that are private until Aaron opens them to someone. Running is missing on purpose: it is open to every account
-const PRIVATE_PAGES = ['desk' => 'Coaching desk', 'write' => 'Write'];
+const PRIVATE_PAGES = ['desk' => 'Coaching desk', 'write' => 'Write', 'shopping' => 'Shopping list'];
 
 // ---------- Closed pages ----------
 // A closed page has an empty file in closed/. The web server looks for it (.htaccess) and then hands every file of that page to page.php.
