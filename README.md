@@ -13,7 +13,6 @@ The source of https://aaronlab.de.
 | `site/coaching/` | https://aaronlab.de/coaching/, a form for questions and files, and the desk behind a password where Aaron edits and answers them |
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space |
-| `site/shopping/` | https://aaronlab.de/shopping/, a shopping list made from dishes, only for Aaron and the accounts he ticks |
 | `site/signin/` | https://aaronlab.de/signin/, the one sign-in for Aaron's private pages, with Face ID, Touch ID or a password |
 | `site/admin/` | https://aaronlab.de/admin/, who visits the website, the accounts, who may open which page, and his details for Impressum and Datenschutz, only for Aaron after signing in |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
@@ -49,7 +48,7 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How signing in works
 
-https://aaronlab.de/signin/ opens the coaching desk, Running, Write and the shopping list on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone. Everyone else can create an [account](#how-the-world-map-page-works) on the same page and has a profile there, with their progress on the world map, a new password and deleting the account. An account opens a private page only after Aaron ticked it. The person in the header leads here. The vault is separate and keeps its own password.
+https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone. Everyone else can create an [account](#how-the-world-map-page-works) on the same page and has a profile there, with their progress on the world map, a new password and deleting the account. An account opens a private page only after Aaron ticked it. The person in the header leads here. The vault is separate and keeps its own password.
 
 - **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
 - **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
@@ -160,7 +159,7 @@ https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in
 **Access**
 
 - **Open pages** (`PAGES` in `accounts.php`) are open to everyone until Aaron unticks "Everyone". Then only he and the accounts he ticks can open them. Closing a page also closes its pictures and data: it puts an empty file with its name into `site/admin/closed/` on the server, and `.htaccess` then sends every request for that folder through `page.php`.
-- **Private pages** (`PRIVATE_PAGES`) are the coaching desk, Write and the shopping list. Other people get in only with a tick. On the desk they cannot delete questions or change settings, because whoever changes the email address could have Aaron's password sent to them. In Write they share all of Aaron's documents, and there is one shopping list for everyone who may open it.
+- **Private pages** (`PRIVATE_PAGES`) are the coaching desk and Write. Other people get in only with a tick. On the desk they cannot delete questions or change settings, because whoever changes the email address could have Aaron's password sent to them. In Write they share all of Aaron's documents.
 - **Not on the list:** Running, because it is open to every account; the vault, which has its own password; and the world map, which is open to everyone.
 - **This repository is public.** Closing a page hides it on the website, but its files can still be read on GitHub.
 - **The coaching form** stays open to whoever has the private link or already asked something.
@@ -184,18 +183,6 @@ https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, fini
 - **`engine/` holds ready-made parts:** Typst, its fonts and the CodeMirror text editor. All are free to use; their licences are next to them. `tools/write-engine/build.sh` builds them again, for example for a newer Typst. How documents look is in `look` in `pages.js`.
 
 To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK_HASH`. Delete `site/write/private/` afterwards.
-
-## How the shopping list works
-
-https://aaronlab.de/shopping/ turns dishes into a shopping list, sorted like a supermarket. It costs nothing to run and asks no other service. The page is in the Projects menu only on devices that are signed in.
-
-- **What it knows** is in `site/shopping/dishes.js`: things to buy, by aisle, and dishes with their ingredients for two people, with English and German names. To add one, add a line and raise its `?v=` in `index.html`. `node tools/check-dishes.mjs` checks the file and how typical sentences are understood.
-- **A dish it does not know** can be entered on the page once, also by pasting a recipe. "Ingredients" on a dish changes it for the future. These dishes are saved with the list, not in this repository.
-- **One list for everyone** Aaron ticks under "Shopping list" in the [admin panel](#how-the-admin-panel-works). It is encrypted in the private folder of the coaching section, as `shopping`, and in its daily backup.
-- **Two people at once:** each entry carries the time of its last change, and the later one counts (`api.php`). An open page asks for news every six seconds.
-- **Without reception** the page still opens (`sw.js` keeps a copy) and keeps changes on the device until there is a connection. Signing out removes the list from the device.
-
-To test it, run `php -S localhost:8000 -t site` and choose a password first. Delete `site/abitur/private/` afterwards.
 
 ## How the vault works
 
