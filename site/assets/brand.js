@@ -62,6 +62,20 @@ const lab={
   data:url=>lab.files[url]??=fetch(url,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);return r.json()}),
   el(tag,cls,...inside){const n=document.createElement(tag);if(cls)n.className=cls;n.append(...inside);return n},
 
+  // Which look: light from 9:00 to 18:00, dark otherwise. What someone picks with the switch holds until the next of these two times
+  byHour:(h=new Date().getHours())=>h>=9&&h<18?'light':'dark',
+  wished(){
+    let pick=lab.pick;try{pick=localStorage.getItem('lab-look')||pick}catch{}
+    const [name,until]=(pick||'').split(' ');
+    return +until>Date.now()?name:lab.byHour();
+  },
+  choose(name){
+    const next=new Date(),h=next.getHours();
+    next.setHours(h>=9&&h<18?18:9,0,0,0);if(h>=18)next.setDate(next.getDate()+1);
+    lab.pick=name===lab.byHour()?'':`${name} ${+next}`;
+    try{lab.pick?localStorage.setItem('lab-look',lab.pick):localStorage.removeItem('lab-look')}catch{}
+  },
+
   look(name){
     document.documentElement.dataset.theme=name;
     document.querySelectorAll('.switch').forEach(b=>b.setAttribute('aria-checked',name==='dark'));
@@ -82,13 +96,12 @@ const lab={
   <path class="cloud" d="M43.500 26.500h13.500a4 4 0 0 0 .6-7.900 6 6 0 0 0-11.500-1.200 4.600 4.600 0 0 0-2.600 9.100z"/>
   <g class="orb"><path class="rays" d="M0-10.500v-3M0 10.500v3M-10.500 0h-3M10.500 0h3M-7.400-7.400l-2.100-2.100M7.400 7.400l2.100 2.100M-7.400 7.400l-2.100 2.100M7.400-7.400l2.100-2.100"/><g mask="url(#moon)"><circle class="disc" r="11"/></g></g>
 </svg>`;
-    b.addEventListener('click',()=>lab.flip(b));
+    b.addEventListener('click',()=>{const name=document.documentElement.dataset.theme==='light'?'dark':'light';lab.choose(name);lab.flip(b,name)});
     place.replaceWith(b);
     lab.look(document.documentElement.dataset.theme);
   },
-  flip(b){
-    const page=document.documentElement,name=page.dataset.theme==='light'?'dark':'light';
-    try{localStorage.setItem('aaronlab-theme',name)}catch{}
+  flip(b,name){
+    const page=document.documentElement;
     lab.turn?.skipTransition();
     if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return lab.look(name);
     const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
@@ -99,10 +112,45 @@ const lab={
     turn.finished.finally(()=>{if(lab.turn===turn){lab.turn=null;page.classList.remove('turning','rising')}});
   },
 
+  // The small clock next to the logo. Digital: a digit that changes rolls up. Analog: the green hand sweeps along
+  addTime(place){
+    let kind;try{kind=new URLSearchParams(location.search).get('clock')||sessionStorage.getItem('lab-clock');if(kind)sessionStorage.setItem('lab-clock',kind)}catch{}
+    const n=lab.el('time','time');
+    if(kind==='analog')n.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.500"/><path class="hour" d="M14 14V8.500"/><path class="minute" d="M14 14V5"/><path class="second" d="M14 16.500V4.500"/></svg>';
+    else n.innerHTML='<i></i><i></i><b>:</b><i></i><i></i>';
+    place.replaceWith(n);
+    const turn=(name,deg)=>n.querySelector(name).style.rotate=deg+'deg';
+    let later;
+    const tick=()=>{
+      const d=new Date(),h=d.getHours(),m=d.getMinutes(),text=[h,m].map(x=>String(x).padStart(2,'0')).join(':');
+      clearTimeout(later);later=setTimeout(tick,60050-d%60000);
+      n.dateTime=text;n.setAttribute('aria-label',text);
+      if(kind==='analog'){
+        turn('.hour',h%12*30+m/2);turn('.minute',m*6);
+        const hand=n.querySelector('.second');hand.getAnimations().forEach(a=>a.cancel());
+        if(!matchMedia('(prefers-reduced-motion:reduce)').matches)hand.animate({rotate:['0deg','360deg']},{duration:60000,iterations:Infinity}).currentTime=d%60000;else turn('.second',0);
+      }else [...text.replace(':','')].forEach((digit,i)=>{
+        const cell=n.querySelectorAll('i')[i],old=cell.lastElementChild;
+        if(old?.textContent===digit)return;
+        cell.append(lab.el('span','',digit));
+        if(!old)return;
+        if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return old.remove();
+        const how={duration:700,delay:(3-i)*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'};
+        cell.lastElementChild.animate({translate:['0 100%','0 0'],opacity:[0,1]},how);
+        old.animate({translate:['0 0','0 -100%'],opacity:[1,0]},how).onfinish=()=>old.remove();
+      });
+      // 9:00 and 18:00 also change the look of a page that is open, and so does a switch in another tab
+      const name=lab.wished();if(name!==document.documentElement.dataset.theme)lab.flip(document.querySelector('.switch'),name);
+    };
+    tick();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+    addEventListener('pageshow',e=>{if(e.persisted)tick()});
+  },
+
   header(){
     const {el}=lab,bar=document.querySelector('.bar');
     bar.innerHTML=`<div class="wrap">
-  <a class="brand" href="/" aria-label="aaronlab, home"><svg class="mark" viewBox="4 6 92 90" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88"/><path class="lane" d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88"/></svg>aaronlab</a>
+  <a class="brand" href="/" aria-label="aaronlab, home"><svg class="mark" viewBox="4 6 92 90" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88"/><path class="lane" d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88"/></svg>aaronlab</a><i id="time"></i>
   <button class="open" type="button" id="menu-button" aria-expanded="false" aria-controls="menu">Projects<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
   ${lab.signIn()}<i id="look"></i>
 </div>
@@ -127,7 +175,7 @@ const lab={
     bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))set(false)});
     addEventListener('pageshow',e=>{if(e.persisted)set(false)});
 
-    lab.addSwitch(bar.querySelector('#look'));
+    lab.addSwitch(bar.querySelector('#look'));lab.addTime(bar.querySelector('#time'));
     if(!location.hostname.startsWith('vault.')){lab.app();addEventListener('load',lab.legal)}
   },
 
@@ -149,5 +197,4 @@ const lab={
   },
 };
 
-// Use the look chosen last time; dark if there is none
-document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('aaronlab-theme')==='light'}catch{}})()?'light':'dark';
+document.documentElement.dataset.theme=lab.wished();
