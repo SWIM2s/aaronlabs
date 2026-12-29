@@ -305,8 +305,8 @@ const Live={
   },
   schluss(){
     const r=Raum,d=Live.raum,k=r.karte,ich=Live.ich(),beste=Math.max(...d.wer.map(p=>p.punkte)),vorn=d.wer.filter(p=>p.punkte===beste);
-    k.stecke([]);k.ohneSchilder();if(Live.wechsel)Ton[vorn.includes(ich)?'sieg':'schluss']();
-    if(Live.wechsel&&vorn.length===1&&vorn[0]===ich)r.jubel();
+    k.stecke([]);k.ohneSchilder();const boxer=Live.wechsel&&vorn.length===1&&vorn[0]===ich&&Stand.aaron;
+    if(boxer)r.jubel();else if(Live.wechsel)Ton[vorn.includes(ich)?'sieg':'schluss']();
     const gut=new Set(d.laender.filter((id,i)=>{const t=Live.tipps(i),m=t[ich.id]?.punkte||0;return m&&Object.values(t).every(x=>x.punkte<=m)}));
     k.male((id,n)=>(d.laender.includes(id)?gut.has(id)?'sitzt':'ziel':n.mini?'mini':'')+(n.teil!==undefined?' fremd':''));
     k.zeige(d.gebiet==='welt'?WELT:rahmenVon(d.laender.map(i=>DINGE[i]),r.daten));

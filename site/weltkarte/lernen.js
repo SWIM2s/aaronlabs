@@ -47,6 +47,20 @@ const Ton={
   daneben:()=>Ton.spiele([[440,0,.3]],.08),
   sieg:()=>Ton.spiele([[523,0,.2],[659,.13,.2],[784,.26,.2],[1047,.39,.7]],.13),
   schluss:()=>Ton.spiele([[587,0,.25],[440,.2,.5]],.1),
+  // Drei Trompeten: ta-ta-ta-taa, ta-taaa. Ein Sägezahn, der mit dem Anblasen heller wird, klingt nach Blech
+  fanfare(){
+    const c=Ton.c;if(!Ton.an||c?.state!=='running')return;
+    const aus=c.createGain();aus.gain.value=.075;aus.connect(c.destination);
+    for(const [ab,lang,...hz] of [[0,.1,392,330,262],[.13,.1,392,330,262],[.26,.1,392,330,262],[.39,.32,523,392,330],[.76,.13,392,330,262],[.92,1,659,523,392]])hz.forEach((f,i)=>{
+      const t=c.currentTime+.05+ab,o=c.createOscillator(),hell=c.createBiquadFilter(),g=c.createGain(),laut=i?.65:1;
+      o.type='sawtooth';o.detune.value=[0,6,-5][i];
+      o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.04);
+      hell.type='lowpass';hell.Q.value=1.2;
+      hell.frequency.setValueAtTime(f*1.5,t);hell.frequency.linearRampToValueAtTime(f*7,t+.05);hell.frequency.linearRampToValueAtTime(f*4,t+lang);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.02);g.gain.linearRampToValueAtTime(laut*.75,t+lang*.7);g.gain.linearRampToValueAtTime(0,t+lang);
+      o.connect(hell).connect(g).connect(aus);o.start(t);o.stop(t+lang+.02);
+    });
+  },
   klopf:()=>Ton.spiele([[784,0,.18],[988,.16,.4]],.12),
   knopf(){
     const b=lab.el('button','zu ton');b.type='button';
@@ -118,7 +132,7 @@ const Raum={
   jubel(){
     Raum.ohneJubel();const bild=Raum.sieger();if(!bild)return;
     const n=lab.el('div','jubel',bild);
-    n.firstChild.onanimationend=n.firstChild.onerror=()=>n.remove();Raum.n.append(n);
+    n.firstChild.onanimationend=n.firstChild.onerror=()=>n.remove();Raum.n.append(n);Ton.fanfare();
   },
   ohneJubel:()=>Raum.n.querySelector('.jubel')?.remove(),
   auf(){
