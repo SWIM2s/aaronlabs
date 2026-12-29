@@ -32,6 +32,8 @@ const lab={
   mine:[
     {name:'Write',path:'write',short:'My writing space',
       draw:'<path class="tint" d="M14 74c10-10 16 8 26 0s14 6 24-1 12 1 18-1v12H14z"/><path d="M73 10l13 13-41 41-18 5 5-18zM63 20l13 13M12 84h72"/>'},
+    {name:'Subscriptions',path:'subscriptions',short:'What I pay every month',
+      draw:'<rect class="tint" x="64" y="20" width="20" height="64" rx="4"/><path d="M6 84h84"/><rect x="12" y="52" width="20" height="32" rx="4"/><path d="M12 68h20"/><rect x="38" y="36" width="20" height="48" rx="4"/><path d="M38 52h20M38 68h20M64 36h20M64 52h20M64 68h20"/>'},
   ],
   signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
   isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},

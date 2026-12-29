@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Subscriptions | Aaron's lab</title>
+<meta name="description" content="What my subscriptions cost, month by month.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<script src="/assets/brand.js?v=17"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=14">
+<link rel="stylesheet" href="subscriptions.css?v=1">
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+<main class="wrap">
+<p class="quiet" id="wait" role="status">Loading.</p>
+<div id="page" hidden>
+<section id="import" class="import" aria-labelledby="import-title" hidden>
+  <h2 id="import-title"></h2>
+  <ul class="rows" id="import-list"></ul>
+  <div class="buttons"><button class="button" type="button" id="import-yes">Save them</button><button class="button soft" type="button" id="import-no">Not now</button></div>
+</section>
+<section class="top">
+  <h1 id="title"></h1>
+  <p class="quiet" id="sum"></p>
+</section>
+<section id="figure" aria-label="Costs in the next twelve months">
+  <div class="head">
+    <div class="tabs" role="tablist" aria-label="Chart">
+      <button type="button" role="tab" id="tab-each" aria-controls="chart" aria-selected="true">Month by month</button>
+      <button type="button" role="tab" id="tab-sum" aria-controls="chart" aria-selected="false" tabindex="-1">Added up</button>
+    </div>
+    <ul class="key" id="key" aria-label="Colours"></ul>
+  </div>
+  <div id="chart" role="tabpanel" aria-labelledby="tab-each"></div>
+</section>
+<section class="all">
+  <div class="head"><h2 id="list-title">All subscriptions</h2><button class="button line" type="button" id="new">Add one</button></div>
+  <p class="notice" id="problem" role="alert" hidden></p>
+  <form id="form" hidden></form>
+  <ul class="rows" id="rows"></ul>
+</section>
+</div>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
+<script src="subscriptions.js?v=1"></script>
+</body>
+</html>

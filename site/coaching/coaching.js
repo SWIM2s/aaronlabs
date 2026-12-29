@@ -2,9 +2,9 @@
 // The menu knows on which devices Aaron is signed in. The desk and /signin/ say so; signing out comes back with ?out
 const desk = document.currentScript.dataset.desk;
 if (desk) lab.signedIn('coaching/desk', desk === 'open');
-if (desk === 'open') ['running', 'write'].forEach(page => lab.signedIn(page, true));
+if (desk === 'open') ['running', 'write', 'subscriptions'].forEach(page => lab.signedIn(page, true));
 if (desk && new URLSearchParams(location.search).has('out')) {
-  ['running', 'write'].forEach(page => lab.signedIn(page, false));
+  ['running', 'write', 'subscriptions'].forEach(page => lab.signedIn(page, false));
   history.replaceState(null, '', location.pathname);
 }
 lab.header();

@@ -614,7 +614,7 @@ $('share')?.addEventListener('click', async () => {
 async function sendOut() {
   const answer = await fetch('/signin/', { method: 'POST', body: new URLSearchParams({ do: 'out' }) });
   if (!answer.ok) throw new Error('still signed in');
-  ['coaching/desk', 'running', 'write'].forEach(page => lab.signedIn(page, false));
+  ['coaching/desk', 'running', 'write', 'subscriptions'].forEach(page => lab.signedIn(page, false));
 }
 $('out').addEventListener('click', async () => {
   const sure = 'Sign out and lose unsaved text';

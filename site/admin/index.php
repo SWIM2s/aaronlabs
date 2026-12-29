@@ -38,7 +38,7 @@ function moment(int $at): string
 /** Addresses of pages as people know them. */
 function pageNames(array $paths): string
 {
-    $names = ['/' => 'Home', '/weltkarte/' => 'World map', '/running/' => 'Running', '/running/connect/' => 'Running, connecting', '/signin/' => 'Sign in', '/coaching/' => 'Coaching form', '/coaching/desk/' => 'Coaching desk'];
+    $names = ['/' => 'Home', '/weltkarte/' => 'World map', '/running/' => 'Running', '/running/connect/' => 'Running, connecting', '/signin/' => 'Sign in', '/coaching/' => 'Coaching form', '/coaching/desk/' => 'Coaching desk', '/subscriptions/' => 'Subscriptions'];
     foreach (PAGES + PRIVATE_PAGES as $page => $name) $names[pageAddress($page)] ??= $name;
     return implode(', ', array_map(fn($p) => $names[$p] ?? $p, $paths));
 }
