@@ -560,7 +560,7 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=16"></script>
+<script src="/assets/brand.js?v=17"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=14">
 <link rel="stylesheet" href="/coaching/coaching.css?v=3">
 <?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=3">
@@ -569,7 +569,7 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 </head>
 <body>
 <header class="bar"></header>
-<script src="/coaching/coaching.js?v=3"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
+<script src="/coaching/coaching.js?v=4"<?= LANGUAGE === 'en' ? ' data-desk="' . (defined('OPEN') ? 'open' : 'locked') . '"' : '' ?>></script>
 <main class="wrap"><?php $body() ?></main>
 <footer><div class="wrap"><span>aaronlab.de</span><?php if ($footer) $footer() ?></div></footer>
 </body>

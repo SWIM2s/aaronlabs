@@ -13,6 +13,7 @@ The source of https://aaronlab.de.
 | `site/coaching/` | https://aaronlab.de/coaching/, a form for questions and files, and the desk behind a password where Aaron edits and answers them |
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space |
+| `site/subscriptions/` | https://aaronlab.de/subscriptions/, what Aaron's subscriptions cost month by month, only for him |
 | `site/signin/` | https://aaronlab.de/signin/, the one sign-in for Aaron's private pages, with Face ID, Touch ID or a password |
 | `site/admin/` | https://aaronlab.de/admin/, who visits the website, the accounts, who may open which page, and his details for Impressum and Datenschutz, only for Aaron after signing in |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
@@ -48,7 +49,7 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How signing in works
 
-https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone. Everyone else can create an [account](#how-the-world-map-page-works) on the same page and has a profile there, with their progress on the world map, a new password and deleting the account. An account opens a private page only after Aaron ticked it. The person in the header leads here. The vault is separate and keeps its own password.
+https://aaronlab.de/signin/ opens the coaching desk, Running, Write and Subscriptions on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone. Everyone else can create an [account](#how-the-world-map-page-works) on the same page and has a profile there, with their progress on the world map, a new password and deleting the account. An account opens a private page only after Aaron ticked it. The person in the header leads here. The vault is separate and keeps its own password.
 
 - **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
 - **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
@@ -160,7 +161,7 @@ https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in
 
 - **Open pages** (`PAGES` in `accounts.php`) are open to everyone until Aaron unticks "Everyone". Then only he and the accounts he ticks can open them. Closing a page also closes its pictures and data: it puts an empty file with its name into `site/admin/closed/` on the server, and `.htaccess` then sends every request for that folder through `page.php`.
 - **Private pages** (`PRIVATE_PAGES`) are the coaching desk and Write. Other people get in only with a tick. On the desk they cannot delete questions or change settings, because whoever changes the email address could have Aaron's password sent to them. In Write they share all of Aaron's documents.
-- **Not on the list:** Running, because it is open to every account; the vault, which has its own password; and the world map, which is open to everyone.
+- **Not on the list:** Subscriptions, because only Aaron may open it; Running, because it is open to every account; the vault, which has its own password; and the world map, which is open to everyone.
 - **This repository is public.** Closing a page hides it on the website, but its files can still be read on GitHub.
 - **The coaching form** stays open to whoever has the private link or already asked something.
 - **A new page** needs an entry in `PAGES` and its folder in the first rule of `.htaccess`. Without them it is simply open, and visits to it are noted all the same.
@@ -183,6 +184,16 @@ https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, fini
 - **`engine/` holds ready-made parts:** Typst, its fonts and the CodeMirror text editor. All are free to use; their licences are next to them. `tools/write-engine/build.sh` builds them again, for example for a newer Typst. How documents look is in `look` in `pages.js`.
 
 To test it, run `php -S localhost:8000 -t site` with a link of your own in `LINK_HASH`. Delete `site/write/private/` afterwards.
+
+## How the subscriptions page works
+
+https://aaronlab.de/subscriptions/ shows what Aaron's subscriptions and other recurring costs add up to in the next twelve months: month by month, or added up. Only he can open it; accounts cannot. It has no connection to a bank.
+
+- **Never write a subscription or a price into this repository**, also not as an example in a pull request. They are only on the server, encrypted in the private folder of the coaching section, as `subscriptions`, and in its daily backup.
+- **Changing entries** happens on the page. When Aaron tells Claude about them in a chat, Claude gives him a link with the entries behind `#add=`, which browsers do not send to the server. The page shows them and saves them after he presses the button. An entry with the same id is replaced.
+- **Colours** stand for four kinds of costs (`KINDS`), so a colour keeps its meaning when entries change.
+
+To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
 
 ## How the vault works
 
