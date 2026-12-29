@@ -148,8 +148,9 @@ zeichne();
 const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
 const erste=auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.offen)auffrischen()});
-setInterval(()=>{if(!document.hidden&&!Raum.offen&&Stand.konto)Live.schau()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;Live.wach=Date.now();Raum.offen?Live.puls():auffrischen()});
+setInterval(Live.puls,5000);
+for(const art of ['pointerdown','keydown','scroll'])addEventListener(art,()=>{const lang=Date.now()-Live.wach>9e5;Live.wach=Date.now();if(lang)Live.puls()},{passive:true,capture:true});
 lab.data('karte.json?v=2').then(d=>{
   daten=d;karte=new Karte($('karte'),d,{tipp:ansehen});karte.zeige(WELT,false);
   Raum.bau(d);zeichne();link();erste.then(()=>uebernehmen()||wartet());addEventListener('hashchange',link);

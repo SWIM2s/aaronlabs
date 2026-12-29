@@ -59,7 +59,7 @@ function backUp(): void
         foreach (['', '/tickets', '/files'] as $sub) {
             if (!mkdir($new . $sub, 0700)) throw new RuntimeException('The backup folder cannot be filled');
             foreach (glob(vault()['dir'] . "$sub/*.php") ?: [] as $file) {
-                if (substr($file, -8) === '.new.php' || in_array(basename($file), ['lock.php', 'tick.php'], true)) continue;
+                if (substr($file, -8) === '.new.php' || in_array(basename($file), ['lock.php', 'tick.php', 'welt-da.php'], true)) continue;
                 $name = "$sub/" . basename($file);
                 if ($sub === '/files' && $before && is_file($before . $name) && filesize($before . $name) === filesize($file) && @link($before . $name, $new . $name)) continue;
                 duplicate($file, $new . $name);
