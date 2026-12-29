@@ -1,5 +1,5 @@
 <?php
-// The live duel of the world map page: up to four people with an account look for the same ten countries at the same time.
+// The live duel of the world map page: up to four people with an account look for the same twelve countries at the same time.
 // Used by konto.php, which knows who is signed in. The page asks once a second how things stand; nothing runs in between.
 // A room keeps when the game started, and each round follows from that time, so all devices are always in the same round.
 // Times are in milliseconds. The distance comes from the page: friends play here, and nothing depends on the result.
@@ -11,7 +11,7 @@ const ROOMS = '/welt-live';
 const HERE = '/welt-da';
 const ONLINE = 25000;    // the page says every five seconds that it is open
 const CALL = 90000;      // how long an invitation to a duel shows
-const ROUNDS = 10;
+const NUMBER = 12;      // countries in a duel, the same as AUFGABEN in lernen.js
 const TIME = 60000;     // for one country
 const HURRY = 30000;    // what is left for the others once the first point is set
 const LATE = 1500;      // a point that was set in time may still be on its way
@@ -36,14 +36,15 @@ function stage(array $room): array
     $t = $room['start'];
     if ($t === null) return ['lobby', 0, 0];
     if (now() < $t) return ['countdown', 0, $t];
-    for ($i = 0; $i < ROUNDS; $i++) {
+    $rounds = count($room['countries']);
+    for ($i = 0; $i < $rounds; $i++) {
         $last = $room['last'][$i] ?? $t + TIME;
         $end = $room['ends'][$i] ?? $last + LATE;
         if (now() < $end) return ['frage', $i, $last];
         $t = $end + SHOW;
         if (now() < $t) return ['antwort', $i, $t];
     }
-    return ['ende', ROUNDS - 1, 0];
+    return ['ende', $rounds - 1, 0];
 }
 
 function here(array $player): bool { return !$player['left'] && $player['seen'] > now() - 12000; }
@@ -70,11 +71,12 @@ function view(string $key, array $room, string $me): array
         'laender' => $room['countries'], 'wer' => $players, 'tipps' => array_map(fn($all) => (object) $all, $tips)];
 }
 
-/** Ten countries, chosen by the page of whoever starts. */
+/** The countries, chosen by the page of the last one to be ready. */
 function countries(): array
 {
     $ids = explode(',', typed('laender'));
-    if (count($ids) !== ROUNDS || count(array_unique($ids)) !== ROUNDS || preg_grep('/^(?!PSE)[A-Z]{3}$/D', $ids, PREG_GREP_INVERT)) throw new Problem('Das Duell konnte nicht starten. Lade die Seite bitte neu.');
+    // A page that was opened before 30 December 2026 still sends ten
+    if (!in_array(count($ids), [10, NUMBER], true) || count(array_unique($ids)) !== count($ids) || preg_grep('/^(?!PSE)[A-Z]{3}$/D', $ids, PREG_GREP_INVERT)) throw new Problem('Das Duell konnte nicht starten. Lade die Seite bitte neu.');
     return $ids;
 }
 
