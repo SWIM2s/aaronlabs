@@ -113,8 +113,15 @@ const Raum={
     r.zu.focus({preventScroll:true});
     r.weiter();
   },
+  // Gewonnen: Der Boxer kommt von unten ins Bild, jubelt und geht wieder. Er liegt über der Karte und hält keinen Tipp auf
+  sieger:()=>Object.assign(new Image(),{src:'sieg.webp',alt:'',width:469,height:1040}),
+  jubel(){
+    const n=lab.el('div','jubel',Raum.sieger());Raum.ohneJubel();
+    n.firstChild.onanimationend=n.firstChild.onerror=()=>n.remove();Raum.n.append(n);
+  },
+  ohneJubel:()=>Raum.n.querySelector('.jubel')?.remove(),
   auf(){
-    const r=Raum;
+    const r=Raum;r.ohneJubel();
     if(!r.offen){
       r.vorher=document.activeElement;history.pushState({raum:1},'');
       r.offen=true;r.n.hidden=false;document.body.classList.add('im-raum');
@@ -124,7 +131,7 @@ const Raum={
   },
   schliesse(){
     const r=Raum;clearTimeout(r.gleich);r.lauf?.live?.zu();
-    r.offen=false;r.lauf=null;r.n.hidden=true;r.n.style.height=r.n.style.top='';document.body.classList.remove('im-raum');
+    r.ohneJubel();r.offen=false;r.lauf=null;r.n.hidden=true;r.n.style.height=r.n.style.top='';document.body.classList.remove('im-raum');
     document.querySelectorAll('header,main,footer').forEach(n=>{n.inert=false});
     document.querySelector('.menu').inert=true;
     zeichne();(r.vorher?.isConnected&&r.vorher!==document.body?r.vorher:document.querySelector('#los button,#wer button'))?.focus({preventScroll:true});
@@ -358,6 +365,7 @@ function duelliere(gebiet,saat,gegner){
   let a=saat;
   const zufall=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
   const alle=gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===gebiet).dinge.filter(istLand),dinge=misch(alle,zufall).slice(0,AUFGABEN);
+  if(gegner)Raum.sieger();
   Raum.oeffne({art:'duell',zaehlt:true,dinge,fragen:dinge.map(d=>({d,art:'finden'})),fertig:(punkte,zeit)=>duellEnde({gebiet,saat,gegner,punkte,zeit})});
 }
 const gebietName=id=>id==='welt'?'der ganzen Welt':REGIONEN.find(r=>r.id===id).name;
@@ -371,6 +379,7 @@ function duellEnde({gebiet,saat,gegner,punkte,zeit}){
       el('p','quiet',`Du: ${punkte} von ${AUFGABEN} in ${uhr(zeit)}. ${wer}: ${g.punkte} von ${AUFGABEN} in ${uhr(g.zeit)}.`));
     const text=`${name?name+': ':''}${punkte} von ${AUFGABEN} in ${uhr(zeit)}. ${g.name?g.name+': ':'Du: '}${g.punkte} von ${AUFGABEN} in ${uhr(g.zeit)}. ${sieg>0?'Das Duell geht an mich.':sieg<0?'Du hast gewonnen.':'Unentschieden.'}`;
     knoepfe.append(r.knopf('Ergebnis schicken',()=>teile(text,seite,info)),r.knopf('Revanche',()=>duelliere(gebiet,neueSaat()),'soft'));
+    if(sieg>0)r.jubel();
   }else{
     const link=`${seite}#duell=${gebiet}.${saat}.${punkte}.${zeit}.${encodeURIComponent(name)}`;
     r.frage.replaceChildren(el('h2','',`${punkte} von ${AUFGABEN} in ${uhr(zeit)}`),el('p','quiet','Schick das Duell weiter. Wer den Link öffnet, bekommt dieselben zehn Länder.'));
