@@ -6,6 +6,7 @@ const LANGUAGE = 'en';
 require __DIR__ . '/../coaching/lib.php';
 require __DIR__ . '/accounts.php';
 require __DIR__ . '/visits.php';
+require __DIR__ . '/../impressum/legal.php';
 
 const SHOWN = 8;  // visits before "Show more"
 
@@ -83,7 +84,16 @@ function accessForm(array $accounts): void
 <input type="hidden" name="complete" value="1"><button class="button">Save access</button></form>
 <?php }
 
-function panel(?string $problem): void
+function legalForm(?string $problem): void
+{
+    $d = $problem ? array_map('typed', ['name' => 'name', 'mail' => 'mail', 'street' => 'street', 'city' => 'city']) : legal();
+    $field = fn(string $name, string $label, string $fill, string $type = 'text') => '<div class="field"><label for="' . $name . '">' . $label . '</label><input type="' . $type . '" id="' . $name . '" name="' . $name . '" maxlength="120" autocomplete="' . $fill . '" value="' . e($d[$name]) . '"></div>'; ?>
+<form method="post" action="/admin/#legal"><input type="hidden" name="do" value="legal">
+<?= $field('name', 'Full name', 'name'), $field('mail', 'Email address', 'email', 'email'), $field('street', 'Street and number', 'street-address'), $field('city', 'Postcode and town', 'off') ?>
+<button class="button">Save and publish</button></form>
+<?php }
+
+function panel(?string $problem, string $at = 'access'): void
 {
     forgetVisits();
     $accounts = people()['accounts'];
@@ -106,8 +116,9 @@ function panel(?string $problem): void
     foreach ($people as $v) $last[$v['who']] ??= $v['last'];
     $week = $since($others, 7);
     define('OPEN', true);
+    $wrong = fn(string $part) => $part === $at ? $problem : null;
 
-    page('Admin', function () use ($problem, $accounts, $people, $others, $days, $programs, $last, $since, $week) { ?>
+    page('Admin', function () use ($wrong, $accounts, $people, $others, $days, $programs, $last, $since, $week) { ?>
 <section class="top"><h1><?= $week === 0 ? 'No visits this week yet' : plural($week, 'visit', 'visits') . ' this week' ?></h1>
 <p class="quiet">Your own visits are not counted.</p>
 <dl class="facts">
@@ -126,7 +137,10 @@ function panel(?string $problem): void
 <?php   } ?></ul><?php } ?></section>
 
 <section class="list part" id="access"><div><h2>Who may open what</h2><p class="quiet">Untick “Everyone” to close a page. Then only the people you tick can open it, after signing in. You always can.</p></div>
-<div><?php notice($problem); notice(!$problem && isset($_GET['saved']) ? 'Saved. It applies from now on.' : null, 'status'); accessForm($accounts) ?></div></section>
+<div><?php notice($wrong('access')); notice(!$wrong('access') && isset($_GET['saved']) ? 'Saved. It applies from now on.' : null, 'status'); accessForm($accounts) ?></div></section>
+
+<section class="list part" id="legal"><div><h2>Impressum and Datenschutz</h2><p class="quiet">With a name and an email address, the footer of every page links to Datenschutz. With a postal address, it also links to Impressum. Everyone can read what you enter. Empty fields take the pages away again.</p></div>
+<div><?php notice($wrong('legal')); notice(isset($_GET['published']) ? (legalPages() ? 'Saved. The footer links to: ' . implode(', ', array_map('ucfirst', legalPages())) . '.' : 'Saved. The pages are not shown.') : null, 'status'); legalForm($wrong('legal')) ?></div></section>
 
 <section class="list part"><div><h2>Latest visits</h2><p class="quiet">A visit ends after half an hour without a new page. Names only show for people who are signed in. Atelier Hiestand is not noted, because its privacy page does not mention it.</p></div>
 <div><?php if (!$people) { ?><p class="quiet">Nothing yet. Visits are noted from now on.</p><?php } else { ?>
@@ -149,6 +163,9 @@ run(function () {
     $problem = null;
     if (typed('do') === 'access') {
         try { saveAccess(); header('Location: /admin/?saved#access', true, 303); return; } catch (Problem $p) { $problem = $p->getMessage(); }
+    }
+    if (typed('do') === 'legal') {
+        try { saveLegal(); header('Location: /admin/?published#legal', true, 303); return; } catch (Problem $p) { panel($p->getMessage(), 'legal'); return; }
     }
     panel($problem);
 });

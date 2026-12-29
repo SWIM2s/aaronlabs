@@ -13,14 +13,16 @@
 <meta property="og:image" content="https://aaronlab.de/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The aaronlab logo as a tall gate over a running track, with a chess bishop beside it">
+<meta property="og:image:alt" content="The aaronlab logo as a sculpture, with the sun behind it">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/brand.js?v=13"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=11">
-<link rel="stylesheet" href="/assets/home.css?v=15">
+<script src="/assets/brand.js?v=14"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=12">
+<script>/* the picture of the look in use, early */document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'image',href:`/assets/arch-${document.documentElement.dataset.theme==='light'?'day':'night'}.webp`}))</script>
+<link rel="stylesheet" href="/assets/arch.css?v=1">
+<link rel="stylesheet" href="/assets/home.css?v=16">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -28,7 +30,7 @@
 
 <main>
 <section class="gate">
-  <div class="scene" role="img" aria-label="The aaronlab logo as a tall gate over a running track, with a chess bishop beside it"><i class="night"></i><i class="day"></i></div>
+  <div class="arch" role="img" aria-label="The aaronlab logo as a sculpture, with the sun or the moon behind it"><i class="sky"><b class="sol"></b><b class="luna"></b></i><i class="night"></i><i class="day"></i></div>
   <div class="wrap">
     <h1>Hi, I’m Aaron.<br>This is my lab.</h1>
     <p class="quiet">I build small projects here and share them as I go.</p>
@@ -39,6 +41,15 @@
 <section class="wrap" id="projects" aria-labelledby="projects-h">
   <div class="top"><h2 id="projects-h">My projects</h2><p class="quiet">And how the last twelve months went.</p></div>
   <ul class="rows"></ul>
+</section>
+
+<section class="wrap" id="about" aria-labelledby="about-h">
+  <h2 id="about-h">About me</h2>
+  <dl>
+    <div><dt>Studies</dt><dd>Master’s in International Business and Management, University of Groningen</dd></div>
+    <div><dt>Thesis</dt><dd>How firms change their research spending when several crises hit at once. <a href="/research/">Read the summary</a></dd></div>
+    <div><dt>Free time</dt><dd>Running, chess and travelling</dd></div>
+  </dl>
 </section>
 </main>
 
@@ -56,8 +67,8 @@ const rows=lab.projects.filter(p=>!p.menuOnly).map(p=>{
   return {p,say,year};
 });
 
-// The other time of day loads once the page is ready, so the light and dark switch can fade between them
-addEventListener('load',()=>document.querySelector('.scene').classList.add('both'));
+// The other time of day loads once the page is ready, so the switch finds it there
+addEventListener('load',()=>document.querySelector('.arch').classList.add('both'));
 
 // What each row says and draws. A project that is not listed here shows its text from brand.js and no drawing.
 // say: words and numbers in turn, the numbers stand out. draw: shapes on a field of 360 by 72, with this month at the right end

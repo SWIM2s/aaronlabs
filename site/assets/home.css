@@ -1,14 +1,10 @@
 /* Only what the home page needs on top of brand.css */
 
-/* The gate: the logo as a building. Night in the dark look, day in the light one */
-.gate{position:relative;height:clamp(560px,100svh - 84px,980px);isolation:isolate}
-.gate .wrap{padding-top:clamp(48px,9vh,104px)}
+/* First screen: the text, and the logo with the sun or the moon (arch.css) */
+.gate{position:relative;overflow:hidden;display:flex;align-items:center;height:calc(100svh - 84px);min-height:620px;max-height:1080px;isolation:isolate}
+.gate .wrap{padding-bottom:5vh}
 .gate .quiet{max-width:24ch;margin:22px 0 28px;font-size:clamp(1.18rem,1.55vw,1.42rem);line-height:1.5}
-.scene{position:absolute;inset:0;z-index:-1;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
-.scene i{position:absolute;inset:0;background:78% 100%/cover no-repeat;opacity:0}
-:root:not([data-theme=light]) .night,[data-theme=light] .day{opacity:1}
-.both .night,:root:not([data-theme=light]) .night{background-image:url(gate-night.jpg)}
-.both .day,[data-theme=light] .day{background-image:url(gate-day.jpg)}
+.gate .arch{--w:clamp(780px,122svh,82vw);left:73%;bottom:0;z-index:-1;translate:-50% 2%}
 
 /* Projects: a list, one row each. Name, sentence, the last twelve months as a small drawing */
 #projects{padding-block:clamp(56px,7vw,112px) clamp(90px,11vw,176px)}
@@ -29,24 +25,33 @@
 .year .leaf{fill:var(--leaf)}.year .clay{fill:var(--clay)}
 .to svg{width:26px}
 
+/* About me: a few facts */
+#about{display:grid;grid-template-columns:1fr 2.1fr;gap:28px clamp(28px,4vw,72px);padding-bottom:clamp(90px,11vw,176px)}
+#about dl>div{display:grid;grid-template-columns:minmax(110px,.32fr) 1fr;gap:6px 28px;padding-block:22px;border-top:1px solid var(--line)}
+#about dl>div:last-child{border-bottom:1px solid var(--line)}
+#about dt{color:var(--quiet)}
+#about dd{max-width:44ch;font-size:clamp(1.12rem,1.4vw,1.28rem);line-height:1.5}
+#about a{text-underline-offset:.25em}
+
 @media(max-width:1020px){
-  .gate{height:min(100svh - 84px,150vw)}
-  .scene i{background-position:50% 100%}
+  .gate{align-items:flex-start}
+  .gate .wrap{padding:clamp(36px,6vh,76px) 0 0;text-align:center}
+  .gate .quiet{max-width:none;margin:14px auto 22px;text-wrap:balance}
+  .gate .arch{--w:max(120vw,80svh);left:50%}
+  #about{grid-template-columns:1fr}
   .row{grid-template-columns:1fr 1fr 28px;gap:16px 40px;padding-block:36px}
   .say{grid-area:2/1}.year{grid-area:1/2/span 2/auto}.to{grid-area:1/3/span 2/auto}
-  .both .night,:root:not([data-theme=light]) .night{background-image:url(gate-night-tall.jpg)}
-  .both .day,[data-theme=light] .day{background-image:url(gate-day-tall.jpg)}
 }
 @media(max-width:640px){
-  .scene i{background-position:18% 100%}
-  .gate{height:clamp(178vw,100svh - 70px,196vw)}
-  .gate .wrap{padding-top:40px}
-  .gate .quiet{margin:14px 0 20px}
+  .gate{height:calc(100svh - 70px);min-height:590px;max-height:215vw}
+  .gate .arch{--w:clamp(150vw,82svh,190vw);translate:-50% 4%}
+  #about dl>div{grid-template-columns:1fr}
   .row{grid-template-columns:1fr 26px;gap:14px;min-height:0;padding-block:30px}
   .say{grid-area:2/1/auto/3}.year{grid-area:3/1/auto/3;min-height:66px;margin-top:8px}.year:empty{min-height:0;margin:0}.to{grid-area:1/2}
 }
 @media(prefers-reduced-motion:no-preference){
-  html:not(.turning) .scene i{transition:opacity .9s ease}
+  .gate .sky{animation:rise 1.5s cubic-bezier(.2,.7,.2,1) both}
   .row::before,.to svg{transition:opacity .2s,translate .45s cubic-bezier(.2,.8,.2,1)}
 }
+@keyframes rise{from{transform:translateY(calc(var(--w)*.2));opacity:0}}
 @media(hover:hover){.row:hover::before{opacity:1}.row:hover .to svg{translate:6px 0}}

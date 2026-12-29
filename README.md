@@ -14,7 +14,7 @@ The source of https://aaronlab.de.
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space |
 | `site/signin/` | https://aaronlab.de/signin/, the one sign-in for Aaron's private pages, with Face ID, Touch ID or a password |
-| `site/admin/` | https://aaronlab.de/admin/, who visits the website, the accounts and who may open which page, only for Aaron after signing in |
+| `site/admin/` | https://aaronlab.de/admin/, who visits the website, the accounts, who may open which page, and his details for Impressum and Datenschutz, only for Aaron after signing in |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `vault/` | https://vault.aaronlab.de, private documents, encrypted. A website of its own with its own folder on the server |
 | `tools/` | Scripts that prepare data |
@@ -165,6 +165,11 @@ https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in
 
 To test it with the rules of `.htaccess`, it needs Apache with `mod_rewrite`. PHP's own small server ignores that file: pages open as before, but closing one has no effect and visits to plain pages are not noted.
 
+**Impressum and Datenschutz**
+
+- `site/impressum/` and `site/datenschutz/` exist for visitors only once Aaron has entered his details in the admin panel. They are encrypted in the private folder of the coaching section, as `legal`, and never in this repository. `brand.js` asks `/impressum/?ready` and adds the links to the footer of every page.
+- The text of `site/datenschutz/index.php` describes what the code saves. Whoever changes what is saved has to change the text too.
+
 ## How the writing space works
 
 https://aaronlab.de/write/ is Aaron's own small Overleaf: text at the left, finished pages at the right, and a PDF at the press of a button. It uses [Typst](https://typst.app/docs/), a newer and simpler alternative to LaTeX. LaTeX projects cannot be opened in it. The page is in the Projects menu only on devices that are signed in, and asks search engines to stay away.
@@ -204,6 +209,10 @@ php -S localhost:8000 -t /tmp/vault
 ```
 
 Put the SHA-256 of a key of your own in `SETUP_HASH` of the copy, and open `http://localhost:8000/#setup=` with that key.
+
+## Page not found and the app on the phone
+
+`.htaccess` shows `site/404.html` for addresses that do not exist. `site/app.json` makes "Add to Home Screen" on a phone create an app that opens the website full screen; `brand.js` links it on every page. iPhones keep the sign-in of such an app apart from Safari.
 
 ## Privacy
 

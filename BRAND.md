@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=13"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=11">
+<script src="/assets/brand.js?v=14"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=12">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -207,10 +207,10 @@ Use one `.band` to mark the most important section, not several.
 
 - Pictures are rendered scenes of the real subject: a running track, a chess board. Simple shapes, soft light from one side, matte grass green and clay red. The two project pictures are a pair: running is a clay track on grass, chess is a clay board with a green diagonal, the path a bishop runs. Nothing is glossy.
 - Every picture exists twice with the same framing: evening light for the dark look, daylight for the light look (`track-night.jpg` and `track-day.jpg`). They sit in the text of a page, never in the menu.
-- **One big picture per page.** On the home page that is the gate. Aaron found three large project pictures below it too colourful and scattered, so the projects are a calm list: name, one sentence, a small drawing of the last twelve months in grey with only the newest mark in the project's colour. Do not bring picture tiles back there.
+- **One big picture per page.** On the home page that is the logo as a sculpture. Aaron found three large project pictures below it too colourful and scattered, so the projects are a calm list: name, one sentence, a small drawing of the last twelve months in grey with only the newest mark in the project's colour. Do not bring picture tiles back there.
 - **Menu cards** all look the same: name, a few words, the address, and one small drawing at the bottom right. No photos, no live figures. Aaron asked for this on 29 December 2026.
 - **Menu drawings** are `draw` in `lab.projects`: a field of 96 by 96 filled almost to the edge, lines 3 wide in `--ink` with round ends (`brand.css` sets this), and exactly one filled shape with `class="tint"`, always green. Three to six simple shapes that show the subject at a glance, straight from the front. The filled shape comes first, so the lines lie on top.
-- **The gate** is the signature picture: the logo as a tall building over a running track, with a chess bishop (in German a Läufer, a runner) beside it. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages.
+- **The logo as a sculpture** is the signature picture, with the sun behind it in the light look and the moon in the dark one (`arch.css`). The switch lets one sink and the other rise. Aaron chose it on 29 December 2026 over a scene with a running track and a chess bishop. It belongs to the first screen of the home page and to the picture shown when a link is shared (`share.jpg`, 1200 by 630 px). It is not used on project pages. The page for addresses that do not exist (`404.html`) shows it between two fours, with the sun or moon circling it.
 - Rendered pictures: no stock photos, no real people, no text inside pictures, no pictures of other brands' products.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
@@ -219,7 +219,9 @@ Use one `.band` to mark the most important section, not several.
 
 - Movement answers something the visitor did: a menu that opens, a tab, a hover. One exception: list items light up softly as they scroll into view.
 - Opening and closing takes 0.5 s with `cubic-bezier(.2,.8,.2,1)`. Colour changes take 0.2 s. When the look changes, the sun in the switch turns into the moon and the new look spreads across the page from there in 0.75 s. Where a browser can't do that, or the visitor asked for less movement, it changes at once. Things that arrive together follow each other by 0.07 s.
-- Nothing bounces, spins, loops or counts up.
+- From page to page, the header stays in place, the old page fades out in 0.16 s and the new one glides up by 18 px in 0.46 s. `brand.css` does this for every page that loads it.
+- On the home page, the sun or moon rises once when the page opens.
+- Nothing bounces, spins, loops or counts up. The one exception is the sun or moon on the "page not found" page.
 - All movement is off under `prefers-reduced-motion: reduce`.
 
 ## 9. Words and numbers
@@ -303,8 +305,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=13"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=11">
+<script src="/assets/brand.js?v=14"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=12">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}

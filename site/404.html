@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Page not found | aaronlab</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/brand.js?v=14"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=12">
+<link rel="stylesheet" href="/assets/arch.css?v=1">
+<style>
+main{position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - 84px);overflow:hidden;padding:0 24px 64px;text-align:center}
+.lost{--w:min(106vw,92svh,900px);position:relative;width:var(--w);height:calc(var(--w)*.64);margin-top:calc(var(--w)*-.035)}
+.lost .arch{inset:0 auto auto 0}
+.lost .sky{z-index:0}
+.lost span{position:absolute;left:16.5%;top:78.5%;translate:-50% -82%;font-size:calc(var(--w)*.4);line-height:1;letter-spacing:0}
+.lost span:last-child{left:83.5%}
+h1{font-size:clamp(2.1rem,4vw,3.6rem)}
+main .quiet{max-width:46ch;margin:14px 0 26px;text-wrap:balance;font-size:clamp(1.1rem,1.4vw,1.3rem)}
+/* The sun or the moon circles around the logo: behind it, then in front of it */
+.lost .sky{top:62%}
+.lost .sky b{width:calc(var(--w)*.1);translate:calc(-50% - var(--w)*.19) -50%}
+:root:not([data-theme=light]) .lost .sol,[data-theme=light] .lost .luna{transform:none}
+@media(prefers-reduced-motion:no-preference){
+  .lost .sky{animation:around 9s linear infinite}
+  .lost .sky b{translate:-50% -50%;animation:across 4.5s cubic-bezier(.37,0,.63,1) -2.250s infinite alternate}
+  .lost .sky u{position:absolute;animation:down 4.5s cubic-bezier(.37,0,.63,1) infinite alternate}
+}
+@keyframes around{0%,49.99%{z-index:2}50%,100%{z-index:0}}
+@keyframes across{from{transform:translateX(calc(var(--w)*-.33))}to{transform:translateX(calc(var(--w)*.33))}}
+@keyframes down{from{transform:translateY(calc(var(--w)*-.05)) scale(.86)}to{transform:translateY(calc(var(--w)*.05)) scale(1.1)}}
+@media(max-width:640px){main{min-height:calc(100svh - 70px);padding-top:3vh}}
+</style>
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+<main>
+<div class="lost" aria-hidden="true"><div class="arch both"><i class="sky"><u><b class="sol"></b><b class="luna"></b></u></i><i class="night"></i><i class="day"></i></div><span class="fig">4</span><span class="fig">4</span></div>
+<h1>This page doesn’t exist</h1>
+<p class="quiet">The address may have a typo, or I moved the page.</p>
+<a class="button" href="/">Go to the start page</a>
+</main>
+<footer><div class="wrap"><span>aaronlab.de</span></div></footer>
+</body>
+</html>
