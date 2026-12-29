@@ -31,6 +31,7 @@ class Karte{
       this.punkte.set(id,{id:n.id_,n,x,y,groesse:['KIR','FSM','MHL','SYC','MDV','TUV','CPV'].includes(id)?0:groesse,ozean});
     }
     for(const p of this.land.children)p.mini=p.teil===undefined&&this.punkte.has(p.id_);
+    this.nadeln=neu('g',{class:'nadeln'},this.welt);
     this.zeichen=document.createElement('div');this.zeichen.className='schilder';
     ort.append(this.svg,this.zeichen);
     this.greifen();
@@ -67,11 +68,15 @@ class Karte{
       p.radius=p.ozean?grenze(b/40,10,17):grenze(k*120,1.3,7);
       if(zeigen)p.n.setAttribute('r',p.radius/k);
     }
+    for(const n of this.nadeln.children)if(n.tagName==='circle')n.setAttribute('r',8/k);
+    this.nadeln.setAttribute('stroke-width',2.5/k);this.nadeln.setAttribute('stroke-dasharray',`${7/k} ${5/k}`);
     // Leise Schilder, die ein anderes verdecken würden, erscheinen erst beim Zoomen
     const da=[];for(const s of this.schilder.values())this.lege(s,da);
   }
 
   aufSchirm(x,y){return [(x-this.mitte[0])*this.k+this.b/2,(y-this.mitte[1])*this.k+this.h/2]}
+
+  aufKarte(px,py){return [(px-this.b/2)/this.k+this.mitte[0],(py-this.h/2)/this.k+this.mitte[1]]}
 
   // Fährt zu einem Ausschnitt [links, oben, rechts, unten]
   zeige(rahmen,sanft=true){
@@ -103,7 +108,14 @@ class Karte{
     if(sanft)this.fahre(mitte,k);else{cancelAnimationFrame(this.lauf);this.mitte=mitte;this.k=k;this.setze()}
   }
 
-  // Namensschilder
+  // Gesetzte Punkte im Live-Duell: {x, y, art, ziel}. Zum Ziel führt eine Linie
+  stecke(liste){
+    const neu=(name,set)=>{const n=document.createElementNS(NS,name);for(const a in set)n.setAttribute(a,set[a]);return n};
+    this.nadeln.replaceChildren(...liste.filter(p=>p.ziel).map(p=>neu('line',{x1:p.x,y1:p.y,x2:p.ziel[0],y2:p.ziel[1],class:p.art})),...liste.map(p=>neu('circle',{cx:p.x,cy:p.y,class:p.art})));
+    this.setze();
+  }
+
+  // Namensschilder. Statt einer Kennung geht auch ein Ort: [x, y]
   schild(id,text,art='',schluessel=id){
     this.schilder.get(schluessel)?.n.remove();
     const n=document.createElement('span');n.className='schild '+art;n.textContent=text;this.zeichen.append(n);
@@ -112,6 +124,7 @@ class Karte{
   }
   ohneSchilder(){this.schilder.clear();this.zeichen.replaceChildren()}
   ortVon(id){
+    if(Array.isArray(id))return id;
     if(id==='c-ozeanien')id='AUS';
     if(id.startsWith('c-')){const [a,b,c,d]=rahmenVon([DINGE[id]],this.daten);return [(a+c)/2,(b+d)/2,0,0,0,0]}
     return this.daten.dinge[id];
@@ -119,7 +132,7 @@ class Karte{
   lege(s,da=[...this.schilder.values()].filter(o=>o!==s&&o.r).map(o=>o.r)){
     const [x,y]=this.ortVon(s.id),[px,py]=this.aufSchirm(x,y),[,,,a,,c]=this.ortVon(s.id),hoch=(c-a)*this.k;
     // Über kleinen Ländern, mitten in großen
-    const drueber=this.punkte.get(s.id)?.sicht?42:hoch&&hoch<64?(y-a)*this.k+36:15;
+    const drueber=Array.isArray(s.id)?46:this.punkte.get(s.id)?.sicht?42:hoch&&hoch<64?(y-a)*this.k+36:15;
     s.b||=s.n.offsetWidth;
     const innen=px>-20&&px<this.b+20&&py>-20&&py<this.h+20;
     const l=Math.round(grenze(px-s.b/2,4,Math.max(4,this.b-s.b-4))),o=Math.round(grenze(py-drueber,2,Math.max(2,this.h-32)));
@@ -177,7 +190,7 @@ class Karte{
     const los=e=>{
       if(!finger.delete(e.pointerId))return;
       abstand=0;
-      if(e.type==='pointerup'&&!finger.size&&bewegt<8)this.tipp?.(this.treffer(...stelle(e)));
+      if(e.type==='pointerup'&&!finger.size&&bewegt<8){const s=stelle(e);this.tipp?.(this.treffer(...s),this.aufKarte(...s))};
     };
     addEventListener('pointerup',los);addEventListener('pointercancel',los);
     ort.addEventListener('wheel',e=>{

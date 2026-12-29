@@ -8,6 +8,7 @@
 declare(strict_types=1);
 const LANGUAGE = 'de';
 require __DIR__ . '/../coaching/lib.php';
+require __DIR__ . '/live.php';
 
 const PEOPLE = '/welt';          // accounts and invitations. The progress of each is in /welt-<id>
 const COOKIE = 'welt-konto';
@@ -219,6 +220,7 @@ function handle(): array
             return ['stand' => $stand];
         });
     }
+    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'][$id]['name']);
     if ($do === 'loeschen') {
         changePeople(function (array &$all) use ($id) { removeAccount($all, $id); });
         remember(COOKIE, '', '/weltkarte/');

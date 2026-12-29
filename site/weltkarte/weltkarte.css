@@ -132,6 +132,28 @@ button.button.line{font-size:1rem}
   .wahl{gap:6px}.wahl button{min-height:46px;padding-block:4px}
 }
 
+/* Live-Duell */
+.nadeln{stroke:var(--page)}
+.nadeln circle{stroke-dasharray:none}
+.nadeln .ich{fill:var(--ink)}.nadeln .andere{fill:var(--clay)}
+.nadeln line.ich{stroke:var(--ink)}.nadeln line.andere{stroke:var(--clay)}
+.wartet{display:grid;gap:18px;margin-top:26px}
+.wartet div{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 18px 16px 22px;border-radius:18px;background:var(--band)}
+.wartet p{flex:1 1 190px}
+.duell .klein{margin-top:22px;font-size:1rem}
+.spieler{margin:0 0 14px;padding:0;list-style:none}
+.spieler li{display:flex;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.spieler .name{overflow-wrap:anywhere}.spieler .ich .name{font-weight:600}
+.spieler .quiet{margin-left:auto;font-size:1rem;white-space:nowrap}
+.spieler .fig{min-width:3.2em;font-size:1.35rem;text-align:right}
+.zahl{font-size:clamp(3.4rem,16vw,6rem)!important;line-height:1!important}
+.kopf .knapp{color:var(--clay-text,var(--clay));font-weight:600}
+.unten .button:disabled{opacity:.45;cursor:default}
+.unten .button+.klein,.unten .buttons+.klein:not(:empty){margin-top:12px}
+.unten .button[hidden]{display:none}
+.raum[data-art=live] .kopf>.quiet{min-width:3.4em;text-align:right}
+.raum[data-art=live] .strich span{transition-duration:.2s;transition-timing-function:linear}
+
 /* Konto */
 .konto{display:grid;gap:16px;justify-items:start;margin-top:20px}
 .feldzeile{display:grid;gap:7px;width:100%;color:var(--quiet);font-size:1rem}

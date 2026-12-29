@@ -115,18 +115,18 @@ function angemeldet(ich){
   Stand.nimm(ich);
   offeneRegion=undefined;zeichne();
   const alt=Stand.leute.filter(p=>Object.keys(p.stand).length);
-  const fertig=()=>{$('dialog').close();$('los').querySelector('button')?.focus()};
+  const fertig=()=>{$('dialog').close();$('los').querySelector('button')?.focus();Live.schau();if(Live.spaeter)Live.versuche(()=>Live.rein(Live.spaeter)).then(()=>{Live.spaeter=''})};
   if(!alt.length)return fertig();
   // Was auf diesem Gerät ohne Konto gelernt wurde
   const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;zeichne();fertig()};
   dialog(`Hallo ${ich.name}`,el('p','quiet','Auf diesem Gerät wurde schon ohne Konto gelernt. Warst du das? Dann kommt es in dein Konto.'),
     el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',fertig,'button soft')));
 }
-function anmelden(){
+function anmelden(satz){
   // Ein abgelaufenes oder gelöschtes Konto lässt sich hier ganz vom Gerät nehmen
   const raus=()=>{Stand.ohneKonto();offeneRegion=undefined;$('dialog').close();zeichne()},text='Von diesem Gerät entfernen';
   const weg=!Stand.abgelaufen?[]:[el('div','geraet',Stand.offen?zweimal(text,'Wirklich? Die letzten Antworten sind noch nicht gesichert',raus):knopf(text,raus,'text'))];
-  dialog('Anmelden',kontoForm(false,'Anmelden',async(name,passwort)=>angemeldet((await Stand.frage({do:'anmelden',name,passwort})).ich),Stand.abgelaufen?Stand.konto?.name:''),
+  dialog('Anmelden',...typeof satz==='string'?[el('p','quiet',satz)]:[],kontoForm(false,'Anmelden',async(name,passwort)=>angemeldet((await Stand.frage({do:'anmelden',name,passwort})).ich),Stand.abgelaufen?Stand.konto?.name:''),
     el('p','quiet klein','Passwort vergessen oder noch kein Konto? Aaron schickt dir einen Link.'),...weg);
 }
 async function einladung(key){
@@ -169,9 +169,15 @@ async function verwalten(){
   mit(async()=>male(await Stand.frage({do:'liste'})))();
 }
 
-// ---- Links: ein Duell oder ein Lernstand ----
+// Live spielen geht nur mit Konto, damit alle einen Namen haben. raum: das Duell aus einem Link, für nach dem Anmelden
+function mitKonto(tun,raum=''){
+  if(Stand.konto&&!Stand.abgelaufen)return Live.versuche(tun);
+  Live.spaeter=raum;anmelden(raum?'Du bist zu einem Live-Duell eingeladen. Melde dich an, dann geht es los.':'Für ein Live-Duell brauchen alle ein Konto.');
+}
+
+// ---- Links: ein Duell, ein Live-Duell oder eine Einladung ----
 function link(){
-  const [,was,wert]=location.hash.match(/^#(duell|einladung)=(.+)$/)||[];
+  const [,was,wert]=location.hash.match(/^#(duell|einladung|live)=(.+)$/)||[];
   const weg=()=>history.replaceState(null,'',location.pathname);
   if(was==='duell'){
     const [gebiet,saat,punkte,zeit,...name]=wert.split('.');let wer='';
@@ -183,6 +189,8 @@ function link(){
     const zurueck=()=>{weg();$('auf').hidden=false;$('ruf').hidden=true};
     $('ruf-ab').onclick=zurueck;
     $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit})});
+  }else if(was==='live'){
+    weg();if(/^[0-9a-f]{8}r$/.test(wert))mitKonto(()=>Live.rein(wert),wert);
   }else if(was==='einladung'){weg();if(/^[0-9a-f]{48}$/.test(wert))einladung(wert)}
 }
 
@@ -194,13 +202,15 @@ $('gebiete').append(...[['welt','Ganze Welt'],...REGIONEN.slice(1).map(r=>[r.id,
 }));
 $('stand').onclick=konto;
 zeichne();
-const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen)zeichne()});
+const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
 auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.offen)auffrischen()});
+setInterval(()=>{if(!document.hidden&&!Raum.offen&&Stand.konto)Live.schau()},15000);
 lab.data('karte.json?v=1').then(d=>{
   daten=d;karte=new Karte($('karte'),d,{tipp:ansehen});karte.zeige(WELT,false);
   Raum.bau(d);zeichne();link();addEventListener('hashchange',link);
+  $('live').onclick=()=>mitKonto(()=>Live.neu(gebiet));
   $('duell').onclick=mitPerson(()=>duelliere(gebiet,neueSaat()));
   document.querySelectorAll('[data-test]').forEach(b=>{b.onclick=mitPerson(()=>teste(LAENDER,b.dataset.test))});
 }).catch(e=>{console.error(e);$('problem').hidden=false});
