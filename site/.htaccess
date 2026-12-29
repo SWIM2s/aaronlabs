@@ -5,3 +5,15 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# Two things go through admin/page.php (see "How the admin panel works" in README.md):
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # every file of a page that Aaron closed. The names are those of PAGES in admin/accounts.php;
+  RewriteCond %{DOCUMENT_ROOT}/admin/closed/$1 -f
+  RewriteRule ^(chess|travels|research|hiestand|brand)(?:/.*)?$ /admin/page.php?p=$0 [B,QSD,END]
+  # and the pages themselves, so that opening one is noted
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{DOCUMENT_ROOT}/$0index.html -f
+  RewriteRule ^(?:[a-z]+/)*$ /admin/page.php?p=$0 [B,QSD,END]
+</IfModule>

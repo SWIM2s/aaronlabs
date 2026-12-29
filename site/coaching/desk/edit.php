@@ -6,11 +6,12 @@
 declare(strict_types=1);
 const LANGUAGE = 'en';
 require __DIR__ . '/../lib.php';
+require __DIR__ . '/../../admin/accounts.php';
 
 run(function () {
     $config = config();
     $id = number($_GET, 't');
-    if (!isCoach($config) || !isset($config['password'])) go('desk/' . ($id ? "?t=$id" : ''));
+    if (isCoach($config) ? !isset($config['password']) : !mayOpen('desk')) go('desk/' . ($id ? "?t=$id" : ''));
     $t = ticket($id);
     $file = null;
     foreach ($t['entries'] ?? [] as $entry) foreach ($entry['files'] as $f) if ($f['key'] === ($_GET['file'] ?? null)) $file = $f;

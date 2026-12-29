@@ -6,3 +6,5 @@
 /tools/coaching-engine/node_modules/
 # The vault: its documents belong on the server only
 /vault/private/
+# Which pages Aaron closed. The admin panel keeps this on the server only
+/site/admin/closed/

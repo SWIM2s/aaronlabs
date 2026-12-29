@@ -6,6 +6,8 @@
 declare(strict_types=1);
 const LANGUAGE = 'de';
 require __DIR__ . '/lib.php';
+require __DIR__ . '/../admin/accounts.php';
+require __DIR__ . '/../admin/visits.php';
 
 function ask(array $config, string $owner): void
 {
@@ -65,11 +67,16 @@ run(function () {
 
     if (isset($_GET['file'])) {
         $t = ticket(number($_GET, 't'));
-        if ($t && is_string($_GET['file']) && (isCoach($config) || ($owner !== '' && $t['owner'] === $owner))) download($t, $_GET['file']);
+        if ($t && is_string($_GET['file']) && (isCoach($config) || mayOpen('desk') || ($owner !== '' && $t['owner'] === $owner))) download($t, $_GET['file']);
         http_response_code(404);
         page('Nicht gefunden', function () { ?><section class="top"><h1>Diese Datei gibt es hier nicht</h1><p class="quiet"><a href="/coaching/">Zum Formular</a></p></section><?php });
         return;
     }
+
+    // Aaron can close the form in the admin panel. Whoever has the private link or already asked something still gets in
+    $shut = $owner === '' && !mayOpen('coaching');
+    $toSignIn = function () { header('Location: /signin/?to=/coaching/', true, 303); };
+    if ($shut && !in_array($do, ['', 'open'], true)) { $toSignIn(); return; }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
@@ -82,6 +89,12 @@ run(function () {
             if ($do === 'more') more($config, $owner);
         } catch (Problem $p) { $problem = explain($p); }
     }
+    if ($shut) {
+        // Not straight to /signin/: a private link has its key after the #, and coaching.js on this page sends it here
+        page('Frag Aaron', function () { ?><section class="top"><h1>Diese Seite ist nur für eingeladene Personen</h1><p class="quiet">Melde dich mit deinem Namen und deinem Passwort an.</p><div class="buttons"><a class="button" href="/signin/?to=/coaching/">Anmelden</a></div></section><?php });
+        return;
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') visited('/coaching/');
 
     $mine = $owner === '' ? [] : array_reverse(array_filter(tickets(), fn($t) => $t['owner'] === $owner));
     usort($mine, fn($a, $b) => [$b['unread'], $b['id']] <=> [$a['unread'], $a['id']]);
