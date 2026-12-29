@@ -121,18 +121,19 @@ function mitKonto(tun,raum=''){
 
 // ---- Links: ein Duell, ein Live-Duell oder eine Einladung ----
 function link(){
-  const [,was,wert]=location.hash.match(/^#(duell|einladung|live)=(.+)$/)||[];
+  const [,was,wert]=location.hash.match(/^#(duell|duell12|einladung|live)=(.+)$/)||[];
   const weg=()=>history.replaceState(null,'',location.pathname);
-  if(was==='duell'){
+  if(was==='duell'||was==='duell12'){
+    const von=was==='duell'?10:AUFGABEN;   // Links von früher haben zehn Länder
     const [gebiet,saat,punkte,zeit,...name]=wert.split('.');let wer='';
     try{wer=kurz(decodeURIComponent(name.join('.')))}catch{}
-    if(!(gebiet==='welt'||REGIONEN.some(r=>r.id===gebiet&&r.id!=='ueberblick'))||![saat,punkte,zeit].every(n=>/^\d{1,6}$/.test(n))||+punkte>AUFGABEN)return weg();
+    if(!(gebiet==='welt'||REGIONEN.some(r=>r.id===gebiet&&r.id!=='ueberblick'))||![saat,punkte,zeit].every(n=>/^\d{1,6}$/.test(n))||+punkte>von)return weg();
     $('auf').hidden=true;$('ruf').hidden=false;
     $('ruf-wer').textContent=wer?`${wer} fordert dich heraus`:'Du wirst herausgefordert';
-    $('ruf-was').textContent=`Zehn Länder aus ${gebietName(gebiet)}. Vorgelegt sind ${punkte} von ${AUFGABEN} in ${uhr(+zeit)}. Finde sie auf der Karte, die Uhr läuft ab dem Start.`;
+    $('ruf-was').textContent=`${von===10?'Zehn':'Zwölf'} Länder aus ${gebietName(gebiet)}. Vorgelegt sind ${punkte} von ${von} in ${uhr(+zeit)}. Finde sie auf der Karte, die Uhr läuft ab dem Start.`;
     const zurueck=()=>{weg();$('auf').hidden=false;$('ruf').hidden=true};
     $('ruf-ab').onclick=zurueck;
-    $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit})});
+    $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit,von})});
   }else if(was==='live'){
     weg();if(/^[0-9a-f]{8}r$/.test(wert))erste.then(()=>mitKonto(()=>Live.rein(wert),wert));   // erst dann ist sicher, wer angemeldet ist
   }else if(was==='einladung'&&/^[0-9a-f]{48}$/.test(wert))location.replace('/signin/?de#invite='+wert);   // Links von früher
