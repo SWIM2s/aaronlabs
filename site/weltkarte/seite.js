@@ -19,18 +19,22 @@ function naechsterSchritt(){
   const offen=SCHRITTE.filter(s=>offenIn(s).length),hier=offen.filter(s=>s.region.id===Stand.region),s=(hier.length?hier:offen).find(s=>offenIn(s).length<s.dinge.length)||hier[0]||offen[0];
   return s&&{text:`Lernen: ${s.name}`,tun:()=>lerne(offenIn(s)),schritt:s};
 }
-// Vor dem ersten Mal fragt die Seite nach dem Namen
-const mitPerson=tun=>()=>Stand.ich?tun():neuePerson(tun,true);
+// Ohne Konto entsteht beim ersten Mal ein Lernstand auf dem Gerät
+const mitPerson=tun=>()=>{Stand.ich||Stand.neu('');tun()};
 
 function zeichne(){
   const n=naechstes(),s=naechsterSchritt(),f=faellige().length,knoepfe=[];
-  if(!Stand.ich)knoepfe.push(knopf('Loslegen',mitPerson(()=>naechstes().tun())),knopf('Duell starten',()=>$('duell').click(),'button soft'));
+  if(!Stand.ich)knoepfe.push(knopf('Loslegen',mitPerson(()=>naechstes().tun())),knopf('Anmelden',anmelden,'button soft'));
   else if(n){knoepfe.push(knopf(n.text,n.tun));if(f&&s)knoepfe.push(knopf(s.text,s.tun,'button soft'))}
   $('los').replaceChildren(...knoepfe);
   if(Stand.ich)$('satz').textContent=f?`Heute ${f===1?'ist ein Eintrag':`sind ${num(f)} Einträge`} dran. Kurz wiederholen, dann bleibt es im Kopf.`:
     s?'Für heute ist alles wiederholt. Zeit für etwas Neues.':'Du hast alles gelernt. Komm wieder, wenn die nächste Wiederholung dran ist.';
-  const p=Stand.ich;$('wer').hidden=!p;
-  if(p)$('wer').replaceChildren(p.name?`Du lernst als ${p.name}. `:'',knopf(p.name?'Wechseln':'Person wechseln',()=>personen(),'text'));
+  const k=Stand.konto,chef=Stand.chef?[' ',knopf('Konten verwalten',verwalten,'text')]:[];
+  $('wer').hidden=!Stand.ich&&!Stand.chef;
+  $('wer').replaceChildren(...k&&Stand.abgelaufen?[`${k.name}, du bist hier nicht mehr angemeldet. `,knopf('Wieder anmelden',anmelden,'text')]
+    :k?[`Angemeldet als ${k.name}. `,knopf('Konto',konto,'text')]
+    :Stand.ich?['Ohne Konto bleibt dein Fortschritt nur auf diesem Gerät. ',knopf('Anmelden',anmelden,'text')]:[],...chef);
+  $('stand').textContent=k&&!Stand.abgelaufen?'Konto':'Anmelden';
 
   const stufen=LAENDER.map(d=>Stand.stufe(d.id)),sitzt=stufen.filter(s=>s>=SITZT).length,uebt=stufen.filter(s=>s&&s<SITZT).length;
   $('n-sitzt').textContent=num(sitzt);$('n-uebt').textContent=num(uebt);$('n-neu').textContent=num(197-sitzt-uebt);
@@ -79,7 +83,7 @@ function ansehen(treffer){
 }
 function schliesseInfo(){gewaehlt='';$('info').hidden=true;karte.ohneSchilder();karte.male(klasse);karte.zeige(WELT)}
 
-// ---- Personen und Lernstand ----
+// ---- Konto ----
 function dialog(titel,...inhalt){
   const d=$('dialog'),zu=knopf('',()=>d.close(),'zu');zu.setAttribute('aria-label','Schließen');
   zu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -87,36 +91,82 @@ function dialog(titel,...inhalt){
   d.replaceChildren(el('div','dialogkopf',h,zu),...inhalt);if(!d.open)d.showModal();
 }
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()});
+const meldung=()=>{const p=el('p','quiet klein');p.setAttribute('role','status');return p};
+const fehlertext=e=>e.fuerDich?e.message:'Das hat gerade nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.';
 
-function neuePerson(danach,erste){
-  const feld=el('input'),form=el('form','tippen',feld,el('button','button',danach?'Loslegen':'Anlegen'));
-  feld.maxLength=20;feld.autocomplete='off';feld.setAttribute('aria-label','Name');feld.placeholder='Dein Name';
-  form.onsubmit=e=>{e.preventDefault();Stand.neu(feld.value);offeneRegion=undefined;$('dialog').close();zeichne();danach?.()};
-  dialog(erste?'Wer lernt hier?':'Neue Person',el('p','quiet','Der Name steht nur bei deinem Lernstand und im Duell. Du kannst das Feld auch leer lassen.'),form);
-  feld.focus();
+// Name und Passwort. festerName: nur ein neues Passwort für ein Konto, das es schon gibt
+function kontoForm(neu,text,senden,festerName){
+  const name=el('input'),pass=el('input'),info=meldung(),b=el('button','button',text);
+  Object.assign(name,{name:'username',autocomplete:'username',maxLength:neu?20:100,required:true,spellcheck:false,value:festerName||'',readOnly:neu&&!!festerName});
+  name.setAttribute('autocapitalize','words');
+  Object.assign(pass,{type:'password',name:'password',autocomplete:neu?'new-password':'current-password',required:true});if(neu)pass.minLength=8;
+  const feld=(t,n)=>el('label','feldzeile',el('span','',t),n);
+  const f=el('form','konto',feld('Name',name),feld(neu?'Passwort, mindestens 8 Zeichen':'Passwort',pass),b,info);
+  f.onsubmit=async e=>{
+    e.preventDefault();if(b.disabled)return;
+    b.disabled=true;info.textContent='';
+    try{await senden(name.value,pass.value)}catch(e){info.textContent=fehlertext(e)}finally{b.disabled=false}
+  };
+  requestAnimationFrame(()=>(festerName?pass:name).focus());
+  return f;
 }
-function personen(){
-  if(!Stand.ich)return neuePerson(null,true);
-  const info=el('p','quiet klein');info.setAttribute('role','status');
-  const liste=el('ul','leute',...Stand.leute.map(p=>{
-    const sitzt=LAENDER.filter(d=>p.stand[d.id]?.[0]>=SITZT).length,hier=p===Stand.ich;
-    const b=knopf('',()=>{Stand.jetzt=p.id;Stand.sichere();offeneRegion=undefined;$('dialog').close();zeichne()},'person');
-    b.append(el('span','fig',p.name||'Ohne Namen'),el('span','quiet',hier?`lernt gerade, ${sitzt} sitzen`:`${sitzt} sitzen`));if(hier)b.setAttribute('aria-current','true');
-    return el('li','',b);
-  }));
-  const loeschen=knopf('Diesen Lernstand löschen',()=>{
-    if(loeschen.dataset.sicher){Stand.leute=Stand.leute.filter(p=>p!==Stand.ich);Stand.jetzt=Stand.leute[0]?.id||'';Stand.sichere();if(!Stand.leute.length){Stand.offen=true;Stand.vergiss()}location.reload();return}
-    loeschen.dataset.sicher=1;loeschen.textContent=`Wirklich alles von ${Stand.ich.name||'dieser Person'} löschen?`;
-  },'text');
-  const teilen=knopf('Auf ein anderes Gerät bringen',()=>teile('Mein Lernstand für die Weltkarte:',`${location.origin+location.pathname}#stand=${Stand.packe(Stand.ich)}`,info),'button soft');
-  dialog('Wer lernt?',liste,
-    ...Stand.leute.length<4?[knopf('Neue Person',()=>neuePerson(),'button line')]:[],
-    el('div','geraet',el('p','quiet','Dein Lernstand bleibt auf diesem Gerät. Mit einem Link nimmst du den Stand von heute auf ein anderes mit.'),teilen,info,loeschen));
+// Nach dem Anmelden oder Anlegen
+function angemeldet(ich){
+  // Wer sich nach einer Pause wieder anmeldet, verliert nichts, was noch nicht gesichert war
+  if(Stand.konto?.id===ich.id){Stand.abgelaufen=false;Stand.nimm(ich,Stand.offen)}else{Stand.ohneKonto();Stand.nimm(ich)}
+  offeneRegion=undefined;zeichne();
+  const alt=Stand.leute.filter(p=>Object.keys(p.stand).length);
+  if(!alt.length){$('dialog').close();return}
+  // Was auf diesem Gerät ohne Konto gelernt wurde
+  const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;$('dialog').close();zeichne()};
+  dialog(`Hallo ${ich.name}`,el('p','quiet','Auf diesem Gerät wurde schon ohne Konto gelernt. Warst du das? Dann kommt es in dein Konto.'),
+    el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',()=>$('dialog').close(),'button soft')));
+}
+function anmelden(){
+  dialog('Anmelden',kontoForm(false,'Anmelden',async(name,passwort)=>angemeldet((await Stand.frage({do:'anmelden',name,passwort})).ich),Stand.abgelaufen?Stand.konto?.name:''),
+    el('p','quiet klein','Passwort vergessen oder noch kein Konto? Aaron schickt dir einen Link.'));
+}
+async function einladung(key){
+  let fuer;
+  try{fuer=(await Stand.frage({do:'einladung',key})).name}catch(e){return dialog('Einladung',el('p','quiet',fehlertext(e)))}
+  dialog(fuer?`Neues Passwort für ${fuer}`:'Dein Konto',el('p','quiet',fuer?'Danach meldest du dich auf deinen anderen Geräten neu an.':'Damit ist dein Fortschritt auf jedem Gerät da, auf dem du dich anmeldest.'),
+    kontoForm(true,fuer?'Passwort speichern':'Konto anlegen',async(name,passwort)=>angemeldet((await Stand.frage({do:'anlegen',key,name,passwort})).ich),fuer));
+}
+// Ein Knopf, der erst beim zweiten Druck etwas löscht
+function zweimal(text,frage,tun){const b=knopf(text,()=>{if(b.dataset.sicher)return tun();b.dataset.sicher=1;b.textContent=frage},'text');return b}
+
+function konto(){
+  const k=Stand.konto,info=meldung(),tun=f=>async()=>{try{await f()}catch(e){info.textContent=fehlertext(e)}};
+  if(!k||Stand.abgelaufen)return anmelden();
+  const raus=()=>{Stand.ohneKonto();offeneRegion=undefined;$('dialog').close();zeichne()};
+  dialog(k.name,el('p','quiet','Dein Fortschritt ist auf jedem Gerät da, auf dem du dich anmeldest.'),
+    el('div','buttons',knopf('Abmelden',tun(async()=>{
+      // Erst alles sichern, denn danach verschwindet die Kopie auf diesem Gerät
+      if(Stand.offen){const d=await Stand.frage({do:'sichern',id:k.id,stand:Stand.form(k)});if(d)Stand.offen=false}
+      await Stand.frage({do:'abmelden'});raus();
+    }),'button soft')),
+    el('div','geraet',info,zweimal('Konto löschen','Wirklich mit dem ganzen Fortschritt löschen?',tun(async()=>{await Stand.frage({do:'loeschen',id:k.id});raus()}))));
+}
+
+// Nur für Aaron, auf Geräten, die unter /signin/ angemeldet sind
+async function verwalten(){
+  const info=meldung(),liste=el('ul','leute');
+  const einladen=async(id='')=>`${location.origin+location.pathname}#einladung=${(await Stand.frage({do:'einladen',id})).key}`;
+  const mit=f=>async()=>{info.textContent='';try{await f()}catch(e){info.textContent=fehlertext(e)}};
+  // Der Link steht erst da, bevor er geteilt wird: Safari teilt nur direkt nach einem Fingertipp
+  const zeigen=(link,text)=>{info.replaceChildren(el('span','',link),el('br'),knopf('Link teilen',()=>teile(text,link,info),'button line'))};
+  const male=konten=>liste.replaceChildren(...konten.map(k=>el('li','',el('div','person',el('span','fig',k.name)),el('div','wege',
+    knopf('Neues Passwort',mit(async()=>zeigen(await einladen(k.id),'Damit wählst du ein neues Passwort für die Weltkarte:')),'text'),
+    zweimal('Löschen','Wirklich löschen?',mit(async()=>male((await Stand.frage({do:'entfernen',id:k.id})).konten)))))));
+  dialog('Konten',liste,el('p','quiet','Jede Person bekommt einen eigenen Link und wählt damit Namen und Passwort. Er gilt einmal und 14 Tage lang.'),
+    el('div','buttons',knopf('Person einladen',mit(async()=>zeigen(await einladen(),'Damit legst du dein Konto für die Weltkarte an:'))),
+      ...Stand.konto?[]:[knopf('Mein eigenes Konto',mit(async()=>einladung((await Stand.frage({do:'einladen'})).key)),'button soft')]),info);
+  mit(async()=>male((await Stand.frage({do:'liste'})).konten))();
 }
 
 // ---- Links: ein Duell oder ein Lernstand ----
 function link(){
-  const [,was,wert]=location.hash.match(/^#(duell|stand)=(.+)$/)||[];
+  const [,was,wert]=location.hash.match(/^#(duell|einladung)=(.+)$/)||[];
   const weg=()=>history.replaceState(null,'',location.pathname);
   if(was==='duell'){
     const [gebiet,saat,punkte,zeit,...name]=wert.split('.');let wer='';
@@ -128,13 +178,7 @@ function link(){
     const zurueck=()=>{weg();$('auf').hidden=false;$('ruf').hidden=true};
     $('ruf-ab').onclick=zurueck;
     $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit})});
-  }else if(was==='stand'){
-    const p=Stand.entpacke(wert);weg();if(!p)return;
-    const n=Object.keys(p.stand).length,da=Stand.leute.some(x=>x.id===p.id);
-    if(!da&&Stand.leute.length>=4)return dialog('Kein Platz mehr',el('p','quiet','Auf diesem Gerät lernen schon vier Personen. Lösche zuerst einen Lernstand und öffne den Link dann noch einmal.'));
-    dialog(p.name?`Lernstand von ${p.name}`:'Lernstand übernehmen',el('p','quiet',`${n===1?'Ein Eintrag ist':`${n} Einträge sind`} gelernt oder in Arbeit. ${da?'Das wird mit dem Stand auf diesem Gerät zusammengeführt.':'Du kannst hier damit weiterlernen.'}`),
-      el('div','buttons',knopf('Übernehmen',()=>{Stand.vereine(p);offeneRegion=undefined;$('dialog').close();zeichne()}),knopf('Nicht übernehmen',()=>$('dialog').close(),'button soft')));
-  }
+  }else if(was==='einladung'){weg();if(/^[0-9a-f]{48}$/.test(wert))einladung(wert)}
 }
 
 // ---- Start ----
@@ -143,8 +187,12 @@ Stand.lade();
 $('gebiete').append(...[['welt','Ganze Welt'],...REGIONEN.slice(1).map(r=>[r.id,r.name])].map(([id,name])=>{
   const r=el('input'),l=el('label','',r,el('span','',name));Object.assign(r,{type:'radio',name:'gebiet',value:id,checked:id==='welt'});r.onchange=()=>{gebiet=id};return l;
 }));
-$('stand').onclick=()=>personen();
+$('stand').onclick=konto;
 zeichne();
+const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen)zeichne()});
+auffrischen();
+// Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.offen)auffrischen()});
 lab.data('karte.json?v=1').then(d=>{
   daten=d;karte=new Karte($('karte'),d,{tipp:ansehen});karte.zeige(WELT,false);
   Raum.bau(d);zeichne();link();addEventListener('hashchange',link);
