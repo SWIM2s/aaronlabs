@@ -29,7 +29,7 @@ function zeichne(){
   $('los').replaceChildren(...knoepfe);
   if(Stand.ich)$('satz').textContent=f?`Heute ${f===1?'ist ein Eintrag':`sind ${num(f)} Einträge`} dran. Kurz wiederholen, dann bleibt es im Kopf.`:
     s?'Für heute ist alles wiederholt. Zeit für etwas Neues.':'Du hast alles gelernt. Komm wieder, wenn die nächste Wiederholung dran ist.';
-  const k=Stand.konto,chef=Stand.chef?[' ',knopf('Konten verwalten',verwalten,'text')]:[];
+  const k=Stand.konto,chef=Stand.chef?[knopf('Konten verwalten',verwalten,'text')]:[];
   $('wer').hidden=!Stand.ich&&!Stand.chef;
   $('wer').replaceChildren(...k&&Stand.abgelaufen?[`${k.name}, du bist hier nicht mehr angemeldet. `,knopf('Wieder anmelden',anmelden,'text')]
     :k?[`Angemeldet als ${k.name}. `,knopf('Konto',konto,'text')]
@@ -112,19 +112,22 @@ function kontoForm(neu,text,senden,festerName){
 }
 // Nach dem Anmelden oder Anlegen
 function angemeldet(ich){
-  // Wer sich nach einer Pause wieder anmeldet, verliert nichts, was noch nicht gesichert war
-  if(Stand.konto?.id===ich.id){Stand.abgelaufen=false;Stand.nimm(ich,Stand.offen)}else{Stand.ohneKonto();Stand.nimm(ich)}
+  Stand.nimm(ich);
   offeneRegion=undefined;zeichne();
   const alt=Stand.leute.filter(p=>Object.keys(p.stand).length);
-  if(!alt.length){$('dialog').close();return}
+  const fertig=()=>{$('dialog').close();$('los').querySelector('button')?.focus()};
+  if(!alt.length)return fertig();
   // Was auf diesem Gerät ohne Konto gelernt wurde
-  const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;$('dialog').close();zeichne()};
+  const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;zeichne();fertig()};
   dialog(`Hallo ${ich.name}`,el('p','quiet','Auf diesem Gerät wurde schon ohne Konto gelernt. Warst du das? Dann kommt es in dein Konto.'),
-    el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',()=>$('dialog').close(),'button soft')));
+    el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',fertig,'button soft')));
 }
 function anmelden(){
+  // Ein abgelaufenes oder gelöschtes Konto lässt sich hier ganz vom Gerät nehmen
+  const raus=()=>{Stand.ohneKonto();offeneRegion=undefined;$('dialog').close();zeichne()},text='Von diesem Gerät entfernen';
+  const weg=!Stand.abgelaufen?[]:[el('div','geraet',Stand.offen?zweimal(text,'Wirklich? Die letzten Antworten sind noch nicht gesichert',raus):knopf(text,raus,'text'))];
   dialog('Anmelden',kontoForm(false,'Anmelden',async(name,passwort)=>angemeldet((await Stand.frage({do:'anmelden',name,passwort})).ich),Stand.abgelaufen?Stand.konto?.name:''),
-    el('p','quiet klein','Passwort vergessen oder noch kein Konto? Aaron schickt dir einen Link.'));
+    el('p','quiet klein','Passwort vergessen oder noch kein Konto? Aaron schickt dir einen Link.'),...weg);
 }
 async function einladung(key){
   let fuer;
@@ -142,6 +145,7 @@ function konto(){
   dialog(k.name,el('p','quiet','Dein Fortschritt ist auf jedem Gerät da, auf dem du dich anmeldest.'),
     el('div','buttons',knopf('Abmelden',tun(async()=>{
       // Erst alles sichern, denn danach verschwindet die Kopie auf diesem Gerät
+      Stand.kopie();
       if(Stand.offen){const d=await Stand.frage({do:'sichern',id:k.id,stand:Stand.form(k)});if(d)Stand.offen=false}
       await Stand.frage({do:'abmelden'});raus();
     }),'button soft')),
@@ -150,18 +154,19 @@ function konto(){
 
 // Nur für Aaron, auf Geräten, die unter /signin/ angemeldet sind
 async function verwalten(){
-  const info=meldung(),liste=el('ul','leute');
+  const info=meldung(),liste=el('ul','leute'),offene=el('p','quiet klein');
   const einladen=async(id='')=>`${location.origin+location.pathname}#einladung=${(await Stand.frage({do:'einladen',id})).key}`;
   const mit=f=>async()=>{info.textContent='';try{await f()}catch(e){info.textContent=fehlertext(e)}};
   // Der Link steht erst da, bevor er geteilt wird: Safari teilt nur direkt nach einem Fingertipp
-  const zeigen=(link,text)=>{info.replaceChildren(el('span','',link),el('br'),knopf('Link teilen',()=>teile(text,link,info),'button line'))};
-  const male=konten=>liste.replaceChildren(...konten.map(k=>el('li','',el('div','person',el('span','fig',k.name)),el('div','wege',
+  const zeigen=(link,text)=>{info.replaceChildren(el('span','',link),el('br'),knopf('Link teilen',()=>teile(text,link,info),'button line'));info.scrollIntoView({block:'nearest'})};
+  const male=({konten,offen})=>{liste.replaceChildren(...konten.map(k=>el('li','',el('div','person',el('span','fig',k.name)),el('div','wege',
     knopf('Neues Passwort',mit(async()=>zeigen(await einladen(k.id),'Damit wählst du ein neues Passwort für die Weltkarte:')),'text'),
-    zweimal('Löschen','Wirklich löschen?',mit(async()=>male((await Stand.frage({do:'entfernen',id:k.id})).konten)))))));
+    zweimal('Löschen','Wirklich löschen?',mit(async()=>male(await Stand.frage({do:'entfernen',id:k.id}))))))));
+    offene.replaceChildren(...offen?[`${mehr(offen,'1 Einladung ist','Einladungen sind')} noch offen. `,zweimal('Zurückziehen','Wirklich zurückziehen?',mit(async()=>male(await Stand.frage({do:'zurueckziehen'}))))]:[])};
   dialog('Konten',liste,el('p','quiet','Jede Person bekommt einen eigenen Link und wählt damit Namen und Passwort. Er gilt einmal und 14 Tage lang.'),
-    el('div','buttons',knopf('Person einladen',mit(async()=>zeigen(await einladen(),'Damit legst du dein Konto für die Weltkarte an:'))),
-      ...Stand.konto?[]:[knopf('Mein eigenes Konto',mit(async()=>einladung((await Stand.frage({do:'einladen'})).key)),'button soft')]),info);
-  mit(async()=>male((await Stand.frage({do:'liste'})).konten))();
+    el('div','buttons',knopf('Person einladen',mit(async()=>{zeigen(await einladen(),'Damit legst du dein Konto für die Weltkarte an:');male(await Stand.frage({do:'liste'}))})),
+      ...Stand.konto?[]:[knopf('Mein eigenes Konto',mit(async()=>einladung((await Stand.frage({do:'einladen'})).key)),'button soft')]),info,offene);
+  mit(async()=>male(await Stand.frage({do:'liste'})))();
 }
 
 // ---- Links: ein Duell oder ein Lernstand ----

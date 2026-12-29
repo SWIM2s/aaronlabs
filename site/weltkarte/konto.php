@@ -56,17 +56,20 @@ function sent(string $name): string
     return $text;
 }
 
-/** Two states of one person: for each country, the one practised last counts. The same as "mische" in stand.js. */
+/** Two states of one person: for each country, the one practised last counts. On the same day a mistake counts more. The same as "mische" in stand.js. */
 function merge(string $a, string $b): string
 {
     $parts = fn(string $s) => preg_match_all('/-|' . LEVEL . '/', $s, $m) ? $m[0] : [];
-    $level = fn(string $p) => ctype_digit($p[0]) ? (int) $p[0] : ord($p[0]) - 96;
-    $when = fn(string $p) => intval(substr($p, 1), 36) - (ctype_digit($p[0]) ? PAUSES[(int) $p[0]] : 1);
+    $rank = function (string $p): int {
+        if ($p === '-') return PHP_INT_MIN;
+        $day = intval(substr($p, 1), 36);
+        return ctype_digit($p[0]) ? ($day - PAUSES[(int) $p[0]]) * 100 + (int) $p[0] : ($day - 1) * 100 + 50 - (ord($p[0]) - 96);
+    };
     [$a, $b] = [$parts($a), $parts($b)];
     $out = [];
     for ($i = 0; $i < max(count($a), count($b)); $i++) {
         [$x, $y] = [$a[$i] ?? '-', $b[$i] ?? '-'];
-        $out[] = $y === '-' || ($x !== '-' && [$when($x), $level($x)] >= [$when($y), $level($y)]) ? $x : $y;
+        $out[] = $rank($x) >= $rank($y) ? $x : $y;
     }
     return implode('', $out);
 }
@@ -91,9 +94,16 @@ function invitation(array $all): array
 
 function same(string $a, string $b): bool { return mb_strtolower($a) === mb_strtolower($b); }
 
+/** Takes back the links for one account, or with null those for new accounts. */
+function dropLinks(array &$all, ?string $id): void
+{
+    $all['invites'] = array_filter($all['invites'], fn($i) => $i['for'] !== $id);
+}
+
 function removeAccount(array &$all, string $id): void
 {
     unset($all['accounts'][$id]);
+    dropLinks($all, $id);
     @unlink(store("/welt-$id"));
 }
 
@@ -119,19 +129,22 @@ function handle(): array
         return ['name' => $for === null ? null : people()['accounts'][$for]['name']];
     }
     if ($do === 'anlegen') {
+        limited(['welt-neu-' . visitor() => 30], 900, 'Zu viele Versuche. Bitte warte 15 Minuten.');
+        $new = invitation(people())['for'] === null;
         $name = line('name', 20);
+        if ($new && !preg_match('/[\p{L}\p{N}\p{S}]/u', $name)) throw new Problem('Bitte gib einen Namen ein.');
         $hash = password();
         return changePeople(function (array &$all) use ($name, $hash) {
             $id = invitation($all)['for'];
             if ($id === null) {
-                if ($name === '') throw new Problem('Bitte gib einen Namen ein.');
                 foreach ($all['accounts'] as $a) if (same($a['name'], $name)) throw new Problem('Diesen Namen gibt es schon. Nimm bitte einen anderen.');
                 $id = bin2hex(random_bytes(4));
                 $all['accounts'][$id] = ['name' => $name, 'made' => time()];
             }
-            // A new password signs out all other devices
+            // A new password signs out all other devices and ends all older links for this account
             $all['accounts'][$id] = ['hash' => $hash, 'devices' => []] + $all['accounts'][$id];
             unset($all['invites'][hash('sha256', key48())]);
+            dropLinks($all, (string) $id);
             welcome($all['accounts'][$id]);
             return ['ich' => state($all, (string) $id)];
         });
@@ -141,9 +154,10 @@ function handle(): array
         $name = line('name', 100);
         $password = is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '';
         $found = '';
-        foreach (people()['accounts'] as $id => $a) if (same($a['name'], $name)) $found = (string) $id;
-        // Without an account the check takes just as long, so nobody can find out which names exist
-        $hash = $found === '' ? password_hash('x', PASSWORD_DEFAULT) : people()['accounts'][$found]['hash'];
+        $accounts = people()['accounts'];
+        foreach ($accounts as $id => $a) if (same($a['name'], $name)) $found = (string) $id;
+        // Without an account the check runs all the same and takes just as long, so nobody can find out which names exist
+        $hash = ($accounts[$found] ?? reset($accounts) ?: ['hash' => ''])['hash'];
         if (!password_verify($password, $hash) || $found === '') throw new Problem('Name oder Passwort stimmt nicht.');
         return changePeople(function (array &$all) use ($found, $hash) {
             // The password may have changed a moment ago
@@ -153,7 +167,7 @@ function handle(): array
         });
     }
     if ($do === 'abmelden') {
-        changePeople(function (array &$all) {
+        if (me(people()) !== '') changePeople(function (array &$all) {
             foreach ($all['accounts'] as &$a) unset($a['devices'][hash('sha256', cookie(COOKIE))]);
         });
         remember(COOKIE, '', '/weltkarte/');
@@ -161,7 +175,7 @@ function handle(): array
     }
 
     // Aaron's own part
-    if (in_array($do, ['liste', 'einladen', 'entfernen'], true)) {
+    if (in_array($do, ['liste', 'einladen', 'zurueckziehen', 'entfernen'], true)) {
         if (!$boss) { http_response_code(403); throw new Problem('Das geht nur, wenn Aaron angemeldet ist.'); }
         $id = typed('id');
         if ($do === 'einladen') {
@@ -169,15 +183,18 @@ function handle(): array
             changePeople(function (array &$all) use ($key, $id) {
                 if ($id !== '' && !isset($all['accounts'][$id])) throw new Problem('Dieses Konto gibt es nicht mehr.');
                 $all['invites'] = array_filter($all['invites'], fn($i) => $i['until'] > time());
+                if ($id !== '') dropLinks($all, $id);
                 if (count($all['invites']) >= 50) throw new Problem('Es sind schon sehr viele Einladungen offen.');
                 $all['invites'][hash('sha256', $key)] = ['until' => time() + 14 * 86400, 'for' => $id === '' ? null : $id];
             });
             return ['key' => $key];
         }
         if ($do === 'entfernen') changePeople(function (array &$all) use ($id) { if (isset($all['accounts'][$id])) removeAccount($all, $id); });
+        if ($do === 'zurueckziehen') changePeople(function (array &$all) { dropLinks($all, null); });
         $list = [];
         foreach (people()['accounts'] as $key => $a) $list[] = ['id' => (string) $key, 'name' => $a['name']];
-        return ['konten' => $list];
+        $open = array_filter(people()['invites'], fn($i) => $i['for'] === null && $i['until'] > time());
+        return ['konten' => $list, 'offen' => count($open)];
     }
 
     $all = people();

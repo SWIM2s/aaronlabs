@@ -2,7 +2,7 @@
    Auf der Karte: Grün ist gelernt, Orange ist gefragt, Richtig und Falsch nur bei einer Antwort */
 .hero{padding-bottom:clamp(28px,3vw,44px)}
 .klein{font-size:1rem}
-.wer{margin-top:20px;font-size:1rem!important}
+.wer{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4em;margin-top:20px;font-size:1rem!important}
 .text{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--shade);text-underline-offset:.25em;cursor:pointer}
 button.button{font-family:inherit;font-size:1.06rem;cursor:pointer}
 button.button.line{font-size:1rem}
