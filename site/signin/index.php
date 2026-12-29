@@ -260,8 +260,8 @@ function accountPage(array $config, ?string $problem): void
 <p class="quiet" data-can hidden>Sign in with <span data-way>Face ID</span> instead of your password. Apple’s Passwords app shares it with your other Apple devices if iCloud Keychain is on.</p>
 <p data-on hidden><span data-way>Face ID</span> is on for this device.</p>
 <?php faceForm('add', $config);
-    if ($keys) { ?><ul class="devices"><?php foreach ($keys as $id => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
-<form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
+    if ($keys) { ?><ul class="devices"><?php foreach ($keys as $key => $k) { ?><li><span><?= e($k['name']) ?> <small>since <?= date('d.m.Y', $k['made']) ?></small></span>
+<form method="post" action="<?= e(here()) ?>" class="small"><input type="hidden" name="id" value="<?= e((string) $key) ?>"><button name="do" value="remove" aria-label="Remove <?= e($k['name']) ?>">Remove</button></form></li><?php } ?></ul><?php } ?></div>
 <?php if (wanted() !== '' && wanted() !== '/weltkarte/') { ?><p><a class="button soft" href="<?= e(wanted()) ?>">Continue</a></p><?php } else { ?>
 <div><h2>Your private pages</h2><ul class="devices"><li><a href="/coaching/desk/">Coaching desk</a></li><li><a href="/running/">Running</a></li><li><a href="/write/">Write</a></li><li><a href="/admin/">Admin: visits, accounts and access</a></li></ul></div><?php } ?>
 <?php if ($id !== '') mapPart($id); else { ?><details<?= isset($_GET['up']) || wanted() === '/weltkarte/' || in_array(typed('do'), ['account', 'up'], true) ? ' open' : '' ?>><summary>Your account for the world map</summary><?php guestForms(isset($_GET['up'])) ?></details><?php } ?>

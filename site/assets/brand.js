@@ -91,9 +91,10 @@ const lab={
     if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return lab.look(name);
     const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     page.classList.add('turning');
-    const turn=lab.turn=document.startViewTransition(()=>lab.look(name));
+    // "rising" holds back the sun and moon of arch.css until the circle has passed. If they moved meanwhile, Safari would play it twice, the second time from the start
+    const turn=lab.turn=document.startViewTransition(()=>{page.classList.add('rising');lab.look(name)});
     turn.ready.then(()=>page.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${far}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-    turn.finished.finally(()=>{if(lab.turn===turn){lab.turn=null;page.classList.remove('turning')}});
+    turn.finished.finally(()=>{if(lab.turn===turn){lab.turn=null;page.classList.remove('turning','rising')}});
   },
 
   header(){
