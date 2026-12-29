@@ -26,8 +26,8 @@ $size = array_sum(array_map('filesize', glob(__DIR__ . '/engine/*.bin')));
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=17"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=14">
+<script src="/assets/brand.js?v=19"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=16">
 <link rel="stylesheet" href="write.css?v=1">
 <script type="module" src="<?= $in ? 'write' : 'locked' ?>.js?v=3"></script>
 </head>

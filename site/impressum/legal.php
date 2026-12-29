@@ -49,8 +49,8 @@ function legalPage(string $page, string $title, callable $body): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=17"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=14">
+<script src="/assets/brand.js?v=19"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=16">
 <link rel="stylesheet" href="/impressum/legal.css?v=1">
 </head>
 <body>
