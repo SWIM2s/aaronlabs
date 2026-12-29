@@ -113,10 +113,11 @@ const Raum={
     r.zu.focus({preventScroll:true});
     r.weiter();
   },
-  // Gewonnen: Der Boxer kommt von unten ins Bild, jubelt und geht wieder. Er liegt über der Karte und hält keinen Tipp auf
-  sieger:()=>Object.assign(new Image(),{src:'sieg.webp',alt:'',width:469,height:1040}),
+  // Aaron hat gewonnen (nur er sieht das): Der Boxer kommt von unten ins Bild, jubelt und geht wieder. Er liegt über der Karte und hält keinen Tipp auf
+  sieger:()=>Stand.aaron&&Object.assign(new Image(),{src:'sieg.webp',alt:'',width:469,height:1040}),
   jubel(){
-    const n=lab.el('div','jubel',Raum.sieger());Raum.ohneJubel();
+    Raum.ohneJubel();const bild=Raum.sieger();if(!bild)return;
+    const n=lab.el('div','jubel',bild);
     n.firstChild.onanimationend=n.firstChild.onerror=()=>n.remove();Raum.n.append(n);
   },
   ohneJubel:()=>Raum.n.querySelector('.jubel')?.remove(),
