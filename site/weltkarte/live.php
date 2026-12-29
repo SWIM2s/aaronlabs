@@ -9,8 +9,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 
 const ROOMS = '/welt-live';
 const ROUNDS = 10;
-const TIME = 30000;     // for one country
-const HURRY = 15000;    // what is left for the others once the first point is set
+const TIME = 60000;     // for one country
+const HURRY = 30000;    // what is left for the others once the first point is set
 const LATE = 1500;      // a point that was set in time may still be on its way
 const SHOW = 7000;      // the answer
 const COUNTDOWN = 4000;

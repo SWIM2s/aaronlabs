@@ -145,9 +145,17 @@ button.button.line{font-size:1rem}
 .spieler li{display:flex;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
 .spieler .name{min-width:0;overflow-wrap:anywhere}.spieler .ich .name{font-weight:600}
 .spieler .quiet{margin-left:auto;font-size:1rem;text-align:right}
+.spieler .lage{flex:none;margin-left:auto;padding:4px 12px;border-radius:8px;color:#fff;font-size:1rem;font-weight:500}
+.lage.gut{background:var(--right)}.lage.schlecht{background:var(--wrong)}
 .spieler .fig{min-width:3.2em;font-size:1.35rem;text-align:right}
 .zahl{font-size:clamp(3.4rem,16vw,6rem)!important;line-height:1!important}
-.kopf .knapp{color:var(--clay-text,var(--clay));font-weight:600}
+.knapp .kopf>.quiet{color:color-mix(in srgb,var(--wrong) 62%,var(--ink));font-weight:600}
+.knapp .strich span{background:var(--wrong)}
+.knapp .strich{animation:knapp 1s infinite}
+@keyframes knapp{0%,60%{background:color-mix(in srgb,var(--wrong) 45%,var(--line))}100%{background:var(--line)}}
+.raum:not([data-art=live]) .ton{display:none}
+.ton{margin-left:-8px}
+.ton path:first-child{stroke-linejoin:round}
 .unten .button:disabled{opacity:.45;cursor:default}
 .unten .button+.klein,.unten .buttons+.klein:not(:empty){margin-top:12px}
 .unten .button[hidden]{display:none}
@@ -188,4 +196,4 @@ dialog::backdrop{background:#0c0c0a99}
   .info{position:static;width:100%;margin-top:10px}
   .facts{justify-content:space-between;gap:16px}
 }
-@media(prefers-reduced-motion:reduce){.welt path,.welt circle,.strich span,.pfeil svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.knapp .strich{animation:none}.welt path,.welt circle,.strich span,.pfeil svg{transition:none}}
