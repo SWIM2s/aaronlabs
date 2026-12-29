@@ -14,7 +14,7 @@
 <link rel="preload" href="karte.json?v=1" as="fetch" crossorigin>
 <script src="/assets/brand.js?v=12"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=10">
-<link rel="stylesheet" href="weltkarte.css?v=2">
+<link rel="stylesheet" href="weltkarte.css?v=3">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -31,6 +31,7 @@
     <p class="quiet" id="satz">197 Länder, in kleinen Schritten. Erst ansehen, dann auf der Karte finden, dann den Namen selbst wissen.</p>
     <div class="buttons" id="los"></div>
     <p class="quiet wer" id="wer" hidden></p>
+    <div class="wartet" id="wartet" role="status" hidden></div>
   </div>
 </section>
 
@@ -62,9 +63,10 @@
 
 <section class="wrap two duell" aria-labelledby="duell-h">
   <div><h2 id="duell-h">Zu zweit</h2></div>
-  <div><p class="quiet">Zehn Länder, auf Zeit. Danach schickst du den Link weiter, und die andere Person bekommt genau dieselben zehn.</p>
+  <div><p class="quiet">Live sucht ihr gleichzeitig dasselbe Land und setzt einen Punkt auf die Karte. Je näher, desto mehr Punkte.</p>
   <div class="gebiete" role="radiogroup" aria-label="Gebiet für das Duell" id="gebiete"></div>
-  <div class="buttons"><button class="button soft" type="button" id="duell">Duell starten</button></div></div>
+  <div class="buttons"><button class="button" type="button" id="live">Live-Duell starten</button><button class="button soft" type="button" id="duell">Nacheinander spielen</button></div>
+  <p class="quiet klein">Ihr habt nicht gleichzeitig Zeit? Spiel zuerst allein und schick dann den Link weiter. Die andere Person bekommt dieselben zehn Länder.</p></div>
 </section>
 </main>
 
@@ -74,9 +76,10 @@
 <dialog id="dialog" aria-labelledby="dialog-h"></dialog>
 
 <script src="laender.js?v=1"></script>
-<script src="stand.js?v=2"></script>
-<script src="karte.js?v=1"></script>
-<script src="lernen.js?v=2"></script>
-<script src="seite.js?v=2"></script>
+<script src="stand.js?v=3"></script>
+<script src="karte.js?v=2"></script>
+<script src="lernen.js?v=3"></script>
+<script src="live.js?v=1"></script>
+<script src="seite.js?v=3"></script>
 </body>
 </html>
