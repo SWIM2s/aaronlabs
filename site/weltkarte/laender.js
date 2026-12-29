@@ -123,7 +123,8 @@ TUR|Türkei|Ankara|Die Brücke zwischen Europa und Asien, zwischen Schwarzem Mee
 SYR|Syrien|Damaskus|Direkt unter der Türkei.
 LBN|Libanon|Beirut|Klein am Mittelmeer, zwischen Syrien und Israel.
 ISR|Israel|Jerusalem|Der schmale Keil am Mittelmeer, unter dem Libanon.
-PSE|Palästina|Ramallah|Zwei Teile: das Westjordanland neben Jordanien und der Gazastreifen am Mittelmeer.|Palästinensische Gebiete
+g-gaza|Gazastreifen||Der schmale Streifen am Mittelmeer, zwischen Israel und Ägypten.|Gaza,Gaza-Streifen
+g-west|Westjordanland||Zwischen Israel und Jordanien, westlich vom Fluss Jordan.|Westbank,West Bank
 JOR|Jordanien|Amman|Rechts neben Israel. Der Fluss Jordan bildet einen Teil der Grenze.
 IRQ|Irak|Bagdad|Zwischen Syrien und dem Iran. Von links nach rechts im Alphabet: Irak, dann Iran.
 IRN|Iran|Teheran|Groß, rechts vom Irak, zwischen dem Kaspischen Meer und dem Persischen Golf.`],
@@ -159,7 +160,7 @@ MNG|Mongolei|Ulaanbaatar|Liegt zwischen Russland und China. Andere Nachbarn hat 
 PRK|Nordkorea|Pjöngjang|Der obere Teil der Halbinsel, an China.
 KOR|Südkorea|Seoul|Der untere Teil der Halbinsel, gegenüber von Japan.
 JPN|Japan|Tokio|Der Inselbogen rechts vor Korea.
-TWN|Taiwan|Taipeh|Die Insel vor der Südostküste Chinas.`],
+TWN|Taiwan|Taipeh|Die Insel zwischen Japan und den Philippinen.`],
 ['Südostasien, Festland',`
 MMR|Myanmar|Naypyidaw|Links, neben Indien und Bangladesch, mit einem langen Schwanz nach unten.|Birma,Burma
 THA|Thailand|Bangkok|In der Mitte. Sieht aus wie ein Elefantenkopf mit langem Rüssel.
@@ -177,6 +178,7 @@ TLS|Timor-Leste|Dili|Die rechte Hälfte der Insel Timor, über Australien.|Ostti
 {id:'afrika',name:'Afrika',schritte:[
 ['Der Norden',`
 MAR|Marokko|Rabat|Links oben, gegenüber von Spanien.
+g-sahara|Westsahara||An der Atlantikküste, direkt unter Marokko.|West-Sahara
 DZA|Algerien|Algier|Das größte Land Afrikas, rechts von Marokko.
 TUN|Tunesien|Tunis|Der kleine Keil oben zwischen Algerien und Libyen.
 LBY|Libyen|Tripolis|Groß, zwischen Algerien und Ägypten.
@@ -275,4 +277,9 @@ for(const r of REGIONEN){
     return s;
   });
 }
-const order=Object.keys(DINGE),LAENDER=order.filter(id=>id.length===3).map(id=>DINGE[id]);
+// Kontinente beginnen mit c-, Ozeane mit o-, Gebiete, die gefragt werden, aber nicht als Land zählen, mit g-
+const istLand=d=>d.id.length===3,istGebiet=d=>d.id.startsWith('g-');
+const order=Object.keys(DINGE).filter(id=>!id.startsWith('g-')),LAENDER=Object.values(DINGE).filter(istLand);
+// Später dazugekommen. PSE wird nicht mehr gefragt, sein Platz bleibt leer, sonst verrutscht jeder gespeicherte Lernstand
+order.splice(order.indexOf('ISR')+1,0,'PSE');
+order.push('g-gaza','g-west','g-sahara');

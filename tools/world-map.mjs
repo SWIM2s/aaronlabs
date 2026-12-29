@@ -1,7 +1,7 @@
 // Draws the map for the learning page: site/weltkarte/karte.json. Only needed again to change the map itself.
 // The shapes come from Natural Earth (public domain), through the world-atlas package.
 // Run in an empty folder outside this repository:
-//   npm install world-atlas@2 topojson-client@3 topojson-simplify@3 d3-geo@3 d3-geo-projection@4 i18n-iso-countries@7
+//   npm install world-atlas@2 topojson-client@3 topojson-simplify@3 d3-geo@3 d3-geo-projection@4 i18n-iso-countries@7 polygon-clipping@0.15
 //   node <repository>/tools/world-map.mjs <repository>/site/weltkarte
 import {createRequire} from 'node:module';
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -14,9 +14,11 @@ const {presimplify, simplify, sphericalTriangleArea} = await load('topojson-simp
 const {geoPath, geoArea, geoCentroid} = await load('d3-geo');
 const {geoWinkel3} = await load('d3-geo-projection');
 const iso = need('i18n-iso-countries');
+const clip = need('polygon-clipping');
 
 const folder = process.argv[2];
-const {order} = new Function(readFileSync(folder + '/laender.js', 'utf8') + ';return {order}')();
+// Only what the page asks. Everything else is drawn as a neutral area
+const order = new Function(readFileSync(folder + '/laender.js', 'utf8') + ';return Object.keys(DINGE)')();
 
 const world = JSON.parse(readFileSync(need.resolve('world-atlas/countries-50m.json')));
 const small = simplify(presimplify(world, sphericalTriangleArea), 2.2e-7);
@@ -58,6 +60,9 @@ for (const g of small.objects.countries.geometries) {
       const [lon, lat] = geoCentroid(feature(small, shape));
       if (lon > 32 && lon < 37 && lat > 44 && lat < 46.5) id = 'UKR';
     }
+    // Two separate areas, and Western Sahara as a third
+    if (id === 'PSE') id = geoCentroid(feature(small, shape))[0] < 34.8 ? 'g-gaza' : 'g-west';
+    if (id === 'ESH') id = 'g-sahara';
     // French Guiana is a part of France, but on another continent
     if (id === 'FRA' && geoCentroid(feature(small, shape))[0] < -40) id = 'x-guf';
     (pieces[id] ||= []).push(shape);
@@ -75,12 +80,21 @@ const near = {KIR: ([x]) => x > 170, NOR: ([, y]) => y < 72, RUS: ([x]) => x > 0
 const belongs = {GRL: 'DNK', FRO: 'DNK', PRI: 'USA', NCL: 'FRA', FLK: 'GBR', ALA: 'FIN', HKG: 'CHN', MAC: 'CHN', ATA: 'c-antarktis', 'x-guf': 'FRA'};
 // The continent, where the country says nothing or something else
 const continent = {nordamerika: ['GRL', 'PRI', 'VIR', 'AIA', 'CYM', 'BMU', 'VGB', 'TCA', 'MSR', 'SPM', 'MAF', 'BLM', 'SXM', 'ABW', 'CUW'],
-  suedamerika: ['x-guf', 'FLK'], afrika: ['ESH'], ozeanien: ['NCL', 'PYF', 'GUM', 'MNP', 'ASM', 'NIU', 'COK', 'WLF', 'NFK'], europa: ['FRO', 'ALA', 'IMN', 'JEY', 'GGY'], asien: ['HKG', 'MAC'], antarktis: ['ATA']};
+  suedamerika: ['x-guf', 'FLK'], ozeanien: ['NCL', 'PYF', 'GUM', 'MNP', 'ASM', 'NIU', 'COK', 'WLF', 'NFK'], europa: ['FRO', 'ALA', 'IMN', 'JEY', 'GGY'], asien: ['HKG', 'MAC'], antarktis: ['ATA']};
 const of = id => Object.keys(continent).find(c => continent[c].includes(id)) || '';
 
+// The file gives Morocco everything it controls in Western Sahara. The border is the line at 27° 40' north
+const shapeOf = Object.fromEntries(Object.entries(pieces).map(([id, shapes]) => [id, merge(small, shapes)]));
+const south = [[[-20, 10], [-8.6, 10], [-8.6, 27.6667], [-20, 27.6667], [-20, 10]]];
+// Spherical shapes run the other way round than the ones the clipping returns
+const turned = polygons => ({type: 'MultiPolygon', coordinates: polygons.map(p => p.map(ring => [...ring].reverse()))});
+const morocco = shapeOf.MAR.coordinates;
+shapeOf['g-sahara'] = turned(clip.union(shapeOf['g-sahara'].coordinates, clip.intersection(morocco, south)));
+shapeOf.MAR = turned(clip.difference(morocco, south));
+
 const land = [], dinge = {};
-for (const [id, shapes] of Object.entries(pieces)) {
-  const whole = {type: 'Feature', geometry: merge(small, shapes)};
+for (const [id, geometry] of Object.entries(shapeOf)) {
+  const whole = {type: 'Feature', geometry};
   const path = draw(whole);
   if (path && short(path).length > 12) land.push([order.includes(id) ? id : belongs[id] || '', short(path), ...order.includes(id) ? [] : [of(id)]]);
   if (!order.includes(id)) continue;

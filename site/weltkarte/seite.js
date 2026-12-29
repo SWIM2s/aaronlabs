@@ -7,12 +7,12 @@ const knopf=(text,tun,art='button')=>{const b=el('button',art,text);b.type='butt
 const klasse=(id,n)=>{const s=id&&n.teil===undefined?Stand.stufe(id):0;return (n.teil!==undefined?'fremd ':'')+(s>=SITZT?'sitzt':s?'uebt':n.mini?'mini':'')+(id&&id===gewaehlt&&n.teil===undefined?' an':'')};
 let gewaehlt='';
 
-const faellige=()=>order.map(id=>DINGE[id]).filter(d=>Stand.faellig(d.id));
+const faellige=()=>Object.values(DINGE).filter(d=>Stand.faellig(d.id));
 const offenIn=s=>s.dinge.filter(d=>!Stand.stufe(d.id));
 // Was als Nächstes dran ist: erst Wiederholungen, dann der nächste Schritt
 function naechstes(){
   const f=faellige();
-  if(f.length){const n=f.slice(0,25);return {text:n.length===1?'Ein Land wiederholen':`${num(n.length)} wiederholen`,tun:()=>wiederhole(n)}}
+  if(f.length){const n=f.slice(0,25);return {text:n.length===1?'Einmal wiederholen':`${num(n.length)} wiederholen`,tun:()=>wiederhole(n)}}
   return naechsterSchritt();
 }
 function naechsterSchritt(){
@@ -37,7 +37,7 @@ function zeichne(){
   $('stand').textContent=k&&!Stand.abgelaufen?'Konto':'Anmelden';
 
   const stufen=LAENDER.map(d=>Stand.stufe(d.id)),sitzt=stufen.filter(s=>s>=SITZT).length,uebt=stufen.filter(s=>s&&s<SITZT).length;
-  $('n-sitzt').textContent=num(sitzt);$('n-uebt').textContent=num(uebt);$('n-neu').textContent=num(197-sitzt-uebt);
+  $('n-sitzt').textContent=num(sitzt);$('n-uebt').textContent=num(uebt);$('n-neu').textContent=num(LAENDER.length-sitzt-uebt);
   karte?.male(klasse);
   regionen(s?.schritt);
 }
@@ -54,7 +54,7 @@ function regionen(naechster){
       bild.innerHTML=`<svg viewBox="${a-rand} ${b-rand} ${c-a+rand*2} ${d-b+rand*2}" stroke-width="${Math.max(c-a,d-b)/(r.id==='ueberblick'?320:130)}" aria-hidden="true">${r.id==='ueberblick'?'<use href="#land"/>':r.dinge.map(d=>`<use href="#l-${d.id}"/>`).join('')}</svg>`;
     }
     const balken=el('span','balken',el('i','sitzt'),el('i','uebt'));balken.children[0].style.flexGrow=sitzt;balken.children[1].style.flexGrow=uebt;balken.append(el('i'));balken.children[2].style.flexGrow=n-sitzt-uebt;
-    kopf.append(bild,el('span','titel',el('span','fig',r.name),el('span','quiet',sitzt===n?'Alle sitzen':uebt+sitzt?`${sitzt} von ${n} sitzen, ${uebt} in Arbeit`:r.id==='ueberblick'?'7 Kontinente, 5 Ozeane':`${n} Länder`)),balken);
+    kopf.append(bild,el('span','titel',el('span','fig',r.name),el('span','quiet',sitzt===n?'Alle sitzen':uebt+sitzt?`${sitzt} von ${n} sitzen, ${uebt} in Arbeit`:r.id==='ueberblick'?'7 Kontinente, 5 Ozeane':[`${r.dinge.filter(istLand).length} Länder`,mehr(r.dinge.filter(istGebiet).length,'1 Gebiet','Gebiete')].filter(t=>!t.startsWith('0')).join(', '))),balken);
     const pfeil=el('span','pfeil');pfeil.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>';kopf.append(pfeil);
     const innen=el('div','innen');innen.id='r-'+r.id;innen.hidden=!auf;
     if(auf){
@@ -79,7 +79,7 @@ function ansehen(treffer){
   karte.zeige([(a+c)/2-weit,(b+e)/2-weit/2,(a+c)/2+weit,(b+e)/2+weit/2]);
   karte.schild(d.id,d.name);
   const zu=knopf('Ganze Welt',schliesseInfo,'button line');
-  $('info').replaceChildren(el('div','',el('h3','',d.name),el('p','quiet',`Hauptstadt: ${d.stadt}`),el('p','',d.hilfe)),zu);$('info').hidden=false;
+  $('info').replaceChildren(el('div','',el('h3','',d.name),el('p','quiet',d.stadt?`Hauptstadt: ${d.stadt}`:'Gebiet'),el('p','',d.hilfe)),zu);$('info').hidden=false;
 }
 function schliesseInfo(){gewaehlt='';$('info').hidden=true;karte.ohneSchilder();karte.male(klasse);karte.zeige(WELT)}
 
@@ -207,7 +207,7 @@ const erste=auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.offen)auffrischen()});
 setInterval(()=>{if(!document.hidden&&!Raum.offen&&Stand.konto)Live.schau()},15000);
-lab.data('karte.json?v=1').then(d=>{
+lab.data('karte.json?v=2').then(d=>{
   daten=d;karte=new Karte($('karte'),d,{tipp:ansehen});karte.zeige(WELT,false);
   Raum.bau(d);zeichne();link();addEventListener('hashchange',link);
   $('live').onclick=()=>mitKonto(()=>Live.neu(gebiet));
