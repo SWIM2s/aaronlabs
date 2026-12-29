@@ -13,6 +13,8 @@
 .luna{background:radial-gradient(circle at 42% 38%,#fbf6e9,#d9d3c4 80%);box-shadow:0 0 calc(var(--w)*.09) #efe8d62e}
 /* The one that is not up waits behind the ground */
 :root:not([data-theme=light]) .sol,[data-theme=light] .luna{transform:translateY(calc(var(--w)*.34)) scale(.8);opacity:0}
+/* While the new look spreads over the page (lab.flip), neither is up. Then one rises, as a single movement */
+.rising .sky b{transform:translateY(calc(var(--w)*.34)) scale(.8)!important;opacity:0!important;transition:none!important}
 @media(prefers-reduced-motion:no-preference){
-  .sky b{transition:transform 1.5s cubic-bezier(.3,.1,.1,1),opacity .7s}
+  .sky b{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .5s}
 }
