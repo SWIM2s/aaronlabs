@@ -1,6 +1,7 @@
 <?php
 // Accounts for the world map page: a name, a password and the learning progress of each person.
-// They have nothing to do with the sign-in of Aaron's private pages: another cookie, valid only below /weltkarte/.
+// They have nothing to do with Aaron's own sign-in. Which other pages an account opens is decided in the admin panel.
+// What other pages need of them too is in ../admin/accounts.php.
 // Only an invitation makes an account. Aaron creates invitations on a device that is signed in at /signin/.
 // Everything is kept in the private folder of the coaching section on the server, encrypted and in its daily backup.
 //   GET                who is signed in here, with the progress
@@ -8,47 +9,12 @@
 declare(strict_types=1);
 const LANGUAGE = 'de';
 require __DIR__ . '/../coaching/lib.php';
+require __DIR__ . '/../admin/accounts.php';
+require __DIR__ . '/../admin/visits.php';
 require __DIR__ . '/live.php';
 
-const PEOPLE = '/welt';          // accounts and invitations. The progress of each is in /welt-<id>
-const COOKIE = 'welt-konto';
 const PAUSES = [0, 1, 3, 7, 16, 35, 90];   // the same as PAUSE in stand.js
 const LEVEL = '[1-6a-f][0-9a-z]{3}';
-
-function people(): array { return (load(PEOPLE) ?? []) + ['accounts' => [], 'invites' => []]; }
-
-/** Changes the accounts, one request at a time. */
-function changePeople(callable $edit)
-{
-    return locked(function () use ($edit) {
-        $all = people();
-        $result = $edit($all);
-        save(PEOPLE, $all);
-        return $result;
-    });
-}
-
-/** The id of the account this device is signed in to, or an empty text. */
-function me(array $all): string
-{
-    $key = cookie(COOKIE);
-    if ($key === '') return '';
-    $print = hash('sha256', $key);
-    foreach ($all['accounts'] as $id => $a) if (($a['devices'][$print] ?? 0) > time()) return (string) $id;
-    return '';
-}
-
-/** Signs this device in. Goes into changePeople(). */
-function welcome(array &$account): void
-{
-    $key = bin2hex(random_bytes(24));
-    $old = hash('sha256', cookie(COOKIE));
-    $account['devices'] = array_filter($account['devices'], fn($until, $print) => $until > time() && $print !== $old, ARRAY_FILTER_USE_BOTH);
-    $account['devices'] = array_slice($account['devices'], -19, null, true) + [hash('sha256', $key) => time() + 400 * 86400];
-    remember(COOKIE, $key, '/weltkarte/');
-}
-
-function progress(string $id): string { return (load("/welt-$id") ?? [])['stand'] ?? ''; }
 
 function sent(string $name): string
 {
@@ -93,8 +59,6 @@ function invitation(array $all): array
     return $invite;
 }
 
-function same(string $a, string $b): bool { return mb_strtolower($a) === mb_strtolower($b); }
-
 /** Takes back the links for one account, or with null those for new accounts. */
 function dropLinks(array &$all, ?string $id): void
 {
@@ -135,7 +99,7 @@ function handle(): array
         $name = line('name', 20);
         if ($new && !preg_match('/[\p{L}\p{N}\p{S}]/u', $name)) throw new Problem('Bitte gib einen Namen ein.');
         $hash = password();
-        return changePeople(function (array &$all) use ($name, $hash) {
+        $new = changePeople(function (array &$all) use ($name, $hash) {
             $id = invitation($all)['for'];
             if ($id === null) {
                 foreach ($all['accounts'] as $a) if (same($a['name'], $name)) throw new Problem('Diesen Namen gibt es schon. Nimm bitte einen anderen.');
@@ -149,29 +113,16 @@ function handle(): array
             welcome($all['accounts'][$id]);
             return ['ich' => state($all, (string) $id)];
         });
+        visited('/weltkarte/', true, $new['ich']['id']);
+        return $new;
     }
     if ($do === 'anmelden') {
-        limited(['welt-' . visitor() => 10, 'welt-all' => 200], 900, 'Zu viele Versuche. Bitte warte 15 Minuten.');
-        $name = line('name', 100);
-        $password = is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '';
-        $found = '';
-        $accounts = people()['accounts'];
-        foreach ($accounts as $id => $a) if (same($a['name'], $name)) $found = (string) $id;
-        // Without an account the check runs all the same and takes just as long, so nobody can find out which names exist
-        $hash = ($accounts[$found] ?? reset($accounts) ?: ['hash' => ''])['hash'];
-        if (!password_verify($password, $hash) || $found === '') throw new Problem('Name oder Passwort stimmt nicht.');
-        return changePeople(function (array &$all) use ($found, $hash) {
-            // The password may have changed a moment ago
-            if (($all['accounts'][$found]['hash'] ?? '') !== $hash) throw new Problem('Name oder Passwort stimmt nicht.');
-            welcome($all['accounts'][$found]);
-            return ['ich' => state($all, $found)];
-        });
+        [$id, $all] = enterAccount(line('name', 100), is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '');
+        visited('/weltkarte/', true, $id);
+        return ['ich' => state($all, $id)];
     }
     if ($do === 'abmelden') {
-        if (me(people()) !== '') changePeople(function (array &$all) {
-            foreach ($all['accounts'] as &$a) unset($a['devices'][hash('sha256', cookie(COOKIE))]);
-        });
-        remember(COOKIE, '', '/weltkarte/');
+        leaveAccount();
         return ['ich' => null];
     }
 
@@ -205,8 +156,8 @@ function handle(): array
         $print = hash('sha256', cookie(COOKIE));
         if ($id !== '' && $all['accounts'][$id]['devices'][$print] < time() + 370 * 86400) {
             changePeople(function (array &$all) use ($id, $print) { if (isset($all['accounts'][$id]['devices'][$print])) $all['accounts'][$id]['devices'][$print] = time() + 400 * 86400; });
-            remember(COOKIE, cookie(COOKIE), '/weltkarte/');
         }
+        if ($id !== '') rememberMe(cookie(COOKIE));
         return ['ich' => $id === '' ? null : state($all, $id), 'chef' => $boss];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab
@@ -223,7 +174,7 @@ function handle(): array
     if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'][$id]['name']);
     if ($do === 'loeschen') {
         changePeople(function (array &$all) use ($id) { removeAccount($all, $id); });
-        remember(COOKIE, '', '/weltkarte/');
+        leaveAccount();
         return ['ich' => null];
     }
     throw new Problem('Das kennt diese Seite nicht.');

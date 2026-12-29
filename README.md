@@ -14,6 +14,7 @@ The source of https://aaronlab.de.
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
 | `site/write/` | https://aaronlab.de/write/, a private writing space |
 | `site/signin/` | https://aaronlab.de/signin/, the one sign-in for Aaron's private pages, with Face ID, Touch ID or a password |
+| `site/admin/` | https://aaronlab.de/admin/, who visits the website, the accounts and who may open which page, only for Aaron after signing in |
 | `site/assets/` | Look, header, menu, pictures and fonts shared by the pages |
 | `vault/` | https://vault.aaronlab.de, private documents, encrypted. A website of its own with its own folder on the server |
 | `tools/` | Scripts that prepare data |
@@ -47,7 +48,7 @@ The `schedule` lines in the two update workflows stay as a backup.
 
 ## How signing in works
 
-https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. There is one user, Aaron, and nobody can register. The vault is separate and keeps its own password.
+https://aaronlab.de/signin/ opens the coaching desk, Running and Write on a device, for 400 days. It opens the [admin panel](#how-the-admin-panel-works) too. This sign-in belongs to Aaron alone, and nobody can register. People with an [account](#how-the-world-map-page-works) sign in on the same page with their name, and only get what Aaron opened to them. The vault is separate and keeps its own password.
 
 - **Face ID and Touch ID** are passkeys: the device keeps a private key and signs a random question from the server with it. The server only stores the public half, so a copy of it opens nothing. Turn it on at `/signin/` while signed in. Apple's Passwords app shares a passkey with Aaron's other Apple devices if iCloud Keychain is on. On a device without it, sign in with the password once and turn it on there.
 - **The password** always works too. Only its fingerprint is saved. After 10 wrong tries, a connection has to wait 15 minutes.
@@ -108,7 +109,7 @@ https://aaronlab.de/weltkarte/ teaches the world map in 32 small steps, in Germa
 
 - **Learning:** in groups of up to four, each country is shown with a memory aid and then has to be found on the map. Every answer moves it up or down between seven levels (`PAUSE` in `stand.js`), which decide when it is asked again: after 1, 3, 7, 16, 35 and 90 days. From level 3 it counts as known. A test marks countries that someone already knows, so they can be skipped.
 - **Words:** `laender.js` holds all names, capitals, memory aids and accepted spellings, one line for each country. The order matters, because saved progress follows it: never reorder or remove a line. A new country has to go last in `order`.
-- **Accounts:** every person has a name, a password and their own progress, on every device where they sign in, for 400 days. `konto.php` handles this. The accounts are separate from Aaron's own sign-in and open nothing outside this page.
+- **Accounts:** every person has a name, a password and their own progress, on every device where they sign in, for 400 days. `konto.php` handles this. The accounts are separate from Aaron's own sign-in. Outside this page they open only what Aaron ticks in the [admin panel](#how-the-admin-panel-works). What other pages need of them is in `site/admin/accounts.php`.
 - **Inviting someone:** on a device that is signed in at [/signin/](#how-signing-in-works), the page shows **Konten verwalten**. It makes a link that works once, for 14 days. The person chooses a name and a password with it. The same place takes back open invitations, makes a link for a forgotten password and deletes accounts. Nobody can register without a link.
 - **Where the accounts are:** in the private folder of the coaching section on the server, encrypted, as `welt` and `welt-<id>`. Its daily backup includes them, so a deleted account stays there for up to 14 days. Never write a person's name into this repository.
 - **Two devices at once:** for each country, the one practised last counts, and on the same day a mistake counts more. `merge` in `konto.php` and `mische` in `stand.js` do the same, so change them together.
@@ -141,6 +142,28 @@ Without the private link, at most 8 messages a day from one connection and 15 in
 - **The editor** uses [PDF.js](https://mozilla.github.io/pdf.js/) to show PDFs and [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) to write on them. Both are in `site/coaching/engine/`, collected by `tools/coaching-engine/build.sh`. Unsent work is kept in the browser.
 
 To test it, run `php -S localhost:8000 -t site`. Delete `site/abitur/private/` afterwards.
+
+## How the admin panel works
+
+https://aaronlab.de/admin/ is only for Aaron, after [signing in](#how-signing-in-works). The page behind **Account** in the header links to it. It shows visits, accounts, access and crawlers.
+
+**Visits**
+
+- `.htaccess` sends requests for a page to `page.php`, which hands out the same file and then notes the visit (`visits.php`). Pages in PHP note it themselves. So programs that run no JavaScript, such as most crawlers, are seen too. Only pages count, not pictures or data, and not addresses that do not exist. Atelier Hiestand is left out, because its own privacy page does not mention such notes.
+- **Saved:** the time, the page, the kind of browser and device, the account if someone is signed in, and a code that tells the visitors of one day apart. No internet address and no cookie. It is encrypted in the private folder of the coaching section, under `visits/`, deleted after 30 days and not in the backup.
+- **Crawlers** are known by the name they give themselves, so a program can lie. One that pretends to be a browser is mostly found out, because it does not say that it is opening a page (`Sec-Fetch-Mode`); it is shown as "Unknown program". Very old browsers are too.
+- A day stops being noted at 400 KB, about 1.500 pages, and for crawlers at half of that, so a flood of requests can neither fill the server nor block the panel.
+
+**Access**
+
+- **Open pages** (`PAGES` in `accounts.php`) are open to everyone until Aaron unticks "Everyone". Then only he and the accounts he ticks can open them. Closing a page also closes its pictures and data: it puts an empty file with its name into `site/admin/closed/` on the server, and `.htaccess` then sends every request for that folder through `page.php`.
+- **Private pages** (`PRIVATE_PAGES`) are the coaching desk and Write. Other people get in only with a tick. On the desk they cannot delete questions or change settings, because whoever changes the email address could have Aaron's password sent to them. In Write they share all of Aaron's documents.
+- **Not on the list:** Running, because Strava only allows it to be shown to Aaron; the vault, which has its own password; and the world map, because invitations are accepted there.
+- **This repository is public.** Closing a page hides it on the website, but its files can still be read on GitHub.
+- **The coaching form** stays open to whoever has the private link or already asked something.
+- **A new page** needs an entry in `PAGES` and its folder in the first rule of `.htaccess`. Without them it is simply open, and visits to it are noted all the same.
+
+To test it with the rules of `.htaccess`, it needs Apache with `mod_rewrite`. PHP's own small server ignores that file: pages open as before, but closing one has no effect and visits to plain pages are not noted.
 
 ## How the writing space works
 
@@ -184,4 +207,4 @@ Put the SHA-256 of a key of your own in `SETUP_HASH` of the copy, and open `http
 
 ## Privacy
 
-This repository and its logs are public. Running data is only saved encrypted, and no numbers from Strava may appear on a public page, in an example or in a pull request. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.
+This repository and its logs are public. Running data is only saved encrypted, and no numbers from Strava may appear on a public page, in an example or in a pull request. Never add exact dates or times of runs, routes, places of runs, activity names, other people's names, heart rate, weight, or keys and passwords. Visits are only noted on the server, never here. Chess data must not contain opponents' names, links to games or exact times: each game keeps only its date, and times of day are saved as totals. On the travel page, a trip may name its country, region or town. Add a trip only after it has ended, with months instead of days, and without the names of travel companions, hotels or home addresses. Do not use photos that show other people clearly unless Aaron says they agreed.
