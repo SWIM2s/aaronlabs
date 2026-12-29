@@ -22,6 +22,42 @@ function passt(eingabe,d){
   return Object.values(DINGE).every(x=>x===d||naehe(t,x)>weit);
 }
 
+// Kurze Klänge für das Live-Duell, im Browser erzeugt. Safari erlaubt Ton erst nach einem Fingertipp
+const Ton={
+  an:(()=>{try{return localStorage.getItem('welt-ton')!=='aus'}catch{return true}})(),
+  wecke(){
+    if(!Ton.an)return;
+    try{Ton.c||=new (window.AudioContext||webkitAudioContext)();if(Ton.c.state!=='running')Ton.c.resume().catch(()=>{})}catch{}
+  },
+  // noten: [Tonhöhe in Hertz, Beginn und Länge in Sekunden]
+  spiele(noten,laut=.12,form='sine'){
+    const c=Ton.c;if(!Ton.an||c?.state!=='running')return;
+    for(const [hz,ab,lang] of noten){
+      const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+ab;
+      o.type=form;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+lang);
+      o.connect(g).connect(c.destination);o.start(t);o.stop(t+lang+.02);
+    }
+  },
+  tick:s=>Ton.spiele([[s<=3?1320:880,0,.07]],s<=3?.13:.08,'triangle'),
+  zahl:()=>Ton.spiele([[523,0,.16]]),
+  los:()=>Ton.spiele([[1047,0,.4]]),
+  gesetzt:()=>Ton.spiele([[660,0,.09],[880,.07,.14]],.09),
+  vorbei:()=>Ton.spiele([[330,0,.22],[247,.17,.4]],.14,'triangle'),
+  treffer:()=>Ton.spiele([[659,0,.16],[784,.1,.16],[1047,.2,.4]]),
+  daneben:()=>Ton.spiele([[440,0,.3]],.08),
+  sieg:()=>Ton.spiele([[523,0,.2],[659,.13,.2],[784,.26,.2],[1047,.39,.7]],.13),
+  schluss:()=>Ton.spiele([[587,0,.25],[440,.2,.5]],.1),
+  knopf(){
+    const b=lab.el('button','zu ton');b.type='button';
+    const zeig=()=>{
+      b.setAttribute('aria-label',Ton.an?'Ton ausschalten':'Ton einschalten');
+      b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="${Ton.an?'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5'}"/></svg>`;
+    };
+    b.onclick=()=>{Ton.an=!Ton.an;try{localStorage.setItem('welt-ton',Ton.an?'an':'aus')}catch{}zeig();Ton.wecke();if(Ton.an)setTimeout(Ton.gesetzt,60)};
+    zeig();return b;
+  },
+};
+
 const Raum={
   offen:false,
   bau(daten){
@@ -29,7 +65,7 @@ const Raum={
     r.n=document.getElementById('raum');
     r.zu=el('button','zu');r.zu.type='button';r.zu.setAttribute('aria-label','Schließen');
     r.zu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    r.strich=el('span');r.stand=el('span','quiet');
+    r.strich=el('span');r.stand=el('span','quiet');r.ton=Ton.knopf();
     r.frage=el('div','frage');r.frage.setAttribute('aria-live','polite');
     r.unten=el('div','unten');
     r.ort=el('div','feld');r.ort.tabIndex=0;r.ort.setAttribute('role','application');
@@ -38,7 +74,7 @@ const Raum={
     ganz.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
     [plus,minus,ganz].forEach(b=>b.type='button');
     r.ort.append(el('div','zoom',plus,minus,ganz));
-    r.n.append(el('div','kopf',r.zu,el('div','strich',r.strich),r.stand),el('div','seite',r.frage,r.unten),r.ort);
+    r.n.append(el('div','kopf',r.zu,el('div','strich',r.strich),r.stand,r.ton),el('div','seite',r.frage,r.unten),r.ort);
     // Das Feld bleibt von Frage zu Frage dasselbe, sonst schließt sich auf dem iPhone jedes Mal die Tastatur
     r.feld=el('input');Object.assign(r.feld,{type:'text',autocomplete:'off',spellcheck:false,enterKeyHint:'done'});
     r.feld.setAttribute('autocapitalize','words');r.feld.setAttribute('autocorrect','off');r.feld.setAttribute('aria-label','Name');
@@ -126,26 +162,26 @@ const Raum={
     k.ohneSchilder();
     r.male(art==='finden'?null:d.id);
     if(art!=='tippen'||!r.form.isConnected)r.unten.replaceChildren();
-    const was=d.id.startsWith('c-')?'Kontinent':d.id.startsWith('o-')?'Ozean':'Land';
+    const was=d.id.startsWith('c-')?'Kontinent':d.id.startsWith('o-')?'Ozean':istGebiet(d)?'Gebiet':'Land',neutrum=was==='Land'||was==='Gebiet';
     if(art==='zeigen'){
       // Was in dieser Runde schon gezeigt wurde, bleibt mit Namen stehen
       l.gezeigt.forEach(x=>{if(f.runde.includes(DINGE[x]))k.schild(x,DINGE[x].name,'leise')});
       k.schild(d.id,d.name);l.gezeigt.add(d.id);
-      r.frage.replaceChildren(el('h2','',d.name),...d.stadt?[el('p','quiet','Hauptstadt: '+d.stadt)]:[]);
+      r.frage.replaceChildren(el('h2','',d.name),...d.stadt||istGebiet(d)?[el('p','quiet',d.stadt?'Hauptstadt: '+d.stadt:'Gebiet')]:[]);
       r.unten.append(el('p','hilfe',d.hilfe),r.knopf('Weiter',()=>{l.erledigt++;r.weiter()}));
     }else if(art==='finden'){
-      r.frage.replaceChildren(el('p','quiet',was==='Land'?'Wo liegt':was==='Ozean'?'Welcher Punkt ist':'Wo ist'),el('h2','',d.name));
+      r.frage.replaceChildren(el('p','quiet',neutrum?'Wo liegt':was==='Ozean'?'Welcher Punkt ist':'Wo ist'),el('h2','',d.name));
       r.unten.append(el('p','quiet hinweis',was==='Ozean'?'Tippe auf den Punkt im Meer.':'Tippe auf die Karte. Mit zwei Fingern oder den Tasten + und − zoomst du.'));
       if(r.mitTasten)r.ort.focus({preventScroll:true});
     }else if(art==='waehlen'){
-      r.frage.replaceChildren(el('p','quiet','Orange auf der Karte'),el('h2','',was==='Land'?'Welches Land ist das?':`Welcher ${was} ist das?`));
+      r.frage.replaceChildren(el('p','quiet','Orange auf der Karte'),el('h2','',was==='Land'?'Welches Land ist das?':neutrum?'Was ist das?':`Welcher ${was} ist das?`));
       const [x,y]=k.ortVon(d.id),weit=o=>{const [a,b]=k.ortVon(o.id);return Math.hypot(a-x,b-y)};
-      const andere=d.region.dinge.filter(o=>o!==d&&(was==='Land'||o.id.startsWith(d.id.slice(0,2)))).sort((a,b)=>weit(a)-weit(b)).slice(0,5);
+      const andere=d.region.dinge.filter(o=>o!==d&&(neutrum||o.id.startsWith(d.id.slice(0,2)))).sort((a,b)=>weit(a)-weit(b)).slice(0,5);
       const liste=el('div','wahl');
       misch([d,...misch(andere).slice(0,3)]).forEach(o=>{const b=el('button','',o.name);b.type='button';b.d=o;b.onclick=()=>r.werte(o===d,o);liste.append(b)});
       r.unten.append(liste);if(r.mitTasten)liste.firstChild.focus();
     }else{
-      r.frage.replaceChildren(el('p','quiet','Orange auf der Karte'),el('h2','',was==='Land'?'Wie heißt dieses Land?':`Wie heißt dieser ${was}?`));
+      r.frage.replaceChildren(el('p','quiet','Orange auf der Karte'),el('h2','',neutrum?`Wie heißt dieses ${was}?`:`Wie heißt dieser ${was}?`));
       r.feld.value='';r.pruefen.textContent='Prüfen';r.nichts.hidden=false;r.rat.textContent='';
       if(!r.form.isConnected)r.unten.append(r.rat,r.form,r.nichts);
       r.feld.focus({preventScroll:true});
@@ -241,7 +277,7 @@ const Raum={
     }else{
       const n=naechstes();
       r.frage.replaceChildren(el('h2','',l.art==='wiederholen'?'Alles wiederholt':l.dinge.length===1?'Das hast du gelernt':`${zahl(l.dinge.length)} gelernt`),
-        el('p','quiet',l.art==='wiederholen'?(fehler.length?`${fehler.length===1?'Ein Land kommt':`${zahl(fehler.length)} kommen`} morgen noch einmal.`:'Ohne Fehler. Die nächste Pause wird länger.'):'Morgen fragt dich die Karte danach. So bleibt es im Kopf.'));
+        el('p','quiet',l.art==='wiederholen'?(fehler.length?`${fehler.length===1?'Ein Eintrag kommt':`${zahl(fehler.length)} kommen`} morgen noch einmal.`:'Ohne Fehler. Die nächste Pause wird länger.'):'Morgen fragt dich die Karte danach. So bleibt es im Kopf.'));
       if(n)knoepfe.append(r.knopf(n.text,n.tun),r.knopf('Fertig',zurueck,'soft'));else knoepfe.append(r.knopf('Fertig',zurueck));
     }
     r.unten.append(knoepfe);
@@ -266,7 +302,7 @@ const Raum={
     if(e.key==='Enter'&&document.activeElement===r.ort&&r.zeiger){e.preventDefault();r.werte(r.zeiger===f.d.id,DINGE[r.zeiger]);return}
     if(!richtung)return;
     e.preventDefault();r.ort.focus({preventScroll:true});
-    const k=r.karte,art=f.d.id[1]==='-'?f.d.id[0]+'-':'',kreis=(art?f.d.region.dinge.filter(d=>d.id.startsWith(art)):r.lauf.dinge.filter(d=>d.region===f.d.region));
+    const k=r.karte,art=/^[co]-/.exec(f.d.id)?.[0]||'',kreis=(art?f.d.region.dinge.filter(d=>d.id.startsWith(art)):r.lauf.dinge.filter(d=>d.region===f.d.region));
     const ort=d=>k.aufSchirm(...k.ortVon(d.id)),[x,y]=r.zeiger?ort(DINGE[r.zeiger]):[k.b/2,k.h/2];
     let bestes=null,wert=1e9;
     for(const d of kreis){
@@ -280,6 +316,7 @@ const Raum={
   },
 };
 addEventListener('pointerdown',()=>{Raum.mitTasten=false},true);
+for(const art of ['click','keydown'])addEventListener(art,()=>{if(Raum.lauf?.live||art==='click')Ton.wecke()},true);
 
 // ---- Die vier Arten zu üben ----
 
@@ -316,7 +353,7 @@ const AUFGABEN=10;
 function duelliere(gebiet,saat,gegner){
   let a=saat;
   const zufall=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
-  const alle=gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===gebiet).dinge,dinge=misch(alle,zufall).slice(0,AUFGABEN);
+  const alle=gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===gebiet).dinge.filter(istLand),dinge=misch(alle,zufall).slice(0,AUFGABEN);
   Raum.oeffne({art:'duell',zaehlt:true,dinge,fragen:dinge.map(d=>({d,art:'finden'})),fertig:(punkte,zeit)=>duellEnde({gebiet,saat,gegner,punkte,zeit})});
 }
 const gebietName=id=>id==='welt'?'der ganzen Welt':REGIONEN.find(r=>r.id===id).name;

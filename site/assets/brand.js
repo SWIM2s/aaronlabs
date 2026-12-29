@@ -22,7 +22,7 @@ const lab={
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',
       draw:'<path class="tint" d="M4 85c5-19 18-28 32-23 9 3 15 2 23-2 15-7 29 3 33 25z"/><path d="M54 68C39 52 33 43 33 32a21 21 0 0 1 42 0c0 11-6 20-21 36z"/><circle cx="54" cy="32" r="7"/>'},
     // In German. No row on the home page until Aaron says so
-    {name:'World map',path:'weltkarte',short:'Learn every country',text:'A page in German for learning all 197 countries by heart, region by region, with a map, a quiz and a duel for two.',button:'Learn the map',menuOnly:true,
+    {name:'World map',path:'weltkarte',short:'Learn every country',text:'A page in German for learning all 196 countries by heart, region by region, with a map, a quiz and a duel for two.',button:'Learn the map',menuOnly:true,
       draw:'<path class="tint" d="M26 27c8-7 19-6 22 1s-5 9-3 15-3 13-9 11-13-15-10-27z"/><circle cx="48" cy="43" r="33"/><ellipse cx="48" cy="43" rx="14" ry="33"/><path d="M15 43h66M48 76v11M32 87h32"/>'},
     {name:'Research',path:'research',short:'My master’s thesis',text:'My master’s thesis on one page: what firms do with their research when several crises hit at once.',button:'See my research',
       draw:'<path class="tint" d="M48 27c10-8 24-10 37-8v53c-13-2-27 0-37 8z"/><path d="M48 27c-10-8-24-10-37-8v53c13-2 27 0 37 8 10-8 24-10 37-8V19c-13-2-27 0-37 8zM48 27v53M21 33c6 0 12 1 17 4M21 46c6 0 12 1 17 4"/>'},

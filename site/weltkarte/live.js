@@ -76,6 +76,7 @@ const Live={
     Live.neues(d,start);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();
   },
   zu(){
+    Raum.n.classList.remove('knapp');
     clearInterval(Live.takt);clearTimeout(Live.naechste);
     const id=Live.id;Live.raum=null;Raum.karte.stecke([]);
     Live.raus(id);
@@ -141,7 +142,9 @@ const Live={
     if(d.jetzt<Live.raum?.jetzt)return;
     Live.raum=d;
     const bild=[d.phase,d.runde,d.laender.join()].join();
-    if(bild!==Live.bild){Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]()}
+    if(bild!==Live.bild){
+      // Klänge nur bei einem Wechsel, nicht beim Zurückkommen in ein laufendes Duell
+      Live.wechsel=!!Live.bild;Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]()}
     Live.leute();Live.uhr();
     // Ein Punkt, der unterwegs verloren ging, geht noch einmal los
     if(d.phase==='frage'&&Live.gesendet===d.runde&&!Live.tipps(d.runde)[Stand.konto.id])Live.schicke();
@@ -156,10 +159,12 @@ const Live={
   uhr(){
     const d=Live.raum,r=Raum;if(!d)return;
     const rest=Math.max(0,d.bis-Live.jetzt()),s=Math.ceil(rest/1000),zaehler=String(grenze(s,1,3));
-    if(d.phase==='countdown'){const z=r.frage.querySelector('.zahl');if(z&&z.textContent!==zaehler)z.textContent=zaehler}
+    if(d.phase==='countdown'){const z=r.frage.querySelector('.zahl');if(z&&z.textContent!==zaehler){z.textContent=zaehler;if(rest)Ton.zahl()}}
     r.stand.textContent=d.phase==='frage'?`${s} s`:d.phase==='antwort'?`${d.runde+1} von ${d.laender.length}`:'';
-    r.stand.classList.toggle('knapp',d.phase==='frage'&&s<=5);
-    r.strich.style.transform=`scaleX(${d.phase==='frage'?grenze(rest/30000,0,1):d.phase==='lobby'?0:1})`;
+    // Die letzten zehn Sekunden: rot, und es tickt, solange der eigene Punkt fehlt
+    r.n.classList.toggle('knapp',d.phase==='frage'&&s<=10);
+    if(d.phase==='frage'&&s<=10&&Live.gesendet!==d.runde&&Live.schlag!==s+Live.bild){Live.schlag=s+Live.bild;if(s)Ton.tick(s);else if(!Live.punkt)Ton.vorbei()}
+    r.strich.style.transform=`scaleX(${d.phase==='frage'?grenze(rest/60000,0,1):d.phase==='lobby'?0:1})`;
     // Beim Ende der Zeit zählt der Punkt, der gerade da ist
     if(d.phase==='frage'&&!rest&&Live.punkt)Live.setzen();
     // Der Wechsel zur nächsten Runde soll nicht auf die nächste volle Sekunde warten
@@ -179,7 +184,7 @@ const Live={
     const r=Raum;
     r.karte.stecke([]);r.karte.ohneSchilder();r.karte.male(()=>'');Live.rahmen();
     r.frage.replaceChildren(el('p','quiet','Gleich geht es los'),el('h2','zahl',''));
-    r.unten.replaceChildren(el('p','hilfe','Tippe auf die Karte, um deinen Punkt zu setzen. Du kannst ihn verschieben, bis du fertig bist. Hat jemand gesetzt, bleiben den anderen höchstens 15 Sekunden.'));
+    r.unten.replaceChildren(el('p','hilfe','Tippe auf die Karte, um deinen Punkt zu setzen. Du kannst ihn verschieben, bis du fertig bist. Hat jemand gesetzt, bleiben den anderen höchstens 30 Sekunden.'));
     Live.liste=Live.wahl=null;
   },
   rahmen(){const g=Live.raum.gebiet,r=Raum;r.karte.zeige(r.ausschnitt=g==='welt'?WELT:rahmenVon(REGIONEN.find(x=>x.id===g).dinge,r.daten))},
@@ -189,6 +194,7 @@ const Live={
     k.stecke([]);k.ohneSchilder();k.male((id,n)=>(n.mini?'mini':'')+(n.teil!==undefined?' fremd':''));Live.rahmen();
     Live.punkt=schon?[schon.x,schon.y]:null;Live.gesendet=schon?d.runde:-1;
     if(schon)k.stecke([{x:schon.x,y:schon.y,art:'ich'}]);
+    if(Live.wechsel)Ton.los();
     r.frage.replaceChildren(el('p','quiet','Wo liegt'),el('h2','',Live.land().name));
     Live.liste=Live.wahl=null;Live.info=el('p','hilfe');Live.andere=el('p','quiet klein');Live.andere.setAttribute('role','status');Live.knopf=knopf('Punkt setzen',Live.setzen);
     r.unten.replaceChildren(Live.info,Live.knopf,Live.andere);Live.setzeKnopf();
@@ -208,7 +214,7 @@ const Live={
   setzen(){
     const d=Live.raum,runde=d.runde;
     if(d.phase!=='frage'||Live.gesendet===runde||!Live.punkt)return;
-    Live.gesendet=runde;Live.setzeKnopf();
+    Live.gesendet=runde;Live.setzeKnopf();if(Live.raum.bis>Live.jetzt())Ton.gesetzt();else Ton.vorbei();
     Live.schicke();
   },
   schicke(){
@@ -222,7 +228,7 @@ const Live={
   },
   antwort(){
     const r=Raum,d=Live.raum,k=r.karte,land=Live.land(),tipps=Live.tipps(d.runde),ich=tipps[Stand.konto.id];
-    Live.punkt=null;
+    Live.punkt=null;if(Live.wechsel&&ich)Ton[ich.km?'daneben':'treffer']();
     k.ohneSchilder();k.male((id,n)=>(id===land.id?'richtig':n.mini?'mini':'')+(n.teil!==undefined?' fremd':''));
     const nadeln=d.wer.filter(p=>tipps[p.id]).map(p=>{const t=tipps[p.id];return {...t,p,art:p.id===Stand.konto.id?'ich':'andere',ziel:t.km?Erde.weit(land.id,t.x,t.y).ziel:null}});
     k.stecke(nadeln);
@@ -237,7 +243,7 @@ const Live={
   },
   schluss(){
     const r=Raum,d=Live.raum,k=r.karte,ich=Live.ich(),beste=Math.max(...d.wer.map(p=>p.punkte)),vorn=d.wer.filter(p=>p.punkte===beste);
-    k.stecke([]);k.ohneSchilder();
+    k.stecke([]);k.ohneSchilder();if(Live.wechsel)Ton[vorn.includes(ich)?'sieg':'schluss']();
     const gut=new Set(d.laender.filter((id,i)=>{const t=Live.tipps(i),m=t[ich.id]?.punkte||0;return m&&Object.values(t).every(x=>x.punkte<=m)}));
     k.male((id,n)=>(d.laender.includes(id)?gut.has(id)?'sitzt':'ziel':n.mini?'mini':'')+(n.teil!==undefined?' fremd':''));
     k.zeige(d.gebiet==='welt'?WELT:rahmenVon(d.laender.map(i=>DINGE[i]),r.daten));
@@ -248,7 +254,7 @@ const Live={
   },
 
   bereit(){
-    const alle=Live.raum.gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===Live.raum.gebiet).dinge;
+    const alle=Live.raum.gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===Live.raum.gebiet).dinge.filter(istLand);
     Live.frage({do:'live-bereit',laender:misch(alle).slice(0,AUFGABEN).map(d=>d.id)}).catch(()=>{});
   },
   // Wer dabei ist, mit Punkten oder in der Lobby mit "bereit"
@@ -264,7 +270,8 @@ const Live={
     const reihe=d.phase==='lobby'?d.wer:[...d.wer].sort((a,b)=>b.punkte-a.punkte),dazu=i=>Live.tipps(d.runde)[i]?.punkte||0;
     Live.liste.replaceChildren(...reihe.filter(p=>d.phase!=='lobby'||p.da||p===ich).map(p=>el('li',p===ich?'ich':'',
       el('span','name',p===ich?'Du':p.name),
-      el('span','quiet',warten?p.bereit?'bereit':!p.da?'nicht da':d.phase==='lobby'?'noch nicht bereit':p.siege?mehr(p.siege,'1 Sieg vorher','Siege vorher'):'':`+${num(dazu(p.id))}`),
+      p.da&&warten&&(p.bereit||d.phase==='lobby')?el('span','lage '+(p.bereit?'gut':'schlecht'),p.bereit?'Bereit':'Nicht bereit'):
+      el('span','quiet',warten?!p.da?'nicht da':p.siege?mehr(p.siege,'1 Sieg vorher','Siege vorher'):'':`+${num(dazu(p.id))}`),
       d.phase==='lobby'?'':el('span','fig',num(p.punkte)))));
     if(!Live.wahl)return;
     const da=d.wer.filter(p=>p.da&&p!==ich),fokus=erst||Live.wahl.contains(document.activeElement);
