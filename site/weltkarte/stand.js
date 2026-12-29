@@ -6,7 +6,7 @@ const PAUSE=[0,1,3,7,16,35,90],SITZT=3,ERSTER_TAG=20800;
 const heute=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)-ERSTER_TAG;
 
 const Stand={
-  leute:[],jetzt:'',region:'',konto:null,chef:false,
+  leute:[],jetzt:'',region:'',konto:null,
   // Die Region, in der zuletzt gelernt wurde. Dort geht es weiter
   hier(id){Stand.region=id;try{localStorage.setItem('welt-region',id)}catch{}},
   get ich(){return Stand.konto||Stand.leute.find(p=>p.id===Stand.jetzt)||Stand.leute[0]},
@@ -89,10 +89,9 @@ const Stand={
     const vorher=Stand.konto;
     let d;
     try{d=await Stand.frage()}catch{return}   // ohne Netz oder ohne PHP geht es mit der Kopie weiter
-    Stand.chef=!!d.chef;
     if(Stand.konto?.id!==vorher?.id)return;
-    if(!d.ich){Stand.abgelaufen=!!vorher;return}
-    Stand.nimm(d.ich);
+    if(!d.ich){Stand.abgelaufen=!!vorher;lab.person('');return}
+    lab.person(d.ich.name);Stand.nimm(d.ich);
   },
   nimm(ich){
     const neu=Stand.aus(ich),alt=Stand.konto;

@@ -24,17 +24,11 @@ const mitPerson=tun=>()=>{Stand.ich||Stand.neu('');tun()};
 
 function zeichne(){
   const n=naechstes(),s=naechsterSchritt(),f=faellige().length,knoepfe=[];
-  if(!Stand.ich)knoepfe.push(knopf('Loslegen',mitPerson(()=>naechstes().tun())),knopf('Anmelden',anmelden,'button soft'));
+  if(!Stand.ich)knoepfe.push(knopf('Loslegen',mitPerson(()=>naechstes().tun())));
   else if(n){knoepfe.push(knopf(n.text,n.tun));if(f&&s)knoepfe.push(knopf(s.text,s.tun,'button soft'))}
   $('los').replaceChildren(...knoepfe);
   if(Stand.ich)$('satz').textContent=f?`Heute ${f===1?'ist ein Eintrag':`sind ${num(f)} Einträge`} dran. Kurz wiederholen, dann bleibt es im Kopf.`:
     s?'Für heute ist alles wiederholt. Zeit für etwas Neues.':'Du hast alles gelernt. Komm wieder, wenn die nächste Wiederholung dran ist.';
-  const k=Stand.konto,chef=Stand.chef?[knopf('Konten verwalten',verwalten,'text')]:[];
-  $('wer').hidden=!Stand.ich&&!Stand.chef;
-  $('wer').replaceChildren(...k&&Stand.abgelaufen?[`${k.name}, du bist hier nicht mehr angemeldet. `,knopf('Wieder anmelden',anmelden,'text')]
-    :k?[`Angemeldet als ${k.name}. `,knopf('Konto',konto,'text')]
-    :Stand.ich?['Ohne Konto bleibt dein Fortschritt nur auf diesem Gerät. ',knopf('Anmelden',anmelden,'text')]:[],...chef);
-  $('stand').textContent=k&&!Stand.abgelaufen?'Konto':'Anmelden';
 
   const stufen=LAENDER.map(d=>Stand.stufe(d.id)),sitzt=stufen.filter(s=>s>=SITZT).length,uebt=stufen.filter(s=>s&&s<SITZT).length;
   $('n-sitzt').textContent=num(sitzt);$('n-uebt').textContent=num(uebt);$('n-neu').textContent=num(LAENDER.length-sitzt-uebt);
@@ -94,85 +88,35 @@ $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').c
 const meldung=()=>{const p=el('p','quiet klein');p.setAttribute('role','status');return p};
 const fehlertext=e=>e.fuerDich?e.message:'Das hat gerade nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.';
 
-// Name und Passwort. festerName: nur ein neues Passwort für ein Konto, das es schon gibt
-function kontoForm(neu,text,senden,festerName){
-  const name=el('input'),pass=el('input'),info=meldung(),b=el('button','button',text);
-  Object.assign(name,{name:'username',autocomplete:'username',maxLength:neu?20:100,required:true,spellcheck:false,value:festerName||'',readOnly:neu&&!!festerName});
-  name.setAttribute('autocapitalize','words');
-  Object.assign(pass,{type:'password',name:'password',autocomplete:neu?'new-password':'current-password',required:true});if(neu)pass.minLength=8;
-  const feld=(t,n)=>el('label','feldzeile',el('span','',t),n);
-  const f=el('form','konto',feld('Name',name),feld(neu?'Passwort, mindestens 8 Zeichen':'Passwort',pass),b,info);
-  f.onsubmit=async e=>{
-    e.preventDefault();if(b.disabled)return;
-    b.disabled=true;info.textContent='';
-    try{await senden(name.value,pass.value)}catch(e){info.textContent=fehlertext(e)}finally{b.disabled=false}
-  };
-  requestAnimationFrame(()=>(festerName?pass:name).focus());
-  return f;
-}
-// Nach dem Anmelden oder Anlegen
-function angemeldet(ich){
-  Stand.nimm(ich);
-  offeneRegion=undefined;zeichne();
-  const alt=Stand.leute.filter(p=>Object.keys(p.stand).length);
-  const fertig=()=>{$('dialog').close();$('los').querySelector('button')?.focus();Live.schau();if(Live.spaeter)Live.versuche(()=>Live.rein(Live.spaeter)).then(()=>{Live.spaeter=''})};
-  if(!alt.length)return fertig();
-  // Was auf diesem Gerät ohne Konto gelernt wurde
-  const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;zeichne();fertig()};
-  dialog(`Hallo ${ich.name}`,el('p','quiet','Auf diesem Gerät wurde schon ohne Konto gelernt. Warst du das? Dann kommt es in dein Konto.'),
-    el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',fertig,'button soft')));
-}
+// Anmelden, Konto anlegen und das Profil gibt es nur unter /signin/. Der Weg dorthin steht oben auf jeder Seite, hier nur, wenn es ohne Konto nicht weitergeht
 function anmelden(satz){
-  // Ein abgelaufenes oder gelöschtes Konto lässt sich hier ganz vom Gerät nehmen
-  const raus=()=>{Stand.ohneKonto();offeneRegion=undefined;$('dialog').close();zeichne()},text='Von diesem Gerät entfernen';
-  const weg=!Stand.abgelaufen?[]:[el('div','geraet',Stand.offen?zweimal(text,'Wirklich? Die letzten Antworten sind noch nicht gesichert',raus):knopf(text,raus,'text'))];
-  dialog('Anmelden',...typeof satz==='string'?[el('p','quiet',satz)]:[],kontoForm(false,'Anmelden',async(name,passwort)=>angemeldet((await Stand.frage({do:'anmelden',name,passwort})).ich),Stand.abgelaufen?Stand.konto?.name:''),
-    el('p','quiet klein','Passwort vergessen oder noch kein Konto? Aaron schickt dir einen Link.'),...weg);
+  const weg=(text,ziel,art)=>{const a=el('a',art,text);a.href=ziel;return a};
+  dialog('Anmelden',el('p','quiet',typeof satz==='string'?satz:'Du bist nicht mehr angemeldet.'),
+    el('div','buttons',weg('Anmelden','/signin/?to=/weltkarte/','button'),weg('Konto anlegen','/signin/?up&to=/weltkarte/','button soft')));
 }
-async function einladung(key){
-  let fuer;
-  try{fuer=(await Stand.frage({do:'einladung',key})).name}catch(e){return dialog('Einladung',el('p','quiet',fehlertext(e)))}
-  dialog(fuer?`Neues Passwort für ${fuer}`:'Dein Konto',el('p','quiet',fuer?'Danach meldest du dich auf deinen anderen Geräten neu an.':'Damit ist dein Fortschritt auf jedem Gerät da, auf dem du dich anmeldest.'),
-    kontoForm(true,fuer?'Passwort speichern':'Konto anlegen',async(name,passwort)=>angemeldet((await Stand.frage({do:'anlegen',key,name,passwort})).ich),fuer));
+// Nach dem Anmelden: Wurde auf diesem Gerät schon ohne Konto gelernt? Die Frage kommt für jedes Konto einmal
+function uebernehmen(){
+  const k=Stand.konto,alt=Stand.leute.filter(p=>Object.keys(p.stand).length),merk='welt-gefragt';
+  let schon='';try{schon=localStorage.getItem(merk)}catch{}
+  if(!k||Stand.abgelaufen||!alt.length||schon===k.id||$('dialog').open)return false;
+  const fertig=()=>{try{localStorage.setItem(merk,k.id)}catch{}$('dialog').close();wartet()};
+  const nimm=p=>{Stand.mische(Stand.konto,p);Stand.sichere();Stand.leute=Stand.leute.filter(x=>x!==p);Stand.gast();offeneRegion=undefined;zeichne();fertig()};
+  dialog(`Hallo ${k.name}`,el('p','quiet','Auf diesem Gerät wurde schon ohne Konto gelernt. Warst du das? Dann kommt es in dein Konto.'),
+    el('div','buttons',...alt.map(p=>{const n=Object.keys(p.stand).length;return knopf(alt.length>1?`${p.name||'Ohne Namen'}, ${mehr(n,'1 Eintrag','Einträge')}`:'Ja, übernehmen',()=>nimm(p),'button')}),knopf('Nein',fertig,'button soft')));
+  return true;
 }
-// Ein Knopf, der erst beim zweiten Druck etwas löscht
-function zweimal(text,frage,tun){const b=knopf(text,()=>{if(b.dataset.sicher)return tun();b.dataset.sicher=1;b.textContent=frage},'text');return b}
-
-function konto(){
-  const k=Stand.konto,info=meldung(),tun=f=>async()=>{try{await f()}catch(e){info.textContent=fehlertext(e)}};
-  if(!k||Stand.abgelaufen)return anmelden();
-  const raus=()=>{Stand.ohneKonto();offeneRegion=undefined;$('dialog').close();zeichne()};
-  dialog(k.name,el('p','quiet','Dein Fortschritt ist auf jedem Gerät da, auf dem du dich anmeldest.'),
-    el('div','buttons',knopf('Abmelden',tun(async()=>{
-      // Erst alles sichern, denn danach verschwindet die Kopie auf diesem Gerät
-      Stand.kopie();
-      if(Stand.offen){const d=await Stand.frage({do:'sichern',id:k.id,stand:Stand.form(k)});if(d)Stand.offen=false}
-      await Stand.frage({do:'abmelden'});raus();
-    }),'button soft')),
-    el('div','geraet',info,zweimal('Konto löschen','Wirklich mit dem ganzen Fortschritt löschen?',tun(async()=>{await Stand.frage({do:'loeschen',id:k.id});raus()}))));
-}
-
-// Nur für Aaron, auf Geräten, die unter /signin/ angemeldet sind
-async function verwalten(){
-  const info=meldung(),liste=el('ul','leute'),offene=el('p','quiet klein');
-  const einladen=async(id='')=>`${location.origin+location.pathname}#einladung=${(await Stand.frage({do:'einladen',id})).key}`;
-  const mit=f=>async()=>{info.textContent='';try{await f()}catch(e){info.textContent=fehlertext(e)}};
-  // Der Link steht erst da, bevor er geteilt wird: Safari teilt nur direkt nach einem Fingertipp
-  const zeigen=(link,text)=>{info.replaceChildren(el('span','',link),el('br'),knopf('Link teilen',()=>teile(text,link,info),'button line'));info.scrollIntoView({block:'nearest'})};
-  const male=({konten,offen})=>{liste.replaceChildren(...konten.map(k=>el('li','',el('div','person',el('span','fig',k.name)),el('div','wege',
-    knopf('Neues Passwort',mit(async()=>zeigen(await einladen(k.id),'Damit wählst du ein neues Passwort für die Weltkarte:')),'text'),
-    zweimal('Löschen','Wirklich löschen?',mit(async()=>male(await Stand.frage({do:'entfernen',id:k.id}))))))));
-    offene.replaceChildren(...offen?[`${mehr(offen,'1 Einladung ist','Einladungen sind')} noch offen. `,zweimal('Zurückziehen','Wirklich zurückziehen?',mit(async()=>male(await Stand.frage({do:'zurueckziehen'}))))]:[])};
-  dialog('Konten',liste,el('p','quiet','Jede Person bekommt einen eigenen Link und wählt damit Namen und Passwort. Er gilt einmal und 14 Tage lang.'),
-    el('div','buttons',knopf('Person einladen',mit(async()=>{zeigen(await einladen(),'Damit legst du dein Konto für die Weltkarte an:');male(await Stand.frage({do:'liste'}))})),
-      ...Stand.konto?[]:[knopf('Mein eigenes Konto',mit(async()=>einladung((await Stand.frage({do:'einladen'})).key)),'button soft')]),info,offene);
-  mit(async()=>male(await Stand.frage({do:'liste'})))();
+// Ein Live-Duell aus einem Link, für das erst ein Konto nötig war
+const RAUM='welt-raum';
+function wartet(){
+  let raum='';try{raum=sessionStorage.getItem(RAUM)||'';if(Stand.konto&&!Stand.abgelaufen)sessionStorage.removeItem(RAUM)}catch{}
+  if(raum&&Stand.konto&&!Stand.abgelaufen)Live.versuche(()=>Live.rein(raum));
 }
 
 // Live spielen geht nur mit Konto, damit alle einen Namen haben. raum: das Duell aus einem Link, für nach dem Anmelden
 function mitKonto(tun,raum=''){
   if(Stand.konto&&!Stand.abgelaufen)return Live.versuche(tun);
-  Live.spaeter=raum;anmelden(raum?'Du bist zu einem Live-Duell eingeladen. Melde dich an, dann geht es los.':'Für ein Live-Duell brauchen alle ein Konto.');
+  try{raum?sessionStorage.setItem(RAUM,raum):sessionStorage.removeItem(RAUM)}catch{}
+  anmelden(raum?'Du bist zu einem Live-Duell eingeladen. Melde dich an, dann geht es los.':'Für ein Live-Duell brauchen alle ein Konto.');
 }
 
 // ---- Links: ein Duell, ein Live-Duell oder eine Einladung ----
@@ -191,7 +135,7 @@ function link(){
     $('ruf-an').onclick=mitPerson(()=>{zurueck();duelliere(gebiet,+saat,{name:wer,punkte:+punkte,zeit:+zeit})});
   }else if(was==='live'){
     weg();if(/^[0-9a-f]{8}r$/.test(wert))erste.then(()=>mitKonto(()=>Live.rein(wert),wert));   // erst dann ist sicher, wer angemeldet ist
-  }else if(was==='einladung'){weg();if(/^[0-9a-f]{48}$/.test(wert))einladung(wert)}
+  }else if(was==='einladung'&&/^[0-9a-f]{48}$/.test(wert))location.replace('/signin/?de#invite='+wert);   // Links von früher
 }
 
 // ---- Start ----
@@ -200,7 +144,6 @@ Stand.lade();
 $('gebiete').append(...[['welt','Ganze Welt'],...REGIONEN.slice(1).map(r=>[r.id,r.name])].map(([id,name])=>{
   const r=el('input'),l=el('label','',r,el('span','',name));Object.assign(r,{type:'radio',name:'gebiet',value:id,checked:id==='welt'});r.onchange=()=>{gebiet=id};return l;
 }));
-$('stand').onclick=konto;
 zeichne();
 const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
 const erste=auffrischen();
@@ -209,7 +152,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!Raum.off
 setInterval(()=>{if(!document.hidden&&!Raum.offen&&Stand.konto)Live.schau()},15000);
 lab.data('karte.json?v=2').then(d=>{
   daten=d;karte=new Karte($('karte'),d,{tipp:ansehen});karte.zeige(WELT,false);
-  Raum.bau(d);zeichne();link();addEventListener('hashchange',link);
+  Raum.bau(d);zeichne();link();erste.then(()=>uebernehmen()||wartet());addEventListener('hashchange',link);
   $('live').onclick=()=>mitKonto(()=>Live.neu(gebiet));
   $('duell').onclick=mitPerson(()=>duelliere(gebiet,neueSaat()));
   document.querySelectorAll('[data-test]').forEach(b=>{b.onclick=mitPerson(()=>teste(LAENDER,b.dataset.test))});

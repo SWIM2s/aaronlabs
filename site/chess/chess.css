@@ -1,5 +1,6 @@
 /* Only what the chess page needs on top of the shared styles. Clay is the colour of the chess project. */
 .hero{display:grid;grid-template-columns:1.5fr 1fr;align-items:end;gap:32px clamp(40px,8vw,130px);padding-block:clamp(56px,7.5vw,112px) clamp(44px,4.6vw,68px)}
+.title{display:grid;justify-items:start;gap:26px}
 .hero .quiet{font-size:clamp(1.18rem,1.55vw,1.42rem);line-height:1.5}
 .band{margin-top:clamp(80px,9vw,136px)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(40px,8vw,130px);padding-block:clamp(84px,11vw,176px)}

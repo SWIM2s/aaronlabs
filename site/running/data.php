@@ -1,11 +1,12 @@
 <?php
-// The running data, only for Aaron. It uses the private folder of the coaching desk on the server.
-//   GET         the data, on a device that is signed in at /signin/; otherwise 401
+// The running data, for Aaron and everyone with an account (Aaron decided this on 29 December 2026). It uses the private folder of the coaching desk on the server.
+//   GET         the data, on a device that is signed in at /signin/, also with an account; otherwise 401
 //   GET ?key    the public key that .github/workflows/update-running.yml locks the data with
 // data.enc is public, but only this server has the key that opens it.
 declare(strict_types=1);
 const LANGUAGE = 'en';
 require __DIR__ . '/../coaching/lib.php';
+require __DIR__ . '/../admin/accounts.php';
 
 const KEY = '/running-key';
 
@@ -51,7 +52,7 @@ run(function () {
         return;
     }
     $config = config();
-    $in = isCoach($config) || hash_equals(runningKey($config), cookie('lab-running'));
+    $in = isCoach($config) || hash_equals(runningKey($config), cookie('lab-running')) || me(people()) !== '';
     if (!isset($config['password']) || !$in) { answer(401, '{}'); return; }
     $data = runningData();
     if (isCoach($config)) signIn($config);   // another 400 days

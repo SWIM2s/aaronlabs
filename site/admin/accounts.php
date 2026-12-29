@@ -11,7 +11,7 @@ const COOKIE = 'welt-konto';
 
 // Pages that are open to everyone until Aaron closes them. The name is the folder. Add a new one to .htaccess too
 const PAGES = ['chess' => 'Chess', 'travels' => 'Travels', 'research' => 'Research', 'coaching' => 'Coaching form', 'hiestand' => 'Atelier Hiestand', 'brand' => 'Brand guideline'];
-// Pages that are private until Aaron opens them to someone. Running is missing on purpose: Strava only allows it to be shown to Aaron
+// Pages that are private until Aaron opens them to someone. Running is missing on purpose: it is open to every account
 const PRIVATE_PAGES = ['desk' => 'Coaching desk', 'write' => 'Write'];
 
 // ---------- Closed pages ----------
@@ -114,6 +114,113 @@ function enterAccount(string $name, string $password): array
         welcome($all['accounts'][$found]);
         return [$found, $all];
     });
+}
+
+/** A password for an account. Returns what is saved of it. */
+function newPassword(string $password, string $name = ''): string
+{
+    if (mb_strlen($password) < 8) throw new Problem(tr('Das Passwort braucht mindestens 8 Zeichen.', 'The password needs at least 8 characters.'));
+    if (strlen($password) > 72) throw new Problem(tr('Das Passwort ist zu lang.', 'The password is too long.'));
+    // The first ones that programs try
+    if (preg_match('/^(.)\1*$|^(12345678\d*|87654321|passwor[dt]\d*|qwert[zy]ui?o?p?\d*|iloveyou|abcdefgh|hallo123|11223344)$/iD', $password) || ($name !== '' && same($password, $name))) throw new Problem(tr('Dieses Passwort ist zu leicht zu erraten.', 'This password is too easy to guess.'));
+    return password_hash($password, PASSWORD_DEFAULT);
+}
+
+/** Eight characters, as stand.js expects. The letter keeps PHP from turning it into a number. */
+function newId(): string { return 'a' . substr(bin2hex(random_bytes(4)), 1); }
+
+const MOST_ACCOUNTS = 300;   // so that programs cannot fill the server
+
+/** Makes an account for someone without an invitation and signs this device in. It opens no private page until Aaron ticks one. */
+function signUp(string $name, string $password): array
+{
+    // Forms filled in by programs: people do not see this field
+    if (typed('website') !== '') throw new Problem(tr('Das hat nicht geklappt.', 'That did not work.'));
+    limited(['up-try-' . visitor() => 30], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
+    if (!preg_match('/^[A-Za-z0-9ÄÖÜäöüß][A-Za-z0-9ÄÖÜäöüß._-]{2,19}$/uD', $name)) throw new Problem(tr('Der Name braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Punkt, Binde- oder Unterstrich.', 'The username needs 3 to 20 characters: letters, digits, dots, hyphens or underscores.'));
+    // Nobody should pass for Aaron or the website
+    if (preg_match('/^(a+ron|admin|support|system|root|coach|visitor|you)/i', str_replace(['.', '-', '_', '4', '0'], ['', '', '', 'a', 'o'], $name))) throw new Problem(tr('Dieser Name ist nicht möglich. Nimm bitte einen anderen.', 'This username is not possible. Please choose another one.'));
+    $hash = newPassword($password, $name);
+    $free = function (array $all) use ($name) {
+        foreach ($all['accounts'] as $a) if (same($a['name'], $name)) throw new Problem(tr('Diesen Namen gibt es schon. Nimm bitte einen anderen.', 'This username is taken. Please choose another one.'));
+        if (count($all['accounts']) >= MOST_ACCOUNTS) throw new Problem(tr('Gerade sind keine neuen Konten möglich.', 'New accounts are not possible at the moment.'));
+    };
+    $free(people());
+    limited(['up-' . visitor() => 5, 'up-all' => 40], 86400, tr('Heute sind schon viele neue Konten entstanden. Bitte versuch es morgen wieder.', 'Many new accounts were made today. Please try again tomorrow.'));
+    return changePeople(function (array &$all) use ($name, $hash, $free) {
+        $free($all);
+        $id = newId();
+        // "self": signed up without an invitation
+        $all['accounts'][$id] = ['name' => $name, 'made' => time(), 'hash' => $hash, 'devices' => [], 'self' => true];
+        welcome($all['accounts'][$id]);
+        return [$id, $all];
+    });
+}
+
+/** Is this the password of the account? */
+function checkOwn(string $id, string $password): void
+{
+    limited(['own-' . $id => 10], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
+    if (!password_verify($password, people()['accounts'][$id]['hash'] ?? '')) throw new Problem(tr('Das Passwort stimmt nicht.', 'This password is not right.'));
+}
+
+/** An invitation that still works: null for a new account, or the id of an account that gets a new password. */
+function invitation(array $all): array
+{
+    $invite = $all['invites'][hash('sha256', key48())] ?? null;
+    if (!$invite || $invite['until'] < time() || ($invite['for'] !== null && !isset($all['accounts'][$invite['for']]))) {
+        throw new Problem(tr('Dieser Link gilt nicht mehr. Lass dir bitte einen neuen schicken.', 'This link no longer works. Please ask Aaron for a new one.'));
+    }
+    return $invite;
+}
+
+/** Makes a link that works once, for 14 days. $id: the account that gets a new password, or an empty text for a new account. */
+function invite(string $id): string
+{
+    $key = bin2hex(random_bytes(24));
+    changePeople(function (array &$all) use ($key, $id) {
+        if ($id !== '' && !isset($all['accounts'][$id])) throw new Problem('This account no longer exists.');
+        $all['invites'] = array_filter($all['invites'], fn($i) => $i['until'] > time());
+        if ($id !== '') dropLinks($all, $id);
+        if (count($all['invites']) >= 50) throw new Problem('There are already very many open invitations.');
+        $all['invites'][hash('sha256', $key)] = ['until' => time() + 14 * 86400, 'for' => $id === '' ? null : $id];
+    });
+    return $key;
+}
+
+/** Uses an invitation: makes the account, or saves the new password. Signs this device in. */
+function joinIn(string $name, string $password): string
+{
+    limited(['welt-neu-' . visitor() => 30], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
+    if (invitation(people())['for'] === null && !preg_match('/[\p{L}\p{N}\p{S}]/u', $name)) throw new Problem(tr('Bitte gib einen Namen ein.', 'Please enter a username.'));
+    $hash = newPassword($password, $name);
+    return changePeople(function (array &$all) use ($name, $hash) {
+        $id = invitation($all)['for'];
+        if ($id === null) {
+            foreach ($all['accounts'] as $a) if (same($a['name'], $name)) throw new Problem(tr('Diesen Namen gibt es schon. Nimm bitte einen anderen.', 'This username is taken. Please choose another one.'));
+            $id = newId();
+            $all['accounts'][$id] = ['name' => $name, 'made' => time()];
+        }
+        // A new password signs out all other devices and ends all older links for this account
+        $all['accounts'][$id] = ['hash' => $hash, 'devices' => []] + $all['accounts'][$id];
+        unset($all['invites'][hash('sha256', key48())]);
+        dropLinks($all, (string) $id);
+        welcome($all['accounts'][$id]);
+        return (string) $id;
+    });
+}
+
+/** Takes back the links for one account, or with null those for new accounts. */
+function dropLinks(array &$all, ?string $id): void
+{
+    $all['invites'] = array_filter($all['invites'], fn($i) => $i['for'] !== $id);
+}
+
+function removeAccount(array &$all, string $id): void
+{
+    unset($all['accounts'][$id]);
+    dropLinks($all, $id);
+    @unlink(store("/welt-$id"));
 }
 
 function leaveAccount(): void

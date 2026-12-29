@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=14"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=12">
+<script src="/assets/brand.js?v=15"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=13">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -215,6 +215,8 @@ Use one `.band` to mark the most important section, not several.
 - Aaron's own photos are welcome on the travel page. Remove their location data first, and show no other person who can be recognised.
 - Icons look drawn by hand: one line weight, slightly imperfect curves, one area filled with `--shade`. Use one per section at most. No emoji, no icon sets.
 
+- **The account** is in one place only: the unknown person in the header. When someone is signed in, it is green and the username stands next to it. No page shows its own sign-in or "signed in as".
+
 ## 8. Movement
 
 - Movement answers something the visitor did: a menu that opens, a tab, a hover. One exception: list items light up softly as they scroll into view.
@@ -305,8 +307,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=14"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=12">
+<script src="/assets/brand.js?v=15"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=13">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}

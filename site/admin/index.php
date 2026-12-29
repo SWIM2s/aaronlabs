@@ -66,7 +66,11 @@ function visitRow(array $v, array $accounts): void
 <?php }
 
 function accessForm(array $accounts): void
-{ ?>
+{
+    // The server takes only so many fields in one form: people with an own page first, then the invited ones, then the latest
+    uasort($accounts, fn($a, $b) => [!empty($b['pages']), empty($b['self']), $b['made']] <=> [!empty($a['pages']), empty($a['self']), $a['made']]);
+    $more = count($accounts) - 60;
+    $accounts = array_slice($accounts, 0, 60, true); ?>
 <form method="post" action="/admin/#access" class="access"><input type="hidden" name="do" value="access">
 <?php foreach ($accounts as $id => $a) { ?><input type="hidden" name="shown[]" value="<?= e($id) ?>"><?php } ?>
 <?php
@@ -78,9 +82,10 @@ function accessForm(array $accounts): void
 <?php   if ($page === 'desk') { ?><small>They read and answer all questions, but cannot delete them or change your settings.</small><?php }
         if ($page === 'write') { ?><small>They read, change and delete the same documents as you.</small><?php } ?></div></fieldset>
 <?php } ?>
-<div class="fixed"><b>World map<small>aaronlab.de/weltkarte</small></b><p class="quiet">Always open to everyone, because invitations are accepted there.</p></div>
-<div class="fixed"><b>Running<small>aaronlab.de/running</small></b><p class="quiet">Only you. Strava does not allow showing your runs to anyone else.</p></div>
+<div class="fixed"><b>World map<small>aaronlab.de/weltkarte</small></b><p class="quiet">Always open to everyone.</p></div>
+<div class="fixed"><b>Running<small>aaronlab.de/running</small></b><p class="quiet">Open to everyone with an account.</p></div>
 <div class="fixed"><b>Vault<small>vault.aaronlab.de</small></b><p class="quiet">Only with its own password. Accounts from here do not work there.</p></div>
+<?php if ($more > 0) { ?><p class="quiet"><?= plural($more, 'older account is', 'older accounts are') ?> not shown here. They open only what is open to everyone.</p><?php } ?>
 <input type="hidden" name="complete" value="1"><button class="button">Save access</button></form>
 <?php }
 
@@ -93,7 +98,8 @@ function legalForm(?string $problem): void
 <button class="button">Save and publish</button></form>
 <?php }
 
-function panel(?string $problem, string $at = 'access'): void
+/** $link: what a new link is for, and the link. */
+function panel(?string $problem, string $at = 'access', array $link = []): void
 {
     forgetVisits();
     $accounts = people()['accounts'];
@@ -116,9 +122,10 @@ function panel(?string $problem, string $at = 'access'): void
     foreach ($people as $v) $last[$v['who']] ??= $v['last'];
     $week = $since($others, 7);
     define('OPEN', true);
+    $open = count(array_filter(people()['invites'], fn($i) => $i['for'] === null && $i['until'] > time()));
     $wrong = fn(string $part) => $part === $at ? $problem : null;
 
-    page('Admin', function () use ($wrong, $accounts, $people, $others, $days, $programs, $last, $since, $week) { ?>
+    page('Admin', function () use ($wrong, $link, $open, $accounts, $people, $others, $days, $programs, $last, $since, $week) { ?>
 <section class="top"><h1><?= $week === 0 ? 'No visits this week yet' : plural($week, 'visit', 'visits') . ' this week' ?></h1>
 <p class="quiet">Your own visits are not counted.</p>
 <dl class="facts">
@@ -129,12 +136,16 @@ function panel(?string $problem, string $at = 'access'): void
 </dl>
 <?php chart($days) ?></section>
 
-<section class="list part"><div><h2>Accounts</h2><p class="quiet">Invite or remove people on the world map, under “Konten verwalten”.</p><div class="buttons"><a class="button line" href="/weltkarte/">Open the world map</a></div></div>
-<?php   if (!$accounts) { ?><p class="quiet">Nobody has an account yet.</p><?php } else { ?><ul class="rows accounts"><?php foreach ($accounts as $id => $a) {
+<section class="list part" id="accounts"><div><h2>Accounts</h2><p class="quiet">Everyone can create an account. It opens no private page until you tick one below. An invitation is a link that works once, for 14 days. Only people you invited see each other waiting for a live duel.</p></div>
+<div><?php notice($wrong('accounts')); notice(isset($_GET['gone']) ? 'The account is deleted.' : (isset($_GET['back']) ? 'The open invitations no longer work.' : null), 'status');
+        if ($link) { ?><div class="notice" role="status"><p><?= e($link[0]) ?></p><p class="link"><?= e($link[1]) ?></p><button class="button line" type="button" data-share="<?= e($link[1]) ?>">Share link</button></div><?php }
+        if (!$accounts) { ?><p class="quiet">Nobody has an account yet.</p><?php } else { ?><ul class="rows accounts"><?php foreach ($accounts as $id => $a) {
             $may = array_map(fn($p) => PAGES[$p] ?? PRIVATE_PAGES[$p] ?? $p, array_filter($a['pages'] ?? [], fn($p) => isset(PRIVATE_PAGES[$p]) || isClosed($p))); ?>
-<li><span><b class="fig"><?= e($a['name']) ?></b><small>Since <?= date('d.m.Y', $a['made']) ?></small></span>
-<span><?= isset($last[$id]) ? 'Last visit: ' . moment($last[$id]) : 'No visit noted yet' ?><small><?= plural(countriesKnown((string) $id), 'country', 'countries') ?> known · <?= $may ? 'May also open ' . e(implode(', ', $may)) : 'Opens only what is open to everyone' ?></small></span></li>
-<?php   } ?></ul><?php } ?></section>
+<li><span><b class="fig"><?= e($a['name']) ?></b><small><?= empty($a['self']) ? 'Invited' : 'Signed up' ?> <?= date('d.m.Y', $a['made']) ?></small></span>
+<span><?= isset($last[$id]) ? 'Last visit: ' . moment($last[$id]) : 'No visit noted yet' ?><small><?= plural(countriesKnown((string) $id), 'country', 'countries') ?> known<?= $may ? '. May also open ' . e(implode(', ', $may)) : '' ?></small></span>
+<form method="post" action="/admin/#accounts" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="link">New password</button><details><summary>Delete</summary><button name="do" value="remove">Yes, delete the account and its progress</button></details></form></li>
+<?php   } ?></ul><?php } ?>
+<form method="post" action="/admin/#accounts" class="invite"><button class="button line" name="do" value="invite">Invite someone</button><?php if ($open) { ?><span class="small"><?= plural($open, 'invitation is', 'invitations are') ?> still open. <button name="do" value="back">Take back</button></span><?php } ?></form></div></section>
 
 <section class="list part" id="access"><div><h2>Who may open what</h2><p class="quiet">Untick “Everyone” to close a page. Then only the people you tick can open it, after signing in. You always can.</p></div>
 <div><?php notice($wrong('access')); notice(!$wrong('access') && isset($_GET['saved']) ? 'Saved. It applies from now on.' : null, 'status'); accessForm($accounts) ?></div></section>
@@ -163,6 +174,18 @@ run(function () {
     $problem = null;
     if (typed('do') === 'access') {
         try { saveAccess(); header('Location: /admin/?saved#access', true, 303); return; } catch (Problem $p) { $problem = $p->getMessage(); }
+    }
+    if (in_array($do = typed('do'), ['invite', 'link', 'remove', 'back'], true)) {
+        $id = typed('id');
+        try {
+            if ($do === 'remove') { changePeople(function (array &$all) use ($id) { if (isset($all['accounts'][$id])) removeAccount($all, $id); }); header('Location: /admin/?gone#accounts', true, 303); return; }
+            if ($do === 'back') { changePeople(function (array &$all) { dropLinks($all, null); }); header('Location: /admin/?back#accounts', true, 303); return; }
+            if ($do === 'link' && $id === '') throw new Problem('This account no longer exists.');
+            $key = invite($do === 'link' ? $id : '');
+            // The world map is in German, and so is the page behind this link
+            panel(null, 'accounts', [$do === 'link' ? 'Send this link to ' . people()['accounts'][$id]['name'] . '. It lets them choose a new password.' : 'Send this link. It lets the person choose a username and a password.', "https://{$config['host']}/signin/?de#invite=$key"]);
+        } catch (Problem $p) { panel($p->getMessage(), 'accounts'); }
+        return;
     }
     if (typed('do') === 'legal') {
         try { saveLegal(); header('Location: /admin/?published#legal', true, 303); return; } catch (Problem $p) { panel($p->getMessage(), 'legal'); return; }

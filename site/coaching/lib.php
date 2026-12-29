@@ -558,11 +558,11 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=14"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=12">
+<script src="/assets/brand.js?v=15"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=13">
 <link rel="stylesheet" href="/coaching/coaching.css?v=3">
-<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=1">
-<script src="<?= $own ?>.js?v=1" defer></script>
+<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=2">
+<script src="<?= $own ?>.js?v=2" defer></script>
 <?php } ?>
 </head>
 <body>

@@ -58,7 +58,7 @@ const Erde={
 };
 
 const Live={
-  raum:null,offen:[],spaeter:'',
+  raum:null,offen:[],
 
   // ---- Hinein und hinaus ----
   neu:gebiet=>Live.betrete({do:'live-neu',gebiet}),
