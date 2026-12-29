@@ -43,7 +43,7 @@ function state(array $all, string $id): array
     return ['id' => $id, 'name' => $all['accounts'][$id]['name'], 'stand' => progress($id)];
 }
 
-/** Is this Aaron playing? Only he gets the boxer when he wins. */
+/** Is this Aaron playing? When he wins, the boxer comes. */
 function isAaron(array $all, string $id): bool { return $id !== '' && $id === ownId($all); }
 
 function answer(array $data, int $status = 200): void
