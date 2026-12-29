@@ -68,6 +68,7 @@ function visitRow(array $v, array $accounts): void
 function accessForm(array $accounts): void
 {
     // The server takes only so many fields in one form: people with an own page first, then the invited ones, then the latest
+    $accounts = array_filter($accounts, fn($a) => empty($a['owner']));   // Aaron may open everything anyway
     uasort($accounts, fn($a, $b) => [!empty($b['pages']), empty($b['self']), $b['made']] <=> [!empty($a['pages']), empty($a['self']), $a['made']]);
     $more = count($accounts) - 60;
     $accounts = array_slice($accounts, 0, 60, true); ?>
@@ -140,10 +141,11 @@ function panel(?string $problem, string $at = 'access', array $link = []): void
 <div><?php notice($wrong('accounts')); notice(isset($_GET['gone']) ? 'The account is deleted.' : (isset($_GET['back']) ? 'The open invitations no longer work.' : null), 'status');
         if ($link) { ?><div class="notice" role="status"><p><?= e($link[0]) ?></p><p class="link"><?= e($link[1]) ?></p><button class="button line" type="button" data-share="<?= e($link[1]) ?>">Share link</button></div><?php }
         if (!$accounts) { ?><p class="quiet">Nobody has an account yet.</p><?php } else { ?><ul class="rows accounts"><?php foreach ($accounts as $id => $a) {
+            $mine = !empty($a['owner']);
             $may = array_map(fn($p) => PAGES[$p] ?? PRIVATE_PAGES[$p] ?? $p, array_filter($a['pages'] ?? [], fn($p) => isset(PRIVATE_PAGES[$p]) || isClosed($p))); ?>
-<li><span><b class="fig"><?= e($a['name']) ?></b><small><?= empty($a['self']) ? 'Invited' : 'Signed up' ?> <?= date('d.m.Y', $a['made']) ?></small></span>
-<span><?= isset($last[$id]) ? 'Last visit: ' . moment($last[$id]) : 'No visit noted yet' ?><small><?= plural(countriesKnown((string) $id), 'country', 'countries') ?> known<?= $may ? '. May also open ' . e(implode(', ', $may)) : '' ?></small></span>
-<form method="post" action="/admin/#accounts" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="link">New password</button><details><summary>Delete</summary><button name="do" value="remove">Yes, delete the account and its progress</button></details></form></li>
+<li><span><b class="fig"><?= e($a['name']) ?></b><small><?= $mine ? 'You, since' : (empty($a['self']) ? 'Invited' : 'Signed up') ?> <?= date('d.m.Y', $a['made']) ?></small></span>
+<span><?php $id = (string) $id; $seen = $mine ? 'aaron' : $id ?><?= isset($last[$seen]) ? 'Last visit: ' . moment($last[$seen]) : 'No visit noted yet' ?><small><?= plural(countriesKnown((string) $id), 'country', 'countries') ?> known<?= $may ? '. May also open ' . e(implode(', ', $may)) : '' ?></small></span>
+<?php if ($mine) { ?><p class="small"><a href="/signin/">Open your profile</a></p><?php } else { ?><form method="post" action="/admin/#accounts" class="small"><input type="hidden" name="id" value="<?= e($id) ?>"><button name="do" value="link">New password</button><details><summary>Delete</summary><button name="do" value="remove">Yes, delete the account and its progress</button></details></form><?php } ?></li>
 <?php   } ?></ul><?php } ?>
 <form method="post" action="/admin/#accounts" class="invite"><button class="button line" name="do" value="invite">Invite someone</button><?php if ($open) { ?><span class="small"><?= plural($open, 'invitation is', 'invitations are') ?> still open. <button name="do" value="back">Take back</button></span><?php } ?></form></div></section>
 
@@ -164,13 +166,14 @@ function panel(?string $problem, string $at = 'access', array $link = []): void
 <?php   } ?></ul><?php } if (count($programs) > 30) { ?><p class="quiet">And <?= num(count($programs) - 30) ?> more that came earlier.</p><?php } ?></section>
 
 <section class="list"><details class="more"><summary>What is saved about visitors</summary><p class="quiet">The time, the page, the kind of browser and device, and the account if someone is signed in. It is encrypted on your server and deleted after <?= VISIT_DAYS ?> days. No internet address is saved and no cookie is set for it. A code tells the visitors of one day apart and changes every day, so someone without an account is a new visitor tomorrow.</p></details></section>
-<?php }, function () { ?><a href="/signin/">Your account</a><?php }, '/admin/admin');
+<?php }, function () { ?><a href="/signin/">Your profile</a><?php }, '/admin/admin');
 }
 
 run(function () {
     $config = config();
     if (!isCoach($config) || !isset($config['password'])) { header('Location: /signin/?to=/admin/', true, 303); return; }
     signIn($config);   // another 400 days
+    ownAccount();
     $problem = null;
     if (typed('do') === 'access') {
         try { saveAccess(); header('Location: /admin/?saved#access', true, 303); return; } catch (Problem $p) { $problem = $p->getMessage(); }

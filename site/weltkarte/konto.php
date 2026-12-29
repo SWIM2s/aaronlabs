@@ -43,13 +43,8 @@ function state(array $all, string $id): array
     return ['id' => $id, 'name' => $all['accounts'][$id]['name'], 'stand' => progress($id)];
 }
 
-/** Is this Aaron playing? Only he gets the boxer when he wins. Nobody can sign up with a name like his without
- *  an invitation, so his account is the invited one with that name. Without such an account, a device where he is signed in counts. */
-function isAaron(array $all, string $id): bool
-{
-    $his = array_filter($all['accounts'], fn($a) => empty($a['self']) && preg_match('/^aaron\b/iu', $a['name']));
-    return $his && $id !== '' ? isset($his[$id]) : isCoach(config());
-}
+/** Is this Aaron playing? Only he gets the boxer when he wins. */
+function isAaron(array $all, string $id): bool { return $id !== '' && $id === ownId($all); }
 
 function answer(array $data, int $status = 200): void
 {
@@ -61,15 +56,17 @@ function answer(array $data, int $status = 200): void
 function handle(): array
 {
     $do = $_SERVER['REQUEST_METHOD'] === 'POST' ? typed('do') : '';
+    if (isCoach(config())) ownAccount();
     $all = people();
     $id = me($all);
     if ($do === '') {
         // Another 400 days, at most once a month
         $print = hash('sha256', cookie(COOKIE));
-        if ($id !== '' && $all['accounts'][$id]['devices'][$print] < time() + 370 * 86400) {
+        $until = $all['accounts'][$id]['devices'][$print] ?? 0;   // 0: signed in as Aaron, without a cookie for the account
+        if ($until && $until < time() + 370 * 86400) {
             changePeople(function (array &$all) use ($id, $print) { if (isset($all['accounts'][$id]['devices'][$print])) $all['accounts'][$id]['devices'][$print] = time() + 400 * 86400; });
         }
-        if ($id !== '') rememberMe(cookie(COOKIE));
+        if ($until) rememberMe(cookie(COOKIE));
         return ['ich' => $id === '' ? null : state($all, $id), 'aaron' => isAaron($all, $id)];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab

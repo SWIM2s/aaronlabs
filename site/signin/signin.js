@@ -39,7 +39,7 @@ const pack = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).repl
 const unpack = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 const signed = document.querySelector('[data-face=add]') !== null;
-document.querySelectorAll('[data-way]').forEach(n => n.textContent = n.matches('h2, [data-on] *') ? title(way) : way);
+document.querySelectorAll('[data-way]').forEach(n => n.textContent = n.matches('summary *, [data-on] *') ? title(way) : way);
 
 const ask = async (form, question) => {
   const challenge = unpack(question), rp = form.dataset.site;
@@ -91,6 +91,8 @@ const start = form => {
   });
   form.hidden = false;
 };
+const state = text => { const n = document.querySelector('[data-state]'); if (n) n.textContent = text };
+state('Not available here');
 
 const form = document.querySelector('[data-face]');
 if (form && window.PublicKeyCredential) {
@@ -99,8 +101,11 @@ if (form && window.PublicKeyCredential) {
   else if (window.AuthenticatorAttestationResponse?.prototype.getPublicKey) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(can => {
     if (!can) return;
     document.querySelector('[data-none]').hidden = true;
-    if (JSON.parse(form.dataset.setup).known.includes(mine.get())) { document.querySelector('[data-on]').hidden = false; return; }
+    if (JSON.parse(form.dataset.setup).known.includes(mine.get())) { document.querySelector('[data-on]').hidden = false; state('On'); return; }
     document.querySelector('[data-can]').hidden = false;
+    state('Turn on');
+    // Right after signing in with the password is the moment to offer it
+    if (/[?&]new\b/.test(location.search)) document.querySelector('.face').open = true;
     start(form);
   }).catch(() => {});
 }

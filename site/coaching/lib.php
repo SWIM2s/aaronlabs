@@ -563,8 +563,8 @@ function page(string $title, callable $body, ?callable $footer = null, string $o
 <script src="/assets/brand.js?v=17"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=14">
 <link rel="stylesheet" href="/coaching/coaching.css?v=3">
-<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=3">
-<script src="<?= $own ?>.js?v=2" defer></script>
+<?php if ($own) { ?><link rel="stylesheet" href="<?= $own ?>.css?v=4">
+<script src="<?= $own ?>.js?v=3" defer></script>
 <?php } ?>
 </head>
 <body>
