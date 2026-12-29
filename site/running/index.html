@@ -21,7 +21,9 @@
 /* Only what this page adds to the shared look */
 :root{--under:var(--band)}
 /* Key figures, straight on the page */
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:36px clamp(20px,3vw,44px);margin-top:clamp(40px,4.6vw,68px)}
+.now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-block:clamp(32px,3.6vw,52px) clamp(40px,4.4vw,64px)}
+.now h1{font-size:clamp(1.9rem,2.8vw,2.6rem);line-height:1.2}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:28px clamp(20px,3vw,44px);width:100%;margin-top:clamp(22px,2.2vw,30px);padding-top:clamp(22px,2.2vw,30px);border-top:1px solid var(--line)}
 .facts dt,.facts dd{color:var(--quiet);font-size:1rem;line-height:1.45}
 .facts .fig{margin:4px 0 6px;color:var(--ink);font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.1}
 .label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 28px;font-size:1rem}
@@ -29,11 +31,14 @@
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--quiet)}
 .key i{display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%;background:var(--mute)}
 .key i.on{background:var(--leaf)}
+.key i.line{width:20px;height:3px;border-radius:2px;background:var(--leaf);vertical-align:.25em}
 .plot{width:100%;margin-top:20px;overflow:visible}
 .plot text{fill:var(--quiet);font:400 15px Figtree,system-ui,sans-serif}
 .plot .strong{fill:var(--ink);font-weight:600;stroke:var(--under);stroke-width:5;paint-order:stroke;stroke-linejoin:round}
 .plot .grid{stroke:var(--line)}
 .plot .hit{fill:transparent;outline:none}
+.run:hover .m,.run:focus-within .m{stroke:var(--ink)}
+.run:hover .gap,.run:focus-within .gap{stroke:var(--ink)}
 .pt:hover .m,.pt:focus-within .m{stroke:var(--ink)}
 .month:hover .m,.month:focus-within .m{fill:var(--ink)}
 .month .hit:focus-visible{stroke:var(--mute)}
@@ -41,11 +46,8 @@
 .split .quiet{max-width:42ch;margin-top:20px;font-size:1.22rem}
 .page{--under:var(--page)}
 .log{padding-bottom:clamp(72px,9vw,130px)}
-details{border-block:1px solid var(--line)}
-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px;cursor:pointer;list-style:none;font-size:clamp(1.4rem,2.1vw,1.8rem)}
-summary::-webkit-details-marker{display:none}
-summary svg{flex:none;width:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:rotate .3s}
-[open] summary svg{rotate:180deg}
+.log h2{margin-bottom:clamp(22px,2.4vw,34px)}
+#more{font-family:inherit;cursor:pointer}
 table{width:100%;margin-bottom:28px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:13px 0;border-top:1px solid var(--line);text-align:right}
 th{color:var(--quiet);font-weight:400}
@@ -53,7 +55,6 @@ th:first-child,td:first-child{text-align:left}
 .note{max-width:78ch;margin-top:26px;font-size:1rem}
 @media(max-width:1020px){.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.plot text{font-size:14px}.facts{gap:28px 20px}table{font-size:1rem}}
-@media(prefers-reduced-motion:reduce){summary svg{transition:none}}
 #out button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 </style>
 </head>
@@ -66,15 +67,14 @@ th:first-child,td:first-child{text-align:left}
   <p class="quiet" id="why" role="status">Loading.</p>
 </section>
 <div id="open" hidden>
-<section class="wrap hero">
-  <h1 id="h1">My running progress</h1>
-  <p class="quiet" id="p1">Loading my runs.</p>
+<section class="wrap page now" aria-label="Key figures">
+  <h1>Best 5K <span id="best"></span></h1><p class="quiet" id="when"></p>
+  <dl class="facts" id="facts"></dl>
 </section>
 
-<section class="wrap page" aria-label="My best times">
-  <div class="label"><b>Fastest 5 km inside each run, in minutes</b><span class="key"><span><i class="on"></i>New best</span><span><i></i>Other runs</span></span></div>
+<section class="wrap page" aria-label="5 km times">
+  <div class="label"><b>5 km time, run by run. Faster is higher up</b><span class="key"><span><i class="line"></i>Best so far</span><span><i class="on"></i>New best</span><span><i></i>Other runs</span></span></div>
   <svg class="plot" id="c5" role="group" aria-label="Fastest 5 km inside each run"></svg>
-  <dl class="facts" id="facts"></dl>
 </section>
 
 <section class="band"><div class="wrap split">
@@ -88,9 +88,10 @@ th:first-child,td:first-child{text-align:left}
 </section>
 
 <section class="wrap log">
-  <details><summary><span class="fig" id="sum">See all runs</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
-  <table><thead><tr><th scope="col">Month</th><th scope="col">Distance</th><th scope="col">Pace per km</th><th scope="col">Best 5K</th></tr></thead><tbody id="rows"></tbody></table></details>
-  <p class="quiet note">The data comes from Strava and is updated every evening. Runs are shown by month, not by exact day. Pace uses moving time. Best 5K includes any stops, and is blank for runs under 5 km or without a GPS track.</p>
+  <h2>Latest runs</h2>
+  <table><thead><tr><th scope="col">Month</th><th scope="col">Distance</th><th scope="col">Pace per km</th><th scope="col">5 km time</th></tr></thead><tbody id="rows"></tbody></table>
+  <button class="button line" type="button" id="more"></button>
+  <p class="quiet note">The data comes from Strava and is updated every evening. Runs are shown by month, not by exact day. Pace uses moving time. The 5 km time is the fastest 5 km inside a run. It includes any stops, and is blank for runs under 5 km or without a GPS track.</p>
 </section>
 </div>
 </main>
@@ -105,7 +106,7 @@ const hms=s=>s<3600?mmss(s):Math.floor(s/3600)+':'+String(Math.floor(s%3600/60))
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const L=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const month=(d,n=M)=>{const[y,m]=d.split('-');return n[m-1]+' '+y};
-const N=['no','one','two','three','four','five','six','seven','eight','nine','ten'],word=n=>N[n]??String(n),cap=t=>t[0].toUpperCase()+t.slice(1);
+const N=['no','one','two','three','four','five','six','seven','eight','nine','ten'],word=n=>N[n]??String(n);
 const sum=(a,f)=>a.reduce((q,r)=>q+f(r),0);
 const tip=$('tip');
 const show=(e,head,lines)=>{const r=e.currentTarget.getBoundingClientRect();tip.replaceChildren();const b=document.createElement('b');b.textContent=head;tip.append(b);
@@ -126,10 +127,7 @@ function start(data){
 const num=(v,digits=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 // Each row in the data: month, kilometres, moving time in seconds, fastest 5 km in seconds (or null)
 const runs=data.runs.map(([d,km,s,k5])=>({d:String(d),km:+km,s:+s,k5:k5?+k5:null,p:s/km}));
-// Only the month is known, so runs are spread evenly across it in order
 const at={};runs.forEach(r=>(at[r.d]??=[]).push(r));
-const ms=(y,m)=>Date.UTC(y,m,1);
-Object.entries(at).forEach(([d,a])=>{const[y,m]=d.split('-');a.forEach((r,i)=>r.t=ms(y,m-1)+(i+.5)/a.length*30*864e5)});
 
 // Every month from the first run to the last update
 const months=[],[uy,um]=data.updated.split('-').map(Number);
@@ -139,38 +137,43 @@ const five=runs.filter(r=>r.k5),pbs=[];
 five.forEach(r=>{if(!pbs.length||r.k5<pbs.at(-1).k5){r.pb=true;pbs.push(r)}});
 const total=sum(runs,r=>r.km),far=runs.reduce((a,r)=>r.km>a.km?r:a),last=runs.slice(-7),early=runs.slice(0,-7),both=[...early,...last];
 
+const z=pbs.at(-1);
+$('best').textContent=mmss(z.k5);$('when').textContent=month(z.d,L);
+
 // Headlines, written from the numbers
-const a=pbs[0],z=pbs.at(-1),gain=a.k5-z.k5;
-if(gain>=60){const n=Math.floor(gain/60),f=gain%60/60,p=k=>word(k)+(k===1?' minute':' minutes');
-  $('h1').textContent='My 5K is '+(f>=.75?'almost '+p(n+1):f<.1?p(n):'more than '+p(n))+' faster'}
-const top=[...five].sort((x,y)=>x.k5-y.k5).slice(0,4),recent=five.slice(-3).filter(r=>top.includes(r)).length;
-$('p1').textContent=`It went from ${mmss(a.k5)} in ${month(a.d,L)} to ${mmss(z.k5)} in ${month(z.d,L)}.`+(five.length>7&&recent>1?` ${cap(word(recent))} of my four fastest came in my last three runs.`:'');
 const big=[...months].sort((x,y)=>y.km-x.km).slice(0,2).sort((x,y)=>x.d<y.d?-1:1),share=sum(big,q=>q.km)/total,active=months.filter(q=>q.n).length;
-if(share>=.35){$('h2m').textContent='Two busy months stand out';$('p2m').textContent=`${month(big[0].d,L)} and ${month(big[1].d,L)} hold ${Math.round(share*100)}% of all my kilometres. `}
+if(big.length>1&&share>=.35){$('h2m').textContent='Two busy months stand out';$('p2m').textContent=`${month(big[0].d,L)} and ${month(big[1].d,L)} hold ${Math.round(share*100)}% of all my kilometres. `}
 $('p2m').textContent+=`I ran in ${active} of these ${months.length} months.`;
 const lo=Math.floor(Math.min(...last.map(r=>r.km))),hi=Math.ceil(Math.max(...last.map(r=>r.km)));
 if(hi<far.km*.6)$('h2p').textContent='Lately, I’ve stuck to short runs';
 $('p2p').textContent=`My last ${word(last.length)} runs were all between ${lo} and ${hi} km. My longest was ${num(far.km,1)} km in ${month(far.d,L)}, at ${mmss(far.p)} per km.`;
-const yr=runs.at(-1).d.slice(0,4),pace=y=>{const q=runs.filter(r=>r.d.startsWith(y));return q.length?mmss(sum(q,r=>r.s)/sum(q,r=>r.km)):''},was=pace(String(yr-1)),miss=data.best10k-3599;
-const facts=[['Best 5K',mmss(z.k5),z===a?month(a.d,L):`Down from ${mmss(a.k5)}`]];
-if(data.best10k)facts.push(['Best 10K',hms(data.best10k),miss>120?mmss(miss)+' from breaking an hour':miss>0?miss+(miss===1?' second':' seconds')+' from breaking an hour':'Under an hour']);
-facts.push(['Average pace in '+yr,pace(yr),was?`per km, ${was} in ${yr-1}`:'per km'],['Total distance',num(total)+' km',`${runs.length} runs since ${month(runs[0].d,L)}`]);
+const yr=runs.at(-1).d.slice(0,4),pace=y=>{const q=runs.filter(r=>r.d.startsWith(y));return q.length?mmss(sum(q,r=>r.s)/sum(q,r=>r.km)):''},was=pace(String(yr-1));
+const facts=data.best10k?[['Best 10K',hms(data.best10k),`${mmss(data.best10k/10)} per km`]]:[];
+facts.push(['Average pace in '+yr,pace(yr),was?`per km, ${was} in ${yr-1}`:'per km'],['Longest run',num(far.km,1)+' km',month(far.d,L)],['Total distance',num(total)+' km',`${runs.length} runs since ${month(runs[0].d,L)}`]);
 const el=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;return n};
 $('facts').replaceChildren(...facts.map(([k,v,n])=>{const d=document.createElement('div');d.append(el('dt',k),el('dd',v,'fig'),el('dd',n));return d}));
-$('sum').textContent=`See all ${runs.length} runs`;
 $('rows').replaceChildren(...[...runs].reverse().map(r=>{const t=document.createElement('tr');t.append(...[month(r.d),num(r.km,1)+' km',mmss(r.p),r.k5?mmss(r.k5):''].map(x=>el('td',x)));return t}));
+// The latest eight, and all of them on request
+const more=$('more'),FEW=8,fold=on=>{[...$('rows').children].forEach((t,i)=>t.hidden=on&&i>=FEW);more.textContent=on?`Show all ${runs.length} runs`:'Show fewer';more.setAttribute('aria-expanded',!on)};
+fold(true);more.hidden=runs.length<=FEW;more.addEventListener('click',()=>fold(more.getAttribute('aria-expanded')==='true'));
 
-function draw5(){const H=innerWidth<800?270:400,[s,W]=setup('c5',H),X=50,R=W-14,T=16,B=H-34,v0=Math.floor(z.k5/120)*120,v1=Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60;
-  const f0=five[0].d.split('-'),t0=ms(+f0[0],f0[1]-1),t1=ms(uy,um),x=t=>X+(t-t0)/(t1-t0)*(R-X),y=v=>T+(v-v0)/(v1-v0)*(B-T);let o='';
+// Every run has the same room. A thin line joins it to the best time so far, so its length is the time that was missing
+function draw5(){const H=innerWidth<800?300:400,[s,W]=setup('c5',H),X=50,R=W,T=26,B=H-46,v0=Math.floor(z.k5/120)*120,v1=Math.max(v0+120,Math.ceil(Math.max(...five.map(r=>r.k5))/60)*60);
+  const bw=(R-X)/five.length,x=i=>X+bw*(i+.5),y=v=>T+(v-v0)/(v1-v0)*(B-T),big=bw>24;let o='';
   range(v0,v1,120).forEach(v=>o+=`<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X-10}" y="${y(v)+4}" text-anchor="end">${mmss(v)}</text>`);
-  const q=months.filter(k=>ms(k.y,k.m)>=t0),step=Math.ceil(q.length/(W<400?3:W<560?4:7));
-  q.forEach((k,i)=>{if(i%step===0)o+=`<text x="${x(ms(k.y,k.m))}" y="${H-8}" text-anchor="middle">${month(k.d)}</text>`});
-  let p=`M${x(a.t)} ${y(a.k5)}`;pbs.slice(1).forEach(r=>p+=`H${x(r.t)}V${y(r.k5)}`);p+=`H${R}`;
+  let low=Infinity;const best=five.map(r=>low=Math.min(low,r.k5));
+  let p=`M${x(0)} ${y(best[0])}`;best.forEach((v,i)=>{if(i&&v<best[i-1])p+=`H${x(i)}V${y(v)}`});p+=`H${R}`;
+  o+=`<path d="${p}V${B}H${x(0)}z" fill="var(--leaf)" opacity=".1"/>`;
+  five.forEach((r,i)=>{if(!r.pb)o+=`<line class="gap" x1="${x(i)}" x2="${x(i)}" y1="${y(best[i])}" y2="${y(r.k5)}" stroke="var(--mute)" stroke-width="1.5"/>`});
   o+=`<path d="${p}" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linejoin="round"/>`;
-  five.forEach(r=>o+=dot(x(r.t),y(r.k5),r.pb?'var(--leaf)':'var(--mute)',r.pb?6:5));
-  o+=`<text class="strong" x="${x(a.t)}" y="${y(a.k5)+22}" text-anchor="middle">${mmss(a.k5)}</text>`;
-  if(z!==a)o+=`<text class="strong" x="${x(z.t)}" y="${y(z.k5)-13}" text-anchor="middle">${mmss(z.k5)}</text>`;
-  s.innerHTML=o;wire(s,i=>{const r=five[i];return[mmss(r.k5)+' for 5 km',month(r.d,L)+(r.pb?', new personal best':''),'During a run of '+num(r.km,1)+' km']})}
+  five.forEach((r,i)=>o+=`<g class="run"><circle class="m" cx="${x(i)}" cy="${y(r.k5)}" r="${big?6:r.pb?5:4}" fill="var(--${r.pb?'leaf':'mute'})" stroke="var(--under)" stroke-width="${big?2:1.5}"/><rect class="hit" x="${X+bw*i}" y="${T}" width="${bw}" height="${B-T}"/></g>`);
+  const say=i=>{o+=`<text class="strong" x="${x(i)}" y="${y(five[i].k5)-13}" text-anchor="middle">${mmss(five[i].k5)}</text>`};
+  if(big&&z!==five[0])say(0);say(five.indexOf(z));  // on a phone the first label would cover others
+  // A month is named under its first run, if there is room; a year under its first month
+  let end=-Infinity,year='';five.forEach((r,i)=>{if(i&&five[i-1].d===r.d)return;const[Y,m]=r.d.split('-');
+    if(Y!==year){year=Y;o+=`<text class="strong" x="${x(i)}" y="${B+42}" text-anchor="middle">${Y}</text>`}
+    if(x(i)-end>=36){end=x(i);o+=`<text x="${x(i)}" y="${B+22}" text-anchor="middle">${M[m-1]}</text>`}});
+  s.innerHTML=o;wire(s,i=>{const r=five[i],off=r.k5-best[i];return[mmss(r.k5)+' for 5 km',month(r.d,L)+(r.pb?', new best':`, ${mmss(off)} off the best`),'During a run of '+num(r.km,1)+' km']})}
 
 function drawM(){const H=330,[s,W]=setup('cm',H),X=36,R=W,T=22,B=H-44,bw=(R-X)/months.length,w=Math.max(2,Math.min(34,bw-4)),mx=Math.ceil(Math.max(...months.map(q=>q.km))/20)*20,y=v=>B-v/mx*(B-T),every=Math.ceil(months.length/8);let o='';
   range(0,mx,mx>100?40:20).forEach(v=>o+=`<line class="grid" x1="${X}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${X-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);

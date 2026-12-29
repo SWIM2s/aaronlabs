@@ -182,7 +182,7 @@ What `brand.js` offers a page:
 
 ### Shape of a dashboard page
 
-1. **Headline that says the result**, written from the data: "My 5K is almost 4 minutes faster". One quiet sentence below it.
+1. **Headline that says the result**, written from the data: "One month stands out". One quiet sentence below it. It never praises: on 29 December 2026 Aaron found a big opening about getting faster too much like bragging. The running page therefore opens with one line, the best time, then the key figures and the chart.
 2. **The one chart that proves it**, large.
 3. **Three or four key figures**, without boxes around them.
 4. **Sections of two columns:** headline and one sentence at the left, chart or list at the right. On a phone they stack.
