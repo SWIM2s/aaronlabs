@@ -122,8 +122,8 @@ Every page starts like this:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=12"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=10">
+<script src="/assets/brand.js?v=13"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=11">
 <link rel="stylesheet" href="chess.css?v=1">
 </head>
 <body>
@@ -218,7 +218,7 @@ Use one `.band` to mark the most important section, not several.
 ## 8. Movement
 
 - Movement answers something the visitor did: a menu that opens, a tab, a hover. One exception: list items light up softly as they scroll into view.
-- Opening and closing takes 0.5 s with `cubic-bezier(.2,.8,.2,1)`. Colour changes take 0.2 s. On the home page, night fades to day in 0.9 s when the look changes. Things that arrive together follow each other by 0.07 s.
+- Opening and closing takes 0.5 s with `cubic-bezier(.2,.8,.2,1)`. Colour changes take 0.2 s. When the look changes, the sun in the switch turns into the moon and the new look spreads across the page from there in 0.75 s. Where a browser can't do that, or the visitor asked for less movement, it changes at once. Things that arrive together follow each other by 0.07 s.
 - Nothing bounces, spins, loops or counts up.
 - All movement is off under `prefers-reduced-motion: reduce`.
 
@@ -303,8 +303,8 @@ This page follows every rule above. Save it as `site/<project>/index.html`, chan
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
-<script src="/assets/brand.js?v=12"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=10">
+<script src="/assets/brand.js?v=13"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=11">
 <style>
 .two .quiet{max-width:46ch;margin-top:18px}
 .facts{display:flex;flex-wrap:wrap;gap:24px clamp(40px,7vw,110px)}

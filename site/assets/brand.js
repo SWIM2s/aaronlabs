@@ -54,7 +54,7 @@ const lab={
 
   look(name){
     document.documentElement.dataset.theme=name;
-    document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===name));
+    document.querySelectorAll('.switch').forEach(b=>b.setAttribute('aria-checked',name==='dark'));
     let meta=document.querySelector('[name=theme-color]');
     if(!meta){meta=document.createElement('meta');meta.name='theme-color';document.head.append(meta)}
     meta.content=name==='light'?'#faf7f0':'#141412';
@@ -62,12 +62,38 @@ const lab={
     dispatchEvent(new CustomEvent('lab:look',{detail:name}));
   },
 
+  // The light/dark switch, put in place of an element. The sun turns into the moon, and the new look spreads from the switch
+  addSwitch(place){
+    const b=lab.el('button','switch');
+    b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-label',document.documentElement.lang==='de'?'Dunkle Ansicht':'Dark look');
+    b.innerHTML=`<svg viewBox="0 0 72 40" aria-hidden="true">
+  <defs><mask id="moon"><rect width="40" height="40" x="-20" y="-20" fill="#fff"/><circle class="bite" r="9.500" fill="#000"/></mask></defs>
+  <g class="stars"><path d="M19 9.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/><circle cx="31" cy="21" r="1.300"/><circle cx="18" cy="27.500" r="1.500"/></g>
+  <path class="cloud" d="M43.500 26.500h13.500a4 4 0 0 0 .6-7.900 6 6 0 0 0-11.500-1.200 4.600 4.600 0 0 0-2.600 9.100z"/>
+  <g class="orb"><path class="rays" d="M0-10.500v-3M0 10.500v3M-10.500 0h-3M10.500 0h3M-7.400-7.400l-2.100-2.100M7.400 7.400l2.100 2.100M-7.400 7.400l-2.100 2.100M7.400-7.400l2.100-2.100"/><g mask="url(#moon)"><circle class="disc" r="11"/></g></g>
+</svg>`;
+    b.addEventListener('click',()=>lab.flip(b));
+    place.replaceWith(b);
+    lab.look(document.documentElement.dataset.theme);
+  },
+  flip(b){
+    const page=document.documentElement,name=page.dataset.theme==='light'?'dark':'light';
+    try{localStorage.setItem('aaronlab-theme',name)}catch{}
+    lab.turn?.skipTransition();
+    if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return lab.look(name);
+    const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    page.classList.add('turning');
+    const turn=lab.turn=document.startViewTransition(()=>lab.look(name));
+    turn.ready.then(()=>page.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${far}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.5,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+    turn.finished.finally(()=>{if(lab.turn===turn){lab.turn=null;page.classList.remove('turning')}});
+  },
+
   header(){
     const {el}=lab,bar=document.querySelector('.bar');
     bar.innerHTML=`<div class="wrap">
   <a class="brand" href="/" aria-label="aaronlab, home"><svg class="mark" viewBox="4 6 92 90" aria-hidden="true"><path d="M13 88L31 34C38 9 62 9 69 34L87 88"/><path class="lane" d="M37 88L46.5 53C48 47 52 47 53.5 53L63 88"/></svg>aaronlab</a>
   <button class="open" type="button" id="menu-button" aria-expanded="false" aria-controls="menu">Projects<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
-  ${lab.signIn()}<div class="switch" role="group" aria-label="Look of the page"><button type="button" data-set="light" aria-label="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><span>Light</span></button><button type="button" data-set="dark" aria-label="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/></svg><span>Dark</span></button></div>
+  ${lab.signIn()}<i id="look"></i>
 </div>
 <nav class="menu" id="menu" aria-label="Projects" inert><div><ul class="wrap"></ul></div></nav>`;
     bar.after(el('div','veil'));
@@ -89,8 +115,7 @@ const lab={
     bar.addEventListener('focusout',e=>{if(e.relatedTarget&&!bar.contains(e.relatedTarget))set(false)});
     addEventListener('pageshow',e=>{if(e.persisted)set(false)});
 
-    bar.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{lab.look(b.dataset.set);try{localStorage.setItem('aaronlab-theme',b.dataset.set)}catch{}}));
-    lab.look(document.documentElement.dataset.theme);
+    lab.addSwitch(bar.querySelector('#look'));
   },
 };
 

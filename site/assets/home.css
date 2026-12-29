@@ -46,7 +46,7 @@
   .say{grid-area:2/1/auto/3}.year{grid-area:3/1/auto/3;min-height:66px;margin-top:8px}.year:empty{min-height:0;margin:0}.to{grid-area:1/2}
 }
 @media(prefers-reduced-motion:no-preference){
-  .scene i{transition:opacity .9s ease}
+  html:not(.turning) .scene i{transition:opacity .9s ease}
   .row::before,.to svg{transition:opacity .2s,translate .45s cubic-bezier(.2,.8,.2,1)}
 }
 @media(hover:hover){.row:hover::before{opacity:1}.row:hover .to svg{translate:6px 0}}
