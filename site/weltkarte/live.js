@@ -235,7 +235,7 @@ const Live={
     const r=Raum;
     r.karte.stecke([]);r.karte.ohneSchilder();r.karte.male(()=>'');r.karte.zeige(WELT);
     const info=meldung();
-    r.frage.replaceChildren(el('h2','','Live-Duell'),el('p','quiet',`Zehn Länder aus ${gebietName(Live.raum.gebiet)}. Setz deinen Punkt so nah wie möglich, im Land gibt es 1.000 Punkte.`));
+    r.frage.replaceChildren(el('h2','','Live-Duell'),el('p','quiet',`Zwölf Länder aus ${gebietName(Live.raum.gebiet)}. Setz deinen Punkt so nah wie möglich, im Land gibt es 1.000 Punkte.`));
     r.frage.lastChild.classList.add('lang');
     Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=info;Live.online=el('div','da');
     r.unten.replaceChildren(Live.liste,Live.wahl,info,Live.online);
@@ -317,8 +317,7 @@ const Live={
   },
 
   bereit(){
-    const alle=Live.raum.gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===Live.raum.gebiet).dinge.filter(istLand);
-    Live.frage({do:'live-bereit',laender:misch(alle).slice(0,AUFGABEN).map(d=>d.id)}).catch(()=>{});
+    Live.frage({do:'live-bereit',laender:misch(alleAus(Live.raum.gebiet)).slice(0,AUFGABEN).map(d=>d.id)}).catch(()=>{});
   },
   // Wer dabei ist, mit Punkten oder in der Lobby mit "bereit"
   leute(){

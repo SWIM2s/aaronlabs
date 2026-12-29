@@ -374,12 +374,17 @@ function teste(dinge,art){
   Raum.oeffne({art:'test',zaehlt:true,dinge,reihe,fragen:reihe.map(d=>({d,art}))});
 }
 
-// Duell: Aus derselben Zahl entstehen bei beiden dieselben zehn Fragen
-const AUFGABEN=10;
-function duelliere(gebiet,saat,gegner){
+const alleAus=gebiet=>gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===gebiet).dinge.filter(istLand);
+
+// Duell: Aus derselben Zahl entstehen bei beiden dieselben zwölf Fragen. Ältere Links haben zehn
+const AUFGABEN=12;
+function ausSaat(gebiet,saat,n=AUFGABEN){
   let a=saat;
   const zufall=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
-  const alle=gebiet==='welt'?LAENDER:REGIONEN.find(r=>r.id===gebiet).dinge.filter(istLand),dinge=misch(alle,zufall).slice(0,AUFGABEN);
+  return misch(alleAus(gebiet),zufall).slice(0,n);
+}
+function duelliere(gebiet,saat,gegner){
+  const dinge=ausSaat(gebiet,saat,gegner?.von);
   if(gegner)Raum.sieger();
   Raum.oeffne({art:'duell',zaehlt:true,dinge,fragen:dinge.map(d=>({d,art:'finden'})),fertig:(punkte,zeit)=>duellEnde({gebiet,saat,gegner,punkte,zeit})});
 }
@@ -391,13 +396,13 @@ function duellEnde({gebiet,saat,gegner,punkte,zeit}){
   if(gegner){
     const g=gegner,sieg=punkte-g.punkte||g.zeit-zeit,wer=g.name||'Dein Gegenüber';
     r.frage.replaceChildren(el('h2','',sieg>0?'Gewonnen':sieg<0?`${wer} gewinnt`:'Unentschieden'),
-      el('p','quiet',`Du: ${punkte} von ${AUFGABEN} in ${uhr(zeit)}. ${wer}: ${g.punkte} von ${AUFGABEN} in ${uhr(g.zeit)}.`));
-    const text=`${name?name+': ':''}${punkte} von ${AUFGABEN} in ${uhr(zeit)}. ${g.name?g.name+': ':'Du: '}${g.punkte} von ${AUFGABEN} in ${uhr(g.zeit)}. ${sieg>0?'Das Duell geht an mich.':sieg<0?'Du hast gewonnen.':'Unentschieden.'}`;
+      el('p','quiet',`Du: ${punkte} von ${g.von} in ${uhr(zeit)}. ${wer}: ${g.punkte} von ${g.von} in ${uhr(g.zeit)}.`));
+    const text=`${name?name+': ':''}${punkte} von ${g.von} in ${uhr(zeit)}. ${g.name?g.name+': ':'Du: '}${g.punkte} von ${g.von} in ${uhr(g.zeit)}. ${sieg>0?'Das Duell geht an mich.':sieg<0?'Du hast gewonnen.':'Unentschieden.'}`;
     knoepfe.append(r.knopf('Ergebnis schicken',()=>teile(text,seite,info)),r.knopf('Revanche',()=>duelliere(gebiet,neueSaat()),'soft'));
     if(sieg>0)r.jubel();
   }else{
-    const link=`${seite}#duell=${gebiet}.${saat}.${punkte}.${zeit}.${encodeURIComponent(name)}`;
-    r.frage.replaceChildren(el('h2','',`${punkte} von ${AUFGABEN} in ${uhr(zeit)}`),el('p','quiet','Schick das Duell weiter. Wer den Link öffnet, bekommt dieselben zehn Länder.'));
+    const link=`${seite}#duell12=${gebiet}.${saat}.${punkte}.${zeit}.${encodeURIComponent(name)}`;
+    r.frage.replaceChildren(el('h2','',`${punkte} von ${AUFGABEN} in ${uhr(zeit)}`),el('p','quiet','Schick das Duell weiter. Wer den Link öffnet, bekommt dieselben zwölf Länder.'));
     knoepfe.append(r.knopf('Duell schicken',()=>teile(`${punkte} von ${AUFGABEN} Ländern in ${uhr(zeit)}. Schaffst du mehr?`,link,info)),r.knopf('Fertig',()=>history.back(),'soft'));
   }
   r.unten.append(knoepfe,info);
