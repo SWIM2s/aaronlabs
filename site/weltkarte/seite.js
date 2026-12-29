@@ -120,7 +120,7 @@ function link(){
   const weg=()=>history.replaceState(null,'',location.pathname);
   if(was==='duell'){
     const [gebiet,saat,punkte,zeit,...name]=wert.split('.');let wer='';
-    try{wer=decodeURIComponent(name.join('.')).slice(0,20)}catch{}
+    try{wer=kurz(decodeURIComponent(name.join('.')))}catch{}
     if(!(gebiet==='welt'||REGIONEN.some(r=>r.id===gebiet&&r.id!=='ueberblick'))||![saat,punkte,zeit].every(n=>/^\d{1,6}$/.test(n))||+punkte>AUFGABEN)return weg();
     $('auf').hidden=true;$('ruf').hidden=false;
     $('ruf-wer').textContent=wer?`${wer} fordert dich heraus`:'Du wirst herausgefordert';
@@ -132,7 +132,7 @@ function link(){
     const p=Stand.entpacke(wert);weg();if(!p)return;
     const n=Object.keys(p.stand).length,da=Stand.leute.some(x=>x.id===p.id);
     if(!da&&Stand.leute.length>=4)return dialog('Kein Platz mehr',el('p','quiet','Auf diesem Gerät lernen schon vier Personen. Lösche zuerst einen Lernstand und öffne den Link dann noch einmal.'));
-    dialog(p.name?`Lernstand von ${p.name}`:'Lernstand übernehmen',el('p','quiet',`${n} Einträge sind gelernt oder in Arbeit. ${da?'Sie werden mit dem Stand auf diesem Gerät zusammengeführt.':'Du kannst hier damit weiterlernen.'}`),
+    dialog(p.name?`Lernstand von ${p.name}`:'Lernstand übernehmen',el('p','quiet',`${n===1?'Ein Eintrag ist':`${n} Einträge sind`} gelernt oder in Arbeit. ${da?'Das wird mit dem Stand auf diesem Gerät zusammengeführt.':'Du kannst hier damit weiterlernen.'}`),
       el('div','buttons',knopf('Übernehmen',()=>{Stand.vereine(p);offeneRegion=undefined;$('dialog').close();zeichne()}),knopf('Nicht übernehmen',()=>$('dialog').close(),'button soft')));
   }
 }

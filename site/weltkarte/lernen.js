@@ -33,7 +33,7 @@ const Raum={
     r.frage=el('div','frage');r.frage.setAttribute('aria-live','polite');
     r.unten=el('div','unten');
     r.ort=el('div','feld');r.ort.tabIndex=0;r.ort.setAttribute('role','application');
-    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten ein Land wählen, mit der Eingabetaste antworten.');
+    r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten ein Land wählen, mit der Eingabetaste antworten. Diese Übung geht nur mit Blick auf die Karte.');
     const plus=el('button','','+'),minus=el('button','','−'),ganz=el('button');
     plus.setAttribute('aria-label','Näher heran');minus.setAttribute('aria-label','Weiter weg');ganz.setAttribute('aria-label','Ausschnitt zurücksetzen');
     ganz.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
@@ -84,7 +84,7 @@ const Raum={
     r.offen=false;r.lauf=null;r.n.hidden=true;r.n.style.height=r.n.style.top='';document.body.classList.remove('im-raum');
     document.querySelectorAll('header,main,footer').forEach(n=>{n.inert=false});
     document.querySelector('.menu').inert=true;
-    zeichne();r.vorher?.isConnected&&r.vorher.focus({preventScroll:true});
+    zeichne();(r.vorher?.isConnected&&r.vorher!==document.body?r.vorher:document.querySelector('#los button,#wer button'))?.focus({preventScroll:true});
   },
 
   weiter(){

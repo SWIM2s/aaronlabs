@@ -78,8 +78,9 @@ class Karte{
     this.rahmen=rahmen;
     if(!this.b)return;
     const [l,o,r,u]=rahmen,rand=Math.min(this.b,this.h)*.07;
-    const k=grenze(Math.min((this.b-rand*2)/Math.max(r-l,300),(this.h-rand*2)/Math.max(u-o,300)),.001,.55);
-    this.fahre([(l+r)/2,(o+u)/2],k,sanft);
+    // Unten bleibt Platz für die Tasten zum Zoomen
+    const fuss=this.frei?50:0,k=grenze(Math.min((this.b-rand*2)/Math.max(r-l,300),(this.h-fuss-rand*2)/Math.max(u-o,300)),.001,.55);
+    this.fahre([(l+r)/2,(o+u)/2+fuss/2/k],k,sanft);
   }
   fahre(mitte,k,sanft=true){
     cancelAnimationFrame(this.lauf);
@@ -128,15 +129,15 @@ class Karte{
     s.n.style.transform=`translate(${l}px,${o}px)`;
   }
 
-  // Alles, was mit einer Berührung gemeint sein kann, das Wahrscheinlichste zuerst. Kleine Punkte haben eine große Fläche
+  // Alles, was mit einer Berührung gemeint sein kann. Zuerst das, was wirklich unter dem Finger liegt, dann kleine Punkte in der Nähe
   treffer(px,py){
-    const nah=[...this.punkte.values()].filter(p=>p.sicht).map(p=>{const [x,y]=this.aufSchirm(p.x,p.y);return {id:p.id,n:p.n,weit:Math.hypot(x-px,y-py)}})
+    const nah=[...this.punkte.values()].filter(p=>p.sicht).map(p=>{const [x,y]=this.aufSchirm(p.x,p.y);return {id:p.id,n:p.n,weit:Math.hypot(x-px,y-py),rand:p.ozean?p.radius+2:4}})
       .filter(p=>p.weit<22).sort((a,b)=>a.weit-b.weit);
     const r=this.svg.getBoundingClientRect(),unter=(dx,dy)=>{
       const n=document.elementsFromPoint(r.left+px+dx,r.top+py+dy).find(e=>e.parentNode===this.land);
       return n&&{id:n.id_,n};
     };
-    const land=unter(0,0),alle=[...nah.filter(p=>p.weit<13||!land),...land?[land]:[],...nah.filter(p=>p.weit>=13&&land)];
+    const land=unter(0,0),alle=[...nah.filter(p=>p.weit<=p.rand||!land),...land?[land]:[],...nah.filter(p=>p.weit>p.rand&&land)];
     if(!alle.length)for(const w of [7,14]){
       for(let i=0;i<8&&!alle.length;i++){const t=unter(Math.cos(i*Math.PI/4)*w,Math.sin(i*Math.PI/4)*w);if(t)alle.push(t)}
     }

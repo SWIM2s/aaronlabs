@@ -20,7 +20,7 @@ $categories = ['Personal', 'Education', 'Work', 'Money', 'Home', 'Health', 'Trav
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <script src="/assets/brand.js?v=12"></script>
-<link rel="stylesheet" href="/assets/brand.css?v=9">
+<link rel="stylesheet" href="/assets/brand.css?v=10">
 <link rel="stylesheet" href="vault.css?v=1">
 <script type="module" src="vault.js?v=1"></script>
 </head>

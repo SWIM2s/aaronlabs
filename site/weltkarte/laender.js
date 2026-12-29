@@ -151,7 +151,7 @@ IND|Indien|Neu-Delhi|Das große Dreieck, das in den Indischen Ozean ragt.
 NPL|Nepal|Kathmandu|Der Riegel zwischen Indien und China, mit dem Mount Everest.
 BTN|Bhutan|Thimphu|Klein, rechts von Nepal im Himalaja.
 BGD|Bangladesch|Dhaka|Fast ganz von Indien umschlossen, rechts am Golf von Bengalen.
-LKA|Sri Lanka|Colombo|Der Tropfen, der unten von Indien fällt.
+LKA|Sri Lanka|Sri Jayewardenepura Kotte, oft wird Colombo genannt|Der Tropfen, der unten von Indien fällt.
 MDV|Malediven|Malé|Die Inselkette links unter Indien.`],
 ['Ostasien',`
 CHN|China|Peking|Der Riese in Ostasien, mit 14 Nachbarländern.|Volksrepublik China

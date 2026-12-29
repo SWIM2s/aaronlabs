@@ -10,11 +10,12 @@ const Stand={
   get ich(){return Stand.leute.find(p=>p.id===Stand.jetzt)||Stand.leute[0]},
   stufe:id=>Stand.ich?.stand[id]?.[0]||0,
   faellig:id=>{const s=Stand.ich?.stand[id];return !!s&&s[0]>0&&s[1]<=heute()},
-  setze(id,stufe,tage=PAUSE[stufe]){Stand.ich.stand[id]=[stufe,heute()+tage];Stand.sichere()},
+  // Der dritte Wert sagt, dass die Antwort zuletzt falsch war: Dann ist die Pause nur einen Tag lang
+  setze(id,stufe,falsch=false){Stand.ich.stand[id]=[stufe,heute()+(falsch?1:PAUSE[stufe]),falsch];Stand.sichere()},
 
   neu(name){
     const id=[...crypto.getRandomValues(new Uint8Array(5))].map(n=>(n%36).toString(36)).join('');
-    const p={id,name:name.trim().slice(0,20),stand:{}};
+    const p={id,name:kurz(name.trim()),stand:{}};
     Stand.leute.push(p);Stand.jetzt=id;Stand.sichere();return p;
   },
 
@@ -23,20 +24,20 @@ const Stand={
     const s=Stand.stufe(id);
     if(Stand.faellig(id))Stand.setze(id,Math.min(6,s+1));
   },
-  falsch(id){const s=Stand.stufe(id);if(s)Stand.setze(id,Math.max(1,s-2),1)},
+  falsch(id){const s=Stand.stufe(id);if(s)Stand.setze(id,Math.max(1,s-2),true)},
 
-  // Kurzform für Cookie und Link: Kennung~Name~je Eintrag "-" oder Stufe und Tag, in der Reihenfolge von "order"
+  // Kurzform für Cookie und Link: Kennung~Name~je Eintrag "-" oder Stufe (nach einem Fehler a bis f statt 1 bis 6) und Tag, in der Reihenfolge von "order"
   packe(p){
     const name=encodeURIComponent(p.name).replace(/[!'()*~.]/g,z=>'%'+z.charCodeAt(0).toString(16).toUpperCase());
-    const stand=order.map(id=>{const s=p.stand[id];return s?s[0]+grenzeTag(s[1]).toString(36).padStart(3,'0'):'-'}).join('').replace(/-+$/,'');
+    const stand=order.map(id=>{const s=p.stand[id];return s?(s[2]?'0abcdef'[s[0]]:s[0])+grenzeTag(s[1]).toString(36).padStart(3,'0'):'-'}).join('').replace(/-+$/,'');
     return `${p.id}~${name}~${stand}`;
   },
   entpacke(text){
     try{
-      const [id,name,stand='']=text.split('~');
-      if(!/^[0-9a-z]{1,8}$/.test(id)||!/^(-|[1-6][0-9a-z]{3})*$/.test(stand))return null;
-      const p={id,name:decodeURIComponent(name).slice(0,20),stand:{}};
-      (stand.match(/-|[1-6][0-9a-z]{3}/g)||[]).forEach((s,i)=>{if(s!=='-'&&order[i])p.stand[order[i]]=[+s[0],parseInt(s.slice(1),36)]});
+      const [id,name,stand='',...rest]=text.split('~');
+      if(name===undefined||rest.length||!/^[0-9a-z]{1,8}$/.test(id)||!/^(-|[1-6a-f][0-9a-z]{3})*$/.test(stand))return null;
+      const p={id,name:kurz(decodeURIComponent(name)),stand:{}};
+      (stand.match(/-|[1-6a-f][0-9a-z]{3}/g)||[]).forEach((s,i)=>{if(s!=='-'&&order[i])p.stand[order[i]]=[parseInt(s[0],16)>6?parseInt(s[0],16)-9:+s[0],parseInt(s.slice(1),36),s[0]>'9']});
       return p;
     }catch{return null}
   },
@@ -45,7 +46,7 @@ const Stand={
     const alt=Stand.leute.find(p=>p.id===neu.id);
     if(!alt){Stand.leute.push(neu)}
     else for(const id in neu.stand){
-      const a=alt.stand[id],b=neu.stand[id],wann=s=>s[1]-PAUSE[s[0]];
+      const a=alt.stand[id],b=neu.stand[id],wann=s=>s[1]-(s[2]?1:PAUSE[s[0]]);
       if(!a||wann(b)>wann(a)||wann(b)===wann(a)&&b[0]>a[0])alt.stand[id]=b;
     }
     Stand.jetzt=neu.id;Stand.sichere();
@@ -73,6 +74,8 @@ const Stand={
     if(!war&&Stand.leute.length)Stand.sichere();
   },
 };
+// Höchstens 20 Zeichen, ohne halbe Emojis
+const kurz=t=>[...t.toWellFormed?.()??t].slice(0,20).join('');
 const grenzeTag=n=>Math.min(46655,Math.max(0,n));
 addEventListener('pagehide',Stand.cookie);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Stand.cookie()});

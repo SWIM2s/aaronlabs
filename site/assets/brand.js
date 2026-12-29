@@ -3,30 +3,35 @@
 // In <body>:   <header class="bar"></header><script>lab.header()</script>
 
 // The projects. A new one needs one entry here: it then shows up in the menu and on the home page.
-// photo: a picture variable from brand.css, for the menu. number: a function that returns the live figure for the menu.
-// photo, number and label can be left out. url: the full address, for a project on a subdomain.
+// draw: the small drawing on its menu card, on a field of 96 by 96. One shape with class "tint" first, then lines (BRAND.md, section 7).
+// url: the full address, for a project on a subdomain.
 // menuOnly: no row on the home page.
 const lab={
   projects:[
-    // Strava only allows the data to be shown to Aaron. "locked" means: no figure on devices that are not signed in there
-    {name:'Running',path:'running',locked:true,short:'My distance and best times',text:'My runs, month by month, and how my best times are coming down. Only I can open them.',button:'See my running',photo:'--track',label:'Best 5K',
-      number:async()=>lab.clock(Math.min(...(await lab.data('/running/data.php')).runs.map(r=>r[3]||Infinity)))},
+    // Strava only allows the data to be shown to Aaron. "locked" means: no numbers on the home page on devices that are not signed in there
+    {name:'Running',path:'running',locked:true,short:'My distance and best times',text:'My runs, month by month, and how my best times are coming down. Only I can open them.',button:'See my running',
+      draw:'<rect class="tint" x="27" y="37" width="42" height="24" rx="12"/><rect x="3" y="13" width="90" height="72" rx="36"/><rect x="15" y="25" width="66" height="48" rx="24"/><path d="M48 13v12"/>'},
     // On Aaron's own devices it leads straight to the desk, on all others to the form
-    {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something'},
+    {name:'Coaching',get path(){return lab.isIn('coaching/desk')?'coaching/desk':'coaching'},short:'Questions, files and answers',text:'Send me a question or a file, and I send it back with my notes.',button:'Ask me something',
+      draw:'<circle class="tint" cx="67" cy="67" r="17"/><path d="M46 82H24a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6h28l18 18v14M52 12v18h18M30 44h22M30 57h13M59 67l6 6 11-12"/>'},
     // Only the link is here. The vault has its own password, and its documents are encrypted
-    {name:'Vault',path:'vault',url:'https://vault.aaronlab.de/',short:'My private documents',menuOnly:true},
-    {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
-      number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
-    {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
-    // In German. draw is the small drawing for the new menu
-    {name:'World map',path:'weltkarte',short:'Learn every country',text:'A page in German for learning all 197 countries by heart, region by region, with a map, a quiz and a duel for two.',button:'Learn the map',
+    {name:'Vault',path:'vault',url:'https://vault.aaronlab.de/',short:'My private documents',menuOnly:true,
+      draw:'<circle class="tint" cx="52" cy="45" r="13"/><rect x="8" y="11" width="80" height="68" rx="9"/><rect x="20" y="23" width="56" height="44" rx="4"/><path d="M22 79v7M74 79v7M52 45l6-6M20 34h-5M20 56h-5"/>'},
+    {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',
+      draw:'<path class="tint" d="M48 58l36 15-36 15-36-15z"/><circle cx="48" cy="13" r="5"/><path d="M48 18c9 7 14 14 13 22-1 6-5 9-9 11h-8c-4-2-8-5-9-11-1-8 4-15 13-22zM51 27l-6 10M36 51h24M43 51c0 11-3 17-9 23M53 51c0 11 3 17 9 23M30 74h36v7H30z"/>'},
+    {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',
+      draw:'<path class="tint" d="M4 85c5-19 18-28 32-23 9 3 15 2 23-2 15-7 29 3 33 25z"/><path d="M54 68C39 52 33 43 33 32a21 21 0 0 1 42 0c0 11-6 20-21 36z"/><circle cx="54" cy="32" r="7"/>'},
+    // In German. No row on the home page until Aaron says so
+    {name:'World map',path:'weltkarte',short:'Learn every country',text:'A page in German for learning all 197 countries by heart, region by region, with a map, a quiz and a duel for two.',button:'Learn the map',menuOnly:true,
       draw:'<path class="tint" d="M26 27c8-7 19-6 22 1s-5 9-3 15-3 13-9 11-13-15-10-27z"/><circle cx="48" cy="43" r="33"/><ellipse cx="48" cy="43" rx="14" ry="33"/><path d="M15 43h66M48 76v11M32 87h32"/>'},
-    {name:'Research',path:'research',short:'My master’s thesis',text:'My master’s thesis on one page: what firms do with their research when several crises hit at once.',button:'See my research',photo:'--research',label:'Thesis grade',number:async()=>'9/10'},
+    {name:'Research',path:'research',short:'My master’s thesis',text:'My master’s thesis on one page: what firms do with their research when several crises hit at once.',button:'See my research',
+      draw:'<path class="tint" d="M48 27c10-8 24-10 37-8v53c-13-2-27 0-37 8z"/><path d="M48 27c-10-8-24-10-37-8v53c13-2 27 0 37 8 10-8 24-10 37-8V19c-13-2-27 0-37 8zM48 27v53M21 33c6 0 12 1 17 4M21 46c6 0 12 1 17 4"/>'},
   ],
 
   // Aaron's own pages, behind a password or a private link. They come first in the menu, but only on devices that are signed in there
   mine:[
-    {name:'Write',path:'write',short:'My writing space'},
+    {name:'Write',path:'write',short:'My writing space',
+      draw:'<path class="tint" d="M14 74c10-10 16 8 26 0s14 6 24-1 12 1 18-1v12H14z"/><path d="M73 10l13 13-41 41-18 5 5-18zM63 20l13 13M12 84h72"/>'},
   ],
   signedIn(path,on){try{on?localStorage.setItem('lab-in-'+path,1):localStorage.removeItem('lab-in-'+path)}catch{}},
   isIn:path=>{try{return !!localStorage.getItem('lab-in-'+path)}catch{return false}},
@@ -36,7 +41,6 @@ const lab={
     const text=lab.isIn('coaching/desk')?'Account':'Sign in';
     return `<a class="open me" href="/signin/" aria-label="${text}"${location.pathname==='/signin/'?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 20c.7-4.300 3.700-6.300 7.500-6.300s6.800 2 7.500 6.300"/></svg><span>${text}</span></a>`;
   },
-  figure:p=>p.locked&&!lab.isIn(p.path)?undefined:p.number,
   menu:()=>[...lab.mine.filter(p=>lab.isIn(p.path)),...lab.projects],
   link:p=>p.url||`/${p.path}/`,
 
@@ -71,22 +75,14 @@ const lab={
     entries.forEach((p,i)=>{
       const entry=el('a','entry');entry.href=lab.link(p);
       if(location.pathname.startsWith(`/${p.path.split('/')[0]}/`))entry.setAttribute('aria-current','page');
-      if(p.photo){const pic=el('span','thumb');pic.dataset.photo=p.photo;entry.append(pic)}
-      entry.append(el('span','about',el('span','fig',p.name),el('span','quiet',p.short),el('span','path',p.url?new URL(p.url).host:'aaronlab.de/'+p.path)));
-      if(lab.figure(p))entry.append(el('span','now',el('span','fig','\u00a0'),el('span','quiet',p.label)));
+      entry.append(el('span','fig',p.name),el('span','quiet',p.short),el('span','path quiet',p.url?new URL(p.url).host:'aaronlab.de/'+p.path));
+      if(p.draw)entry.insertAdjacentHTML('beforeend',`<svg class="draw" viewBox="0 0 96 96" aria-hidden="true">${p.draw}</svg>`);
       const row=el('li','',entry);row.style.setProperty('--i',i);menu.querySelector('ul').append(row);
     });
 
     // Opens and closes with the button; closes with Escape, a click outside, or when the focus leaves
     const isOpen=()=>opener.getAttribute('aria-expanded')==='true';
-    let filled=false;
-    // The pictures load when someone reaches for the menu, not with every page
-    const pictures=()=>menu.querySelectorAll('.thumb').forEach(t=>t.style.setProperty('--photo',`var(${t.dataset.photo})`));
-    opener.addEventListener('pointerenter',pictures,{once:true});
-    const set=on=>{
-      opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on);
-      if(on&&!filled){filled=true;pictures();entries.forEach((p,i)=>lab.figure(p)?.().then(n=>{menu.querySelectorAll('.entry')[i].querySelector('.now .fig').textContent=n}).catch(()=>menu.querySelectorAll('.entry')[i].querySelector('.now').remove()))}
-    };
+    const set=on=>{opener.setAttribute('aria-expanded',on);menu.inert=!on;document.body.classList.toggle('menu-open',on)};
     opener.addEventListener('click',()=>set(!isOpen()));
     document.querySelector('.veil').addEventListener('click',()=>set(false));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){set(false);opener.focus()}});
