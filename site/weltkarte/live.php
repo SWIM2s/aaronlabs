@@ -8,6 +8,9 @@ declare(strict_types=1);
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
 const ROOMS = '/welt-live';
+const HERE = '/welt-da';
+const ONLINE = 25000;    // the page says every five seconds that it is open
+const CALL = 90000;      // how long an invitation to a duel shows
 const ROUNDS = 10;
 const TIME = 60000;     // for one country
 const HURRY = 30000;    // what is left for the others once the first point is set
@@ -75,21 +78,62 @@ function countries(): array
     return $ids;
 }
 
-/** $self: the account was made without an invitation. The list of waiting people only connects those Aaron invited; everyone else plays with a link. */
-function live(string $do, string $me, string $name, bool $self): array
+/** Notes that someone has the page open. Only the last moment is kept, and only for half a minute. */
+function present(string $me, bool $self): array
 {
-    if ($do === 'live-offen') {   // duels to join, and one's own that is still running
-        $list = [];
-        $hidden = fn(array $players) => $self || array_filter($players, fn($p) => !empty($p['self']));
-        foreach (load(ROOMS) ?? [] as $key => $room) {
-            $phase = stage($room)[0];
-            $mine = isset($room['players'][$me]);
-            $others = array_filter($room['players'], fn($p, $id) => (string) $id !== $me && !$p['left'] && $p['seen'] > now() - 180000, ARRAY_FILTER_USE_BOTH);
-            $open = $phase === 'lobby' && !$hidden($room['players']) && $others && count($room['players']) < 4;
-            if ($open || ($mine && $others && $phase !== 'lobby' && $phase !== 'ende')) $list[] = ['id' => (string) $key, 'laeuft' => !$open, 'namen' => array_column(array_values($others), 'name')];
-        }
-        return ['offen' => array_reverse($list)];   // the newest first
+    $here = load(HERE) ?? [];
+    if (($here[$me]['seen'] ?? 0) < now() - 9000 || !empty($here[$me]['self']) !== $self) $here = locked(function () use ($me, $self) {
+        $here = array_filter(load(HERE) ?? [], fn($p) => $p['seen'] > now() - ONLINE);
+        $here[$me] = ['seen' => now()] + ($self ? ['self' => true] : []);
+        save(HERE, $here);
+        return $here;
+    });
+    return array_filter($here, fn($p) => $p['seen'] > now() - ONLINE);
+}
+
+/** What waits for someone: calls to them, duels to join, their own that is still running, and who else is online. */
+function news(string $me, array $accounts, bool $self): array
+{
+    // Strangers never see each other: whoever signed up without an invitation neither sees this list nor is in it
+    $hidden = fn(array $players) => $self || array_filter($players, fn($p) => !empty($p['self']));
+    $online = array_map(fn() => 'frei', array_filter(present($me, $self), fn($p) => empty($p['self'])));
+    $open = $calls = $mine = [];
+    foreach (load(ROOMS) ?? [] as $key => $room) {
+        $phase = stage($room)[0];
+        $between = $phase === 'lobby' || $phase === 'ende';
+        $in = isset($room['players'][$me]) && !$room['players'][$me]['left'];
+        $there = array_filter($room['players'], fn($p) => !$p['left']);
+        $others = array_filter($there, fn($p, $id) => (string) $id !== $me && $p['seen'] > now() - 180000, ARRAY_FILTER_USE_BOTH);
+        $names = array_column(array_values($others), 'name');
+        foreach ($there as $id => $p) if (!$between && here($p) && empty($p['self'])) $online[$id] = 'spielt';
+        if ($in && $between) $mine = ['drin' => $there, 'rufe' => $room['calls'] ?? []];
+        $call = $room['calls'][$me] ?? null;
+        if ($call && !$call['no'] && $call['until'] > now() && $between && !$in && count($there) < 4 && isset($others[$call['from']])) {
+            $calls[] = ['id' => (string) $key, 'name' => $others[$call['from']]['name'], 'gebiet' => $room['area'], 'bis' => $call['until']];
+        } elseif ($phase === 'lobby' && !$in && !$hidden($room['players']) && $others && count($there) < 4) $open[] = ['id' => (string) $key, 'laeuft' => false, 'namen' => $names];
+        elseif (isset($room['players'][$me]) && $others && !$between) $open[] = ['id' => (string) $key, 'laeuft' => true, 'namen' => $names];
     }
+    $list = [];
+    foreach ($self ? [] : $online as $id => $state) {
+        if ((string) $id === $me || !isset($accounts[$id]) || isset($mine['drin'][$id])) continue;
+        $call = $mine['rufe'][$id] ?? null;
+        if ($call && $call['until'] > now() && $state === 'frei') $state = $call['no'] ? 'nein' : 'gerufen';
+        $list[] = ['id' => (string) $id, 'name' => $accounts[$id]['name'], 'wie' => $state];
+    }
+    usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    return ['offen' => array_reverse($open), 'rufe' => array_reverse($calls), 'da' => $self ? null : $list];   // the newest first
+}
+
+/** $self: the account was made without an invitation. Only those Aaron invited see each other online; everyone else plays with a link. */
+function live(string $do, string $me, array $accounts, bool $self): array
+{
+    $name = $accounts[$me]['name'];
+    if ($do === 'live-offen') return news($me, $accounts, $self);
+    if ($do === 'live-nein') return changeRooms(function (array &$rooms) use ($me) {
+        // After a no, the same duel cannot call again for a few minutes
+        foreach ($rooms as $key => $room) if ($key === typed('raum') && isset($room['calls'][$me])) $rooms[$key]['calls'][$me] = ['no' => true, 'until' => now() + 300000] + $room['calls'][$me];
+        return [];
+    });
     $player = ['name' => $name, 'seen' => now(), 'left' => false, 'ready' => false, 'wins' => 0] + ($self ? ['self' => true] : []);
     if ($do === 'live-neu') {
         $area = typed('gebiet');
@@ -117,7 +161,7 @@ function live(string $do, string $me, string $name, bool $self): array
         if (!$room || !isset($room['players'][$me])) throw new Problem($gone);
         if (!$room['players'][$me]['left'] && $room['players'][$me]['seen'] > now() - 4000) return view($key, $room, $me);
     }
-    return changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone) {
+    return changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone, $self) {
         if (!isset($rooms[$key])) throw new Problem($gone);
         $room = &$rooms[$key];
         [$phase, $round, $until] = stage($room);
@@ -128,6 +172,7 @@ function live(string $do, string $me, string $name, bool $self): array
             if (count($room['players']) >= 4) throw new Problem('In diesem Duell sind schon vier Leute.');
             $room['players'][$me] = $player;
         } elseif (!$in) throw new Problem($gone);
+        if ($do === 'live-rein') unset($room['calls'][$me]);
         $room['used'] = now();
         $my = &$room['players'][$me];
         $my['seen'] = now();
@@ -141,6 +186,12 @@ function live(string $do, string $me, string $name, bool $self): array
         } elseif ($do === 'live-bereit' && ($phase === 'lobby' || $phase === 'ende')) {
             $my['ready'] = true;
             $new = countries();
+        } elseif ($do === 'live-rufen' && ($phase === 'lobby' || $phase === 'ende')) {
+            $who = typed('wen');
+            $there = (load(HERE) ?? [])[$who] ?? null;
+            if ($self || !$there || !empty($there['self']) || $there['seen'] < now() - ONLINE) throw new Problem('Diese Person ist gerade nicht mehr online.');
+            $old = $room['calls'][$who] ?? null;
+            if (!isset($room['players'][$who]) || $room['players'][$who]['left']) if (!$old || $old['until'] < now() || (!$old['no'] && ($room['players'][$old['from']]['left'] ?? true))) $room['calls'][$who] = ['from' => $me, 'until' => now() + CALL, 'no' => false];
         } elseif ($do === 'live-tipp' && $phase === 'frage' && typed('runde') === (string) $round && !isset($room['tips'][$round][$me])) {
             foreach (['x', 'y', 'km'] as $n) if (!preg_match('/^-?\d{1,5}$/D', typed($n))) throw new Problem('Dieser Punkt ist nicht lesbar.');
             $km = max(0, min(20100, (int) typed('km')));

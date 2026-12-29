@@ -47,6 +47,7 @@ const Ton={
   daneben:()=>Ton.spiele([[440,0,.3]],.08),
   sieg:()=>Ton.spiele([[523,0,.2],[659,.13,.2],[784,.26,.2],[1047,.39,.7]],.13),
   schluss:()=>Ton.spiele([[587,0,.25],[440,.2,.5]],.1),
+  klopf:()=>Ton.spiele([[784,0,.18],[988,.16,.4]],.12),
   knopf(){
     const b=lab.el('button','zu ton');b.type='button';
     const zeig=()=>{
@@ -74,7 +75,8 @@ const Raum={
     ganz.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
     [plus,minus,ganz].forEach(b=>b.type='button');
     r.ort.append(el('div','zoom',plus,minus,ganz));
-    r.n.append(el('div','kopf',r.zu,el('div','strich',r.strich),r.stand,r.ton),el('div','seite',r.frage,r.unten),r.ort);
+    r.klopf=el('div','klopf');r.klopf.setAttribute('role','status');
+    r.n.append(el('div','kopf',r.zu,el('div','strich',r.strich),r.stand,r.ton),el('div','seite',r.frage,r.unten),r.ort,r.klopf);
     // Das Feld bleibt von Frage zu Frage dasselbe, sonst schließt sich auf dem iPhone jedes Mal die Tastatur
     r.feld=el('input');Object.assign(r.feld,{type:'text',autocomplete:'off',spellcheck:false,enterKeyHint:'done'});
     r.feld.setAttribute('autocapitalize','words');r.feld.setAttribute('autocorrect','off');r.feld.setAttribute('aria-label','Name');
@@ -293,7 +295,7 @@ const Raum={
       if(e.shiftKey&&i<=0){e.preventDefault();alle.at(-1).focus()}else if(!e.shiftKey&&i===alle.length-1){e.preventDefault();alle[0].focus()}
       return;
     }
-    if(e.target.tagName==='INPUT')return;
+    if(e.target.tagName==='INPUT'||r.klopf.contains(e.target))return;
     if(r.lauf?.live)return r.lauf.live.taste(e);
     const wahl=r.unten.querySelectorAll('.wahl button');
     if(wahl.length&&/^[1-4]$/.test(e.key)){wahl[e.key-1]?.click();return}

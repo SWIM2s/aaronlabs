@@ -75,7 +75,7 @@ function handle(): array
             return ['stand' => $stand];
         });
     }
-    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'][$id]['name'], isset($all['accounts'][$id]['self']));
+    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'], isset($all['accounts'][$id]['self']) && !isCoach(config()));
     throw new Problem('Das kennt diese Seite nicht.');
 }
 

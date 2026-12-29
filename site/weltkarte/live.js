@@ -58,46 +58,106 @@ const Erde={
 };
 
 const Live={
-  raum:null,offen:[],
+  raum:null,offen:[],rufe:[],da:null,
 
   // ---- Hinein und hinaus ----
   neu:gebiet=>Live.betrete({do:'live-neu',gebiet}),
   rein:id=>Live.betrete({do:'live-rein',raum:id}),
-  async betrete(was){
-    const start=Date.now(),d=await Stand.frage({...was,id:Stand.konto.id}),r=Raum,l={art:'live',live:Live};
+  // Einer Einladung folgen, auch mitten aus einer Übung oder aus einem anderen Duell, das noch nicht läuft
+  folge:id=>Live.versuche(()=>Live.betrete({do:'live-rein',raum:id},Raum.lauf)),
+  async betrete(was,statt){
+    const vorher=Live.raum&&Live.id,start=Date.now(),d=await Stand.frage({...was,id:Stand.konto.id}),r=Raum,l={art:'live',live:Live};
     // Wer inzwischen etwas anderes angefangen hat, wird nicht herausgerissen
-    if(r.offen)return Live.raus(d.id);
-    clearTimeout(r.gleich);
+    if(r.offen&&(!statt||r.lauf!==statt||Live.raum&&!['lobby','ende'].includes(Live.raum.phase)))return Live.raus(d.id);
+    clearTimeout(r.gleich);r.n.classList.remove('knapp');
+    if(vorher&&vorher!==d.id)Live.raus(vorher);
     r.auf();r.lauf=l;r.jetzt=null;r.antwort=null;r.fertig=false;r.n.dataset.art='live';
     r.karte.ozeane=r.karte.kontinente=false;r.karte.sibirien.style.display='none';
     Object.assign(Live,{raum:d,id:d.id,bild:'',punkt:null,gesendet:-1,sendet:false,aus:'',versatz:null,stumm:0});
     r.ort.setAttribute('aria-label','Karte. Mit den Pfeiltasten den Punkt bewegen, mit der Eingabetaste setzen. Dieses Spiel geht nur mit Blick auf die Karte.');
     r.zu.focus({preventScroll:true});
-    Live.neues(d,start);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();
+    Live.neues(d,start);clearInterval(Live.takt);Live.takt=setInterval(Live.uhr,200);Live.plan();Live.schau();
   },
   zu(){
     Raum.n.classList.remove('knapp');
     clearInterval(Live.takt);clearTimeout(Live.naechste);
-    const id=Live.id;Live.raum=null;Raum.karte.stecke([]);
+    const id=Live.id;Live.raum=Live.online=Live.info=null;Raum.karte.stecke([]);
     Live.raus(id);
   },
   raus:id=>Stand.frage({do:'live-raus',id:Stand.konto?.id||'',raum:id},{keepalive:true}).catch(()=>{}).then(Live.schau),
-  // Welche Duelle warten gerade? Steht auf der Startseite
+  // Wer ruft, welche Duelle warten und wer ist online? Damit sagt die Seite auch, dass sie offen ist
   async schau(){
-    if(!Stand.konto||Stand.abgelaufen){Live.offen=[];return Live.zeigeOffene()}
-    try{Live.offen=(await Stand.frage({do:'live-offen',id:Stand.konto.id})).offen}catch{return}
-    Live.zeigeOffene();
+    const nr=Live.nr=(Live.nr||0)+1;let d={offen:[],rufe:[],da:null};
+    if(Stand.konto&&!Stand.abgelaufen)try{d=await Stand.frage({do:'live-offen',id:Stand.konto.id})}catch{return}
+    if(nr!==Live.nr)return;
+    Object.assign(Live,d);Live.zeige();
   },
+  zeige(){Live.zeigeOffene();Live.zeigeDa();Live.melde()},
+  // Alle fünf Sekunden, aber nicht während einer Runde. Wer eine Viertelstunde nichts tut, gilt nicht mehr als online
+  puls(){
+    if(document.hidden||!Stand.konto||Live.raum&&!['lobby','ende'].includes(Live.raum.phase))return;
+    if(Date.now()-Live.wach<9e5)return Live.schau();
+    Live.nr++;Object.assign(Live,{offen:[],rufe:[],da:Live.da&&[]});Live.zeige();
+  },
+  wach:Date.now(),
   zeigeOffene(){
     const ort=$('wartet'),neu=JSON.stringify(Live.offen);
     ort.hidden=!Live.offen.length;
     if(ort.dataset.war===neu)return;
     ort.dataset.war=neu;
-    ort.replaceChildren(...Live.offen.map(o=>{
-      const wer=o.namen.join(' und ');
-      return lab.el('div','',lab.el('p','',o.laeuft?`Dein Duell mit ${wer} läuft noch.`:`${wer} ${o.namen.length>1?'warten':'wartet'} auf ein Live-Duell.`),
-        knopf(o.laeuft?'Zurück ins Duell':'Mitspielen',()=>Live.versuche(()=>Live.rein(o.id))));
-    }));
+    ort.replaceChildren(...Live.offen.map(o=>el('div','',el('p','',Live.satz(o)),
+      knopf(o.laeuft?'Zurück ins Duell':'Mitspielen',()=>Live.versuche(()=>Live.rein(o.id))))));
+  },
+  satz:o=>{const wer=o.namen.join(' und ');return o.laeuft?`Dein Duell mit ${wer} läuft noch.`:`${wer} ${o.namen.length>1?'warten':'wartet'} auf ein Live-Duell.`},
+
+  // Wer online ist, auf der Startseite und im Duell. Wer schon wartet, steht auf der Startseite darüber
+  zeigeDa(){
+    const imDuell=!!Live.raum,orte=[$('da'),Live.online].filter(Boolean),voll=imDuell&&Live.raum.wer.filter(p=>p.da).length>3;
+    orte.forEach(ort=>{
+      const hier=ort===Live.online,leute=voll&&hier?[]:Live.da||[],neu=JSON.stringify([leute,hier]);
+      ort.hidden=!leute.length;
+      if(ort.dataset.war===neu)return;
+      const fokus=ort.contains(document.activeElement)&&document.activeElement.dataset.wen;
+      ort.dataset.war=neu;
+      ort.replaceChildren(el('h3','','Gerade online'),el('ul','spieler',...leute.map(p=>{
+        const b=knopf('Einladen',()=>Live.lade(p.id),'button line');b.dataset.wen=p.id;b.setAttribute('aria-label',`${p.name} zum Live-Duell einladen`);
+        return el('li','',el('span','name',p.name),p.wie==='frei'?b:el('span','quiet',{spielt:'spielt gerade',gerufen:'eingeladen',nein:'möchte gerade nicht'}[p.wie]));
+      })));
+      if(fokus)(ort.querySelector(`[data-wen="${fokus}"]`)||(hier?Raum.ort:$('los').querySelector('button')))?.focus({preventScroll:true});
+    });
+    if(Live.info&&Live.raum?.phase==='lobby')Live.leute();
+  },
+  // Lädt jemanden ein. Von der Startseite aus entsteht dabei das Duell
+  lade:wen=>Live.versuche(async()=>{
+    if(!Live.raum)await Live.neu(gebiet);
+    if(!Live.raum)return;
+    await Stand.frage({do:'live-rufen',id:Stand.konto.id,raum:Live.id,wen});
+    await Live.schau();
+  }),
+
+  // Die Meldung oben am Rand: Jemand lädt ein, oder jemand wartet. Bei einem Test stört nur eine echte Einladung
+  weg:new Set(),
+  melde(){
+    // Während einer Runde und hinter einem offenen Fenster bleibt sie weg
+    const still=$('dialog').open||Live.raum&&!['lobby','ende'].includes(Live.raum.phase);
+    const lauf=Raum.lauf,karteZuSehen=!Raum.offen&&$('wartet').getBoundingClientRect().bottom>60&&$('wartet').getBoundingClientRect().top<innerHeight-60;
+    const ruf=!still&&Live.rufe.find(o=>!Live.weg.has(o.id+o.bis));
+    const wartet=!ruf&&!still&&!Live.raum&&!karteZuSehen&&(!Raum.offen||['lernen','wiederholen'].includes(lauf?.art))&&Live.offen.find(o=>!o.laeuft&&!Live.weg.has(o.id));
+    const o=ruf||wartet,orte=[$('klopf'),Raum.klopf].filter(Boolean),ort=Raum.offen?Raum.klopf:$('klopf');
+    const was=o?o.id+(o.bis||''):'';
+    const drin=orte.some(n=>n.contains(document.activeElement));
+    orte.forEach(n=>{if(n!==ort||n.dataset.war!==was){n.replaceChildren();n.dataset.war=''}});
+    // Verschwindet die Meldung unter den Tasten, geht es im Raum oder auf der Seite weiter
+    if(drin&&!orte.some(n=>n.contains(document.activeElement)))(Raum.offen?Raum.ort:$('los').querySelector('button'))?.focus({preventScroll:true});
+    if(!o||!ort||ort.dataset.war===was)return;
+    ort.dataset.war=was;
+    const nein=()=>{
+      Live.weg.add(was).add(o.id);Live.melde();
+      if(ruf)Stand.frage({do:'live-nein',id:Stand.konto?.id||'',raum:o.id}).catch(()=>{});
+    };
+    ort.replaceChildren(el('div','',el('p','',ruf?`${o.name} lädt dich zum Live-Duell ein, mit Ländern aus ${gebietName(o.gebiet)}.`:Live.satz(o)),
+      el('div','buttons',knopf('Mitspielen',()=>Live.folge(o.id),'button line'),knopf('Nicht jetzt',nein,'text'))));
+    if(ruf&&Live.geklopft!==was){Live.geklopft=was;Ton.klopf()}
   },
   async versuche(tun){
     if(Live.laedt)return;
@@ -144,7 +204,8 @@ const Live={
     const bild=[d.phase,d.runde,d.laender.join()].join();
     if(bild!==Live.bild){
       // Klänge nur bei einem Wechsel, nicht beim Zurückkommen in ein laufendes Duell
-      Live.wechsel=!!Live.bild;Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]()}
+      Live.wechsel=!!Live.bild;Live.bild=bild;Live.seit=Date.now();Live.bilder[d.phase]();
+      if(d.phase==='ende')Live.schau();else Live.melde()}
     Live.leute();Live.uhr();
     // Ein Punkt, der unterwegs verloren ging, geht noch einmal los
     if(d.phase==='frage'&&Live.gesendet===d.runde&&!Live.tipps(d.runde)[Stand.konto.id])Live.schicke();
@@ -176,16 +237,17 @@ const Live={
     const info=meldung();
     r.frage.replaceChildren(el('h2','','Live-Duell'),el('p','quiet',`Zehn Länder aus ${gebietName(Live.raum.gebiet)}. Setz deinen Punkt so nah wie möglich, im Land gibt es 1.000 Punkte.`));
     r.frage.lastChild.classList.add('lang');
-    Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=info;
-    r.unten.replaceChildren(Live.liste,Live.wahl,info);
+    Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=info;Live.online=el('div','da');
+    r.unten.replaceChildren(Live.liste,Live.wahl,info,Live.online);
     Live.link=knopf('Link schicken',()=>teile('Spielst du mit? Live-Duell auf der Weltkarte:',`${location.origin+location.pathname}#live=${Live.id}`,info),'button soft');
+    Live.zeigeDa();
   },
   countdown(){
     const r=Raum;
     r.karte.stecke([]);r.karte.ohneSchilder();r.karte.male(()=>'');Live.rahmen();
     r.frage.replaceChildren(el('p','quiet','Gleich geht es los'),el('h2','zahl',''));
     r.unten.replaceChildren(el('p','hilfe','Tippe auf die Karte, um deinen Punkt zu setzen. Du kannst ihn verschieben, bis du fertig bist. Hat jemand gesetzt, bleiben den anderen höchstens 30 Sekunden.'));
-    Live.liste=Live.wahl=null;
+    Live.liste=Live.wahl=Live.online=null;
   },
   rahmen(){const g=Live.raum.gebiet,r=Raum;r.karte.zeige(r.ausschnitt=g==='welt'?WELT:rahmenVon(REGIONEN.find(x=>x.id===g).dinge,r.daten))},
   land:()=>DINGE[Live.raum.laender[Live.raum.runde]],
@@ -249,8 +311,8 @@ const Live={
     k.zeige(d.gebiet==='welt'?WELT:rahmenVon(d.laender.map(i=>DINGE[i]),r.daten));
     d.laender.forEach(id=>k.schild(id,DINGE[id].name,'leise'));
     r.frage.replaceChildren(el('h2','',vorn.length>1?'Unentschieden':vorn[0]===ich?'Gewonnen':`${vorn[0].name} gewinnt`),el('p','quiet','Grün auf der Karte: Da war niemand näher dran als du.'));
-    Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=meldung();Live.link=null;
-    r.unten.replaceChildren(Live.liste,Live.wahl,Live.info);
+    Live.liste=el('ul','spieler');Live.wahl=el('div','buttons');Live.info=meldung();Live.link=null;Live.online=el('div','da');
+    r.unten.replaceChildren(Live.liste,Live.wahl,Live.info,Live.online);Live.zeigeDa();
   },
 
   bereit(){
@@ -265,7 +327,7 @@ const Live={
       if(Live.andere.textContent!==text)Live.andere.textContent=text;
     }
     if(!Live.liste)return;
-    const neu=JSON.stringify([d.phase,d.runde,d.wer]);if(Live.liste.dataset.war===neu)return;
+    const neu=JSON.stringify([d.phase,d.runde,d.wer,Live.da&&!Live.da.length]);if(Live.liste.dataset.war===neu)return;
     const erst=!Live.liste.dataset.war;Live.liste.dataset.war=neu;
     const reihe=d.phase==='lobby'?d.wer:[...d.wer].sort((a,b)=>b.punkte-a.punkte),dazu=i=>Live.tipps(d.runde)[i]?.punkte||0;
     Live.liste.replaceChildren(...reihe.filter(p=>d.phase!=='lobby'||p.da||p===ich).map(p=>el('li',p===ich?'ich':'',
@@ -278,7 +340,7 @@ const Live={
     const start=knopf(ich.bereit?'Warte auf die anderen':d.phase==='ende'?'Revanche':'Bereit',Live.bereit);start.disabled=ich.bereit||!da.length;
     Live.wahl.replaceChildren(...d.phase==='lobby'?da.length?[start,Live.link]:[Live.link]:[...da.length?[start]:[],knopf('Fertig',()=>history.back(),'button soft')]);
     if(fokus)Live.wahl.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
-    Live.info.textContent=!da.length?d.phase==='ende'?'Außer dir ist niemand mehr da.':'Wer angemeldet ist, sieht dein Duell auch auf der Startseite der Weltkarte.':'';
+    Live.info.textContent=!da.length?d.phase==='ende'?'Außer dir ist niemand mehr da.':!Live.da?'Schick den anderen den Link, damit sie mitspielen können.':Live.da.length?'':'Gerade ist sonst niemand online. Schick einen Link, oder warte: Wer die Weltkarte öffnet, sieht dein Duell.':'';
   },
   netz(weg){
     Live.zeile||=Object.assign(meldung(),{textContent:'Die Verbindung hakt gerade. Es geht weiter, sobald sie wieder da ist.'});
