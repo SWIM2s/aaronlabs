@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Weltkarte lernen</title>
+<meta name="description" content="Alle Länder der Welt auswendig lernen, Region für Region, mit Karte, Quiz und Duell.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Für den Startbildschirm: öffnet sich dann ohne Adresszeile -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weltkarte">
+<link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
+<link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="karte.json?v=1" as="fetch" crossorigin>
+<script src="/assets/brand.js?v=12"></script>
+<link rel="stylesheet" href="/assets/brand.css?v=9">
+<link rel="stylesheet" href="weltkarte.css?v=1">
+</head>
+<body>
+<header class="bar"></header><script>lab.header()</script>
+
+<main>
+<section class="wrap ruf" id="ruf" hidden>
+  <div><h1 id="ruf-wer"></h1><p class="quiet" id="ruf-was"></p>
+  <div class="buttons"><button class="button" type="button" id="ruf-an">Duell annehmen</button><button class="button soft" type="button" id="ruf-ab">Zur Weltkarte</button></div></div>
+</section>
+
+<section class="wrap hero" id="auf">
+  <h1>Die ganze Welt im Kopf</h1>
+  <div>
+    <p class="quiet" id="satz">197 Länder, in kleinen Schritten. Erst ansehen, dann auf der Karte finden, dann den Namen selbst wissen.</p>
+    <div class="buttons" id="los"></div>
+    <p class="quiet wer" id="wer" hidden></p>
+  </div>
+</section>
+
+<section class="wrap" aria-label="Deine Weltkarte">
+  <div class="welt-feld">
+    <div class="feld" id="karte"></div>
+    <div class="info" id="info" role="status" hidden></div>
+  </div>
+  <dl class="facts">
+    <div><dt><i class="sitzt"></i>Sitzt</dt><dd class="fig" id="n-sitzt"></dd></div>
+    <div><dt><i class="uebt"></i>In Arbeit</dt><dd class="fig" id="n-uebt"></dd></div>
+    <div><dt><i></i>Noch neu</dt><dd class="fig" id="n-neu"></dd></div>
+  </dl>
+  <p class="quiet klein">Ein Land sitzt, wenn du es an mehreren Tagen gewusst hast. Tippe auf ein Land, um mehr zu sehen.</p>
+</section>
+<noscript><p class="wrap quiet">Diese Seite braucht JavaScript.</p></noscript>
+<p class="wrap quiet" id="problem" hidden>Die Karte konnte nicht geladen werden. Lade die Seite bitte noch einmal.</p>
+
+<section class="wrap weg" id="weg" aria-labelledby="weg-h">
+  <div class="kopfzeile"><h2 id="weg-h">Schritt für Schritt</h2><p class="quiet">Ein Schritt dauert etwa fünf Minuten. Die Reihenfolge ist ein Vorschlag, du kannst überall anfangen.</p></div>
+  <div class="regionen" id="regionen"></div>
+</section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>Kannst du alle 197?</h2></div>
+  <div><p class="quiet">Der große Test fragt jedes Land einmal. Was du schon weißt, musst du danach nicht mehr lernen. Du kannst jederzeit aufhören, richtige Antworten zählen trotzdem.</p>
+  <div class="buttons"><button class="button soft" type="button" data-test="finden">Auf der Karte finden</button><button class="button soft" type="button" data-test="tippen">Namen eintippen</button></div></div>
+</div></section>
+
+<section class="wrap two duell" aria-labelledby="duell-h">
+  <div><h2 id="duell-h">Zu zweit</h2></div>
+  <div><p class="quiet">Zehn Länder, auf Zeit. Danach schickst du den Link weiter, und die andere Person bekommt genau dieselben zehn.</p>
+  <div class="gebiete" role="radiogroup" aria-label="Gebiet für das Duell" id="gebiete"></div>
+  <div class="buttons"><button class="button soft" type="button" id="duell">Duell starten</button></div></div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>aaronlab.de</span><button class="text" type="button" id="stand">Lernstand und Personen</button></div></footer>
+
+<div class="raum" id="raum" role="dialog" aria-modal="true" aria-label="Lernen" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-h"></dialog>
+
+<script src="laender.js?v=1"></script>
+<script src="stand.js?v=1"></script>
+<script src="karte.js?v=1"></script>
+<script src="lernen.js?v=1"></script>
+<script src="seite.js?v=1"></script>
+</body>
+</html>

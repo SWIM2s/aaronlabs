@@ -18,6 +18,9 @@ const lab={
     {name:'Chess',path:'chess',short:'My games and what to practise',text:'My games from chess.com, turned into a page that shows how I play and what I should practise next.',button:'See my chess',photo:'--chess',label:'Rapid rating',
       number:async()=>lab.num((await lab.data('/chess/data.json')).ratings.rapid.now)},
     {name:'Travels',path:'travels',short:'Places I’ve been',text:'My trips, the latest one first, with a few words and a picture or two each.',button:'See my travels',photo:'--travel'},
+    // In German. draw is the small drawing for the new menu
+    {name:'World map',path:'weltkarte',short:'Learn every country',text:'A page in German for learning all 197 countries by heart, region by region, with a map, a quiz and a duel for two.',button:'Learn the map',
+      draw:'<path class="tint" d="M26 27c8-7 19-6 22 1s-5 9-3 15-3 13-9 11-13-15-10-27z"/><circle cx="48" cy="43" r="33"/><ellipse cx="48" cy="43" rx="14" ry="33"/><path d="M15 43h66M48 76v11M32 87h32"/>'},
     {name:'Research',path:'research',short:'My master’s thesis',text:'My master’s thesis on one page: what firms do with their research when several crises hit at once.',button:'See my research',photo:'--research',label:'Thesis grade',number:async()=>'9/10'},
   ],
 

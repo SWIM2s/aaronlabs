@@ -8,6 +8,7 @@ The source of https://aaronlab.de.
 | `site/running/` | https://aaronlab.de/running/, the running dashboard, only for Aaron after signing in |
 | `site/chess/` | https://aaronlab.de/chess/, the chess dashboard |
 | `site/travels/` | https://aaronlab.de/travels/, the travel timeline |
+| `site/weltkarte/` | https://aaronlab.de/weltkarte/, a page in German for learning all countries on the world map |
 | `site/research/` | https://aaronlab.de/research/, my master’s thesis on one page |
 | `site/coaching/` | https://aaronlab.de/coaching/, a form for questions and files, and the desk behind a password where Aaron edits and answers them |
 | `site/abitur/` | The coaching section's old address, which leads to the new one. **On the server it still holds all questions and files** |
@@ -100,6 +101,19 @@ chess.com asks others not to copy its board colours, pieces, sounds or move symb
 The map above the timeline places the dots by itself and moves so that all of them fit. It reaches from Iceland to the Black Sea and down to the Canary Islands; a trip outside that area needs a new map from `tools/europe-map.mjs`. The shapes come from [Natural Earth](https://www.naturalearthdata.com/) and are in the public domain.
 
 Prepare every photo with `python3 tools/travel-photo.py <photo> <name>`. It makes the picture smaller and removes everything hidden in the file, such as the place and time it was taken. Never commit the original.
+
+## How the world map page works
+
+https://aaronlab.de/weltkarte/ teaches the world map in 32 small steps, in German. It covers 197 countries: the 193 members of the United Nations, the Vatican, Kosovo, Palestine and Taiwan, plus the continents and oceans.
+
+- **Learning:** in groups of up to four, each country is shown with a memory aid and then has to be found on the map. Every answer moves it up or down between seven levels (`PAUSE` in `stand.js`), which decide when it is asked again: after 1, 3, 7, 16, 35 and 90 days. From level 3 it counts as known. A test marks countries that someone already knows, so they can be skipped.
+- **Words:** `laender.js` holds all names, capitals, memory aids and accepted spellings, one line for each country. The order matters, because saved progress follows it: never reorder or remove a line. A new country has to go last in `order`.
+- **Progress stays on the visitor's device**, for up to four people. Safari deletes what a page saves by itself after seven days without a visit, so `keep.php` also hands the progress back as a cookie, which Safari keeps. The server stores nothing.
+- **Links:** the progress and a duel travel in the part of the address behind `#`, which browsers do not send to the server.
+- **The map** is `karte.json`, made by `tools/world-map.mjs` from [Natural Earth](https://www.naturalearthdata.com/) (public domain). Natural Earth draws Crimea as Russian; the script moves it to Ukraine. Western Sahara is shown but not asked.
+- After a change to one of its files, raise its `?v=` in `index.html`; for `karte.json` in `seite.js` too.
+
+To test it, run `php -S localhost:8000 -t site`.
 
 ## How the coaching section works
 
