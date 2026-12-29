@@ -43,6 +43,14 @@ function state(array $all, string $id): array
     return ['id' => $id, 'name' => $all['accounts'][$id]['name'], 'stand' => progress($id)];
 }
 
+/** Is this Aaron playing? Only he gets the boxer when he wins. Nobody can sign up with a name like his without
+ *  an invitation, so his account is the invited one with that name. Without such an account, a device where he is signed in counts. */
+function isAaron(array $all, string $id): bool
+{
+    $his = array_filter($all['accounts'], fn($a) => empty($a['self']) && preg_match('/^aaron\b/iu', $a['name']));
+    return $his && $id !== '' ? isset($his[$id]) : isCoach(config());
+}
+
 function answer(array $data, int $status = 200): void
 {
     http_response_code($status);
@@ -62,7 +70,7 @@ function handle(): array
             changePeople(function (array &$all) use ($id, $print) { if (isset($all['accounts'][$id]['devices'][$print])) $all['accounts'][$id]['devices'][$print] = time() + 400 * 86400; });
         }
         if ($id !== '') rememberMe(cookie(COOKIE));
-        return ['ich' => $id === '' ? null : state($all, $id)];
+        return ['ich' => $id === '' ? null : state($all, $id), 'aaron' => isAaron($all, $id)];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab
     if ($id === '' || typed('id') !== $id) { http_response_code(401); throw new Problem('Du bist nicht mehr angemeldet.'); }
