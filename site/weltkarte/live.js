@@ -243,7 +243,7 @@ const Live={
     Live.zeigeDa();
   },
   countdown(){
-    const r=Raum;r.ohneJubel();if(Live.raum.wer.some(p=>p.aaron))r.sieger();   // das Bild ist dann schon geladen
+    const r=Raum;r.ohneJubel();Live.raum.wer.forEach(p=>p.bild&&r.sieger(p.bild));   // die Bilder sind dann schon geladen
     r.karte.stecke([]);r.karte.ohneSchilder();r.karte.male(()=>'');Live.rahmen();
     r.frage.replaceChildren(el('p','quiet','Gleich geht es los'),el('h2','zahl',''));
     r.unten.replaceChildren(el('p','hilfe','Tippe auf die Karte, um deinen Punkt zu setzen. Du kannst ihn verschieben, bis du fertig bist. Hat jemand gesetzt, bleiben den anderen höchstens 30 Sekunden.'));
@@ -305,8 +305,8 @@ const Live={
   },
   schluss(){
     const r=Raum,d=Live.raum,k=r.karte,ich=Live.ich(),beste=Math.max(...d.wer.map(p=>p.punkte)),vorn=d.wer.filter(p=>p.punkte===beste);
-    k.stecke([]);k.ohneSchilder();const boxer=Live.wechsel&&vorn.length===1&&vorn[0].aaron;   // Gewinnt Aaron, sehen und hören das alle im Duell
-    if(boxer)r.jubel();else if(Live.wechsel)Ton[vorn.includes(ich)?'sieg':'schluss']();
+    k.stecke([]);k.ohneSchilder();const bild=Live.wechsel&&vorn.length===1&&vorn[0].bild;   // Gewinnt jemand mit Siegerbild, sehen und hören das alle im Duell
+    if(bild)r.jubel(bild);else if(Live.wechsel)Ton[vorn.includes(ich)?'sieg':'schluss']();
     const gut=new Set(d.laender.filter((id,i)=>{const t=Live.tipps(i),m=t[ich.id]?.punkte||0;return m&&Object.values(t).every(x=>x.punkte<=m)}));
     k.male((id,n)=>(d.laender.includes(id)?gut.has(id)?'sitzt':'ziel':n.mini?'mini':'')+(n.teil!==undefined?' fremd':''));
     k.zeige(d.gebiet==='welt'?WELT:rahmenVon(d.laender.map(i=>DINGE[i]),r.daten));

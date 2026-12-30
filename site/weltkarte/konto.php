@@ -43,8 +43,20 @@ function state(array $all, string $id): array
     return ['id' => $id, 'name' => $all['accounts'][$id]['name'], 'stand' => progress($id)];
 }
 
-/** Is this Aaron playing? When he wins, the boxer comes. */
-function isAaron(array $all, string $id): bool { return $id !== '' && $id === ownId($all); }
+// The second winner's picture belongs to one account. This repository is public, so its name is not here: this number fits every thousandth name.
+const SECOND = 912;
+
+/** The picture that jumps up when this person wins: 1 for Aaron, 2 for the account above, 0 for everyone else. */
+function picture(array $account): int { return !empty($account['owner']) ? 1 : (int) ($account['bild'] ?? 0); }
+
+/** Notes the second picture in its account the first time that person comes by. From then on the name does not matter. */
+function claimPicture(array &$all, string $id): void
+{
+    if ($id === '' || !empty($all['accounts'][$id]['owner']) || array_filter(array_column($all['accounts'], 'bild'))) return;
+    if (hexdec(substr(hash('sha256', mb_strtolower($all['accounts'][$id]['name'])), 0, 8)) % 1000 !== SECOND) return;
+    $all['accounts'][$id]['bild'] = 2;
+    changePeople(function (array &$now) use ($id) { if (isset($now['accounts'][$id])) $now['accounts'][$id]['bild'] = 2; });
+}
 
 function answer(array $data, int $status = 200): void
 {
@@ -67,7 +79,8 @@ function handle(): array
             changePeople(function (array &$all) use ($id, $print) { if (isset($all['accounts'][$id]['devices'][$print])) $all['accounts'][$id]['devices'][$print] = time() + 400 * 86400; });
         }
         if ($until) rememberMe(cookie(COOKIE));
-        return ['ich' => $id === '' ? null : state($all, $id), 'aaron' => isAaron($all, $id)];
+        claimPicture($all, $id);
+        return ['ich' => $id === '' ? null : state($all, $id), 'bild' => $id === '' ? 0 : picture($all['accounts'][$id])];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab
     if ($id === '' || typed('id') !== $id) { http_response_code(401); throw new Problem('Du bist nicht mehr angemeldet.'); }

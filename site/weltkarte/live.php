@@ -64,7 +64,7 @@ function view(string $key, array $room, string $me): array
     foreach ($room['tips'] as $i => $all) $tips[$i] = $phase === 'frage' && $i === $round ? array_intersect_key($all, [$me => 1]) : $all;
     $players = [];
     foreach ($room['players'] as $id => $p) {
-        $players[] = ['id' => (string) $id, 'name' => $p['name'], 'da' => here($p), 'bereit' => $p['ready'], 'siege' => $p['wins'], 'aaron' => $p['aaron'] ?? false,
+        $players[] = ['id' => (string) $id, 'name' => $p['name'], 'da' => here($p), 'bereit' => $p['ready'], 'siege' => $p['wins'], 'bild' => $p['bild'] ?? 0,
             'gesetzt' => isset($room['tips'][$round][$id]), 'punkte' => array_sum(array_map(fn($all) => $all[$id]['punkte'] ?? 0, $tips))];
     }
     return ['id' => $key, 'gebiet' => $room['area'], 'phase' => $phase, 'runde' => $round, 'bis' => $until, 'jetzt' => now(),
@@ -130,7 +130,7 @@ function news(string $me, array $accounts, bool $self): array
 function live(string $do, string $me, array $accounts, bool $self): array
 {
     $name = $accounts[$me]['name'];
-    $aaron = !empty($accounts[$me]['owner']);   // when he wins, everyone in the duel sees the boxer
+    $picture = picture($accounts[$me]);   // when this person wins, everyone in the duel sees it
     if ($do === 'live-offen') return news($me, $accounts, $self);
     if ($do === 'live-nein') return changeRooms(function (array &$rooms) use ($me) {
         // After a no, the same duel cannot call again for a few minutes
@@ -164,7 +164,7 @@ function live(string $do, string $me, array $accounts, bool $self): array
         if (!$room || !isset($room['players'][$me])) throw new Problem($gone);
         if (!$room['players'][$me]['left'] && $room['players'][$me]['seen'] > now() - 4000) return view($key, $room, $me);
     }
-    return changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone, $self, $aaron) {
+    return changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone, $self, $picture) {
         if (!isset($rooms[$key])) throw new Problem($gone);
         $room = &$rooms[$key];
         [$phase, $round, $until] = stage($room);
@@ -179,7 +179,7 @@ function live(string $do, string $me, array $accounts, bool $self): array
         $room['used'] = now();
         $my = &$room['players'][$me];
         $my['seen'] = now();
-        $my['aaron'] = $aaron;
+        $my['bild'] = $picture;
         // Leaving does not count for a page that asked at the same moment
         if ($do !== 'live-raus' && $do !== 'live') $my['left'] = false;
 
