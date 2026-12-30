@@ -149,7 +149,9 @@ zeichne();
 const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
 const erste=auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;Live.wach=Date.now();Raum.offen?Live.puls():auffrischen()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;Live.wach=Date.now();if(!Raum.offen)return auffrischen();
+  // Im Duell sofort nachfragen, was inzwischen lief
+  Raum.lauf?.live&&Live.raum&&!Live.aus?Live.plan(0):Live.puls()});
 setInterval(Live.puls,5000);
 for(const art of ['pointerdown','keydown','scroll'])addEventListener(art,()=>{const lang=Date.now()-Live.wach>9e5;Live.wach=Date.now();if(lang)Live.puls()},{passive:true,capture:true});
 lab.data('karte.json?v=2').then(d=>{

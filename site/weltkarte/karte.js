@@ -159,23 +159,34 @@ class Karte{
 
   greifen(){
     const finger=new Map(),{ort}=this;
-    let bewegt=0,start=null,abstand=0;
+    let bewegt=0,abstand=0;
     ort.classList.toggle('frei',this.frei);
     const stelle=e=>{const r=ort.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+    // So weit darf ein Finger beim Tippen verrutschen
+    const ruck=e=>e.pointerType==='mouse'?8:12;
     ort.addEventListener('pointerdown',e=>{
       if(e.target.closest('button')||e.button)return;
-      if(!finger.size){bewegt=0;start=stelle(e)}
-      finger.set(e.pointerId,stelle(e));abstand=0;
+      // Der erste Finger beginnt immer neu. Ging vorher das Ende einer Berührung verloren, wäre sonst jeder weitere Tipp der zweite Finger
+      if(e.isPrimary)finger.clear();
+      const jetzt=performance.now(),p=stelle(e);
+      if(!finger.size)bewegt=0;
+      // Liegt schon länger ein Finger still auf der Karte, etwa der Daumen am Rand, zählt ein kurzer Tipp daneben trotzdem
+      const daneben=finger.size>0&&[...finger.values()].every(f=>f.weg<12&&jetzt-f.zeit>300);
+      finger.set(e.pointerId,{ort:p,start:p,zeit:jetzt,weg:0,daneben});abstand=0;
       if(finger.size>1)bewegt=99;
+      // So kommt das Ende auch an, wenn das Berührte inzwischen verschwunden ist
+      try{ort.setPointerCapture(e.pointerId)}catch{}
     });
     // Am Fenster, damit eine Bewegung auch außerhalb der Karte weitergeht
     addEventListener('pointermove',e=>{
-      const alt=finger.get(e.pointerId);if(!alt)return;
-      const neu=stelle(e);finger.set(e.pointerId,neu);
-      const alle=[...finger.values()];
+      const f=finger.get(e.pointerId);if(!f)return;
+      const alt=f.ort,neu=f.ort=stelle(e);f.weg=Math.max(f.weg,Math.hypot(neu[0]-f.start[0],neu[1]-f.start[1]));
+      // Bewegt sich ein Finger, ist es ein Zoomen und kein Tipp neben einem ruhenden Daumen
+      if(f.weg>=12)for(const g of finger.values())if(g!==f)g.daneben=false;
+      const alle=[...finger.values()].map(f=>f.ort);
       if(alle.length===1){
-        bewegt=Math.max(bewegt,Math.hypot(neu[0]-start[0],neu[1]-start[1]));
-        if(bewegt<8)return;
+        bewegt=Math.max(bewegt,f.weg);
+        if(bewegt<ruck(e))return;
         cancelAnimationFrame(this.lauf);this.rahmen=null;
         this.mitte=[this.mitte[0]-(neu[0]-alt[0])/this.k,this.mitte[1]-(neu[1]-alt[1])/this.k];this.setze();
       }else if(alle.length===2){
@@ -188,11 +199,18 @@ class Karte{
       }
     });
     const los=e=>{
-      if(!finger.delete(e.pointerId))return;
-      abstand=0;
-      if(e.type==='pointerup'&&!finger.size&&bewegt<8){const s=stelle(e);this.tipp?.(this.treffer(...s),this.aufKarte(...s))};
+      const f=finger.get(e.pointerId);if(!f)return;
+      finger.delete(e.pointerId);abstand=0;
+      if(e.type!=='pointerup')return;
+      const getippt=f.daneben?f.weg<ruck(e)&&performance.now()-f.zeit<500:!finger.size&&bewegt<ruck(e);
+      if(getippt){const s=stelle(e);this.tipp?.(this.treffer(...s),this.aufKarte(...s))}
     };
     addEventListener('pointerup',los);addEventListener('pointercancel',los);
+    // Ruht ein Finger neben der Karte, ist keiner auf ihr der erste. Dann zählt, wie viele wirklich auf ihr liegen
+    ort.addEventListener('touchstart',e=>{
+      if(finger.size<2||e.target.closest('button')||[...e.touches].filter(t=>ort.contains(t.target)).length>1)return;
+      const [id,f]=[...finger].pop();finger.clear();finger.set(id,f);f.daneben=false;bewegt=f.weg;
+    },{passive:true});
     ort.addEventListener('wheel',e=>{
       if(!this.frei&&!e.ctrlKey)return;
       e.preventDefault();const zeilen=e.deltaMode?18:1;

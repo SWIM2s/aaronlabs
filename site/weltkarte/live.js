@@ -197,7 +197,7 @@ const Live={
   neues(d,start=Date.now()){
     // Die Uhr des Servers gilt. Am genauesten ist die Antwort, die am schnellsten kam
     const dauer=Date.now()-start;
-    if(Live.versatz===null||dauer<=Live.dauer){Live.versatz=d.jetzt+dauer/2-Date.now();Live.dauer=dauer}else Live.dauer+=10;
+    if(dauer>=0&&(Live.versatz===null||dauer<=Live.dauer)){Live.versatz=d.jetzt+dauer/2-Date.now();Live.dauer=dauer}else Live.dauer+=10;
     // Eine langsame Antwort darf nicht hinter eine neuere zurück
     if(d.jetzt<Live.raum?.jetzt)return;
     Live.raum=d;
