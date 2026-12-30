@@ -114,7 +114,8 @@ const Raum={
     r.n.addEventListener('pointerdown',()=>{r.mitTab=false},true);
     // Auf dem iPhone verdeckt die Tastatur sonst den unteren Teil
     const vv=visualViewport;
-    const hoehe=()=>{if(r.offen&&vv){r.n.style.height=vv.height+'px';r.n.style.top=vv.offsetTop+'px'}};
+    // Ist die Seite vergrößert, bleibt der Raum trotzdem so hoch wie der Bildschirm. Sonst bliebe für die Karte kein Platz
+    const hoehe=()=>{if(r.offen&&vv){r.n.style.height=vv.height*vv.scale+'px';r.n.style.top=vv.scale<1.01?vv.offsetTop+'px':''}};
     vv?.addEventListener('resize',hoehe);vv?.addEventListener('scroll',hoehe);
   },
 
