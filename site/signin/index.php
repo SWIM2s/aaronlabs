@@ -266,6 +266,7 @@ function enterOwner(array $config): void
 {
     limited(['enter-' . visitor() => 10], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
     if (!isset($config['password']) || !password_verify(is_string($_POST['password'] ?? null) ? $_POST['password'] : '', $config['password'])) throw new Problem(typed('do') === 'account' ? tr('Name oder Passwort stimmt nicht.', 'The name or the password is not right.') : 'This password is not right.');
+    silence();
     signIn($config);
     leave(here('new'));
 }
@@ -308,7 +309,7 @@ run(function () {
             throw new Problem('This link no longer works.' . (isset($config['password']) ? ' Please sign in with your password.' : ''));
         }
         if ($do === 'choose') choose($key);
-        if ($do === 'face' && isset($config['password'])) { signIn(usePasskey()); leave(wanted() ?: '/signin/'); }
+        if ($do === 'face' && isset($config['password'])) { $new = usePasskey(); silence(); signIn($new); leave(wanted() ?: '/signin/'); }
         if ($do === 'enter' && isset($config['password'])) enterOwner($config);
         if ($do === 'mail' && $config['mail'] !== '') mailLink($config);
         if (isCoach($config) && isset($config['password'])) {

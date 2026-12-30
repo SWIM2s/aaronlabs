@@ -8,6 +8,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 
 const PEOPLE = '/welt';          // accounts and invitations. The progress of each is in /welt-<id>
 const COOKIE = 'welt-konto';
+const PUSH_COOKIE = 'lab-push';   // tells which notifications belong to this device
 
 // Pages that are open to everyone until Aaron closes them. The name is the folder. Add a new one to .htaccess too
 const PAGES = ['chess' => 'Chess', 'travels' => 'Travels', 'research' => 'Research', 'coaching' => 'Coaching form', 'hiestand' => 'Atelier Hiestand', 'brand' => 'Brand guideline'];
@@ -134,6 +135,7 @@ function enterAccount(string $name, string $password): array
     // Without an account the check runs all the same and takes just as long, so nobody can find out which names exist
     $hash = ($accounts[$found] ?? reset($accounts) ?: ['hash' => ''])['hash'];
     if (!password_verify($password, $hash) || $found === '') throw new Problem($wrong);
+    silence();
     return changePeople(function (array &$all) use ($found, $hash, $wrong) {
         // The password may have changed a moment ago
         if (($all['accounts'][$found]['hash'] ?? '') !== $hash) throw new Problem($wrong);
@@ -173,6 +175,7 @@ function signUp(string $name, string $password): array
     };
     $free(people());
     limited(['up-' . visitor() => 5, 'up-all' => 40], 86400, tr('Heute sind schon viele neue Konten entstanden. Bitte versuch es morgen wieder.', 'Many new accounts were made today. Please try again tomorrow.'));
+    silence();
     return changePeople(function (array &$all) use ($name, $hash, $free) {
         $free($all);
         $id = newId();
@@ -221,6 +224,7 @@ function joinIn(string $name, string $password): string
     limited(['welt-neu-' . visitor() => 30], 900, tr('Zu viele Versuche. Bitte warte 15 Minuten.', 'Too many tries. Please wait 15 minutes.'));
     if (invitation(people())['for'] === null && !preg_match('/[\p{L}\p{N}\p{S}]/u', $name)) throw new Problem(tr('Bitte gib einen Namen ein.', 'Please enter a username.'));
     $hash = newPassword($password, $name);
+    silence();
     return changePeople(function (array &$all) use ($name, $hash) {
         $id = invitation($all)['for'];
         if ($id === null) {
@@ -251,8 +255,19 @@ function removeAccount(array &$all, string $id): void
     @unlink(store("/welt-$id"));
 }
 
+/** Ends the notifications on this device, whoever turned them on (push.php). For signing out, and when someone else signs in here. */
+function silence(): void
+{
+    if (cookie(PUSH_COOKIE) === '') return;
+    $here = hash('sha256', cookie(PUSH_COOKIE));
+    changePeople(function (array &$all) use ($here) {
+        foreach ($all['accounts'] as &$a) if (isset($a['push'])) $a['push'] = array_filter($a['push'], fn($d) => $d['at'] !== $here);
+    });
+}
+
 function leaveAccount(): void
 {
+    silence();
     if (me(people()) !== '') changePeople(function (array &$all) {
         foreach ($all['accounts'] as &$a) unset($a['devices'][hash('sha256', cookie(COOKIE))]);
     });

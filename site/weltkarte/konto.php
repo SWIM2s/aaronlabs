@@ -8,6 +8,7 @@ declare(strict_types=1);
 const LANGUAGE = 'de';
 require __DIR__ . '/../coaching/lib.php';
 require __DIR__ . '/../admin/accounts.php';
+require __DIR__ . '/../admin/push.php';
 require __DIR__ . '/live.php';
 
 const PAUSES = [0, 1, 3, 7, 16, 35, 90];   // the same as PAUSE in stand.js
@@ -65,6 +66,16 @@ function answer(array $data, int $status = 200): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 
+/** Did this person sign up without an invitation? */
+function stranger(array $all, string $id): bool { return isset($all['accounts'][$id]['self']) && !isCoach(config()); }
+
+/** What a browser needs to turn on notifications. If that fails, everything else on the page still works. */
+function publicKey(): string
+{
+    if (!function_exists('curl_multi_exec')) return '';
+    try { return pushKey()['public']; } catch (RuntimeException $error) { error_log('push: ' . $error->getMessage()); return ''; }
+}
+
 function handle(): array
 {
     $do = $_SERVER['REQUEST_METHOD'] === 'POST' ? typed('do') : '';
@@ -80,7 +91,8 @@ function handle(): array
         }
         if ($until) rememberMe(cookie(COOKIE));
         claimPicture($all, $id);
-        return ['ich' => $id === '' ? null : state($all, $id), 'bild' => $id === '' ? 0 : picture($all['accounts'][$id])];
+        // Notifications are only for people Aaron invited, because only they can be invited to a duel from the list
+        return ['ich' => $id === '' ? null : state($all, $id), 'bild' => $id === '' ? 0 : picture($all['accounts'][$id]), 'push' => $id === '' || stranger($all, $id) ? '' : publicKey()];
     }
     // The page says whose progress it sends, in case someone else signed in here in another tab
     if ($id === '' || typed('id') !== $id) { http_response_code(401); throw new Problem('Du bist nicht mehr angemeldet.'); }
@@ -93,7 +105,12 @@ function handle(): array
             return ['stand' => $stand];
         });
     }
-    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'], isset($all['accounts'][$id]['self']) && !isCoach(config()));
+    if ($do === 'push-an' && !stranger($all, $id)) {
+        pushOn($id, $all, ['title' => 'Mitteilungen sind an', 'body' => 'Hier erfährst du, wenn dich jemand zum Live-Duell einlädt.', 'url' => '/weltkarte/', 'tag' => 'an'], typed('neu') === '1');
+        return [];
+    }
+    if ($do === 'push-aus') { pushOff($id, typed('to')); return []; }
+    if (strncmp($do, 'live', 4) === 0) return live($do, $id, $all['accounts'], stranger($all, $id));
     throw new Problem('Das kennt diese Seite nicht.');
 }
 

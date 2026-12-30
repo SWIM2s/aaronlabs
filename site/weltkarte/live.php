@@ -11,6 +11,8 @@ const ROOMS = '/welt-live';
 const HERE = '/welt-da';
 const ONLINE = 25000;    // the page says every five seconds that it is open
 const CALL = 90000;      // how long an invitation to a duel shows
+const CALL_AWAY = 600000;   // the same for someone who gets it as a notification and has to open the page first
+const AWAY = 15000;      // whoever was not here for this long gets a notification too
 const NUMBER = 12;      // countries in a duel, the same as AUFGABEN in lernen.js
 const TIME = 60000;     // for one country
 const HURRY = 30000;    // what is left for the others once the first point is set
@@ -48,6 +50,9 @@ function stage(array $room): array
 }
 
 function here(array $player): bool { return !$player['left'] && $player['seen'] > now() - 12000; }
+
+/** Is someone in a duel? Whoever just closes the page never says goodbye, so after three minutes they can be invited again. */
+function inside(?array $player): bool { return $player && !$player['left'] && $player['seen'] > now() - 180000; }
 
 function points(int $km): int { return (int) round(1000 * exp(-$km / 1500)); }
 
@@ -103,12 +108,12 @@ function news(string $me, array $accounts, bool $self): array
     foreach (load(ROOMS) ?? [] as $key => $room) {
         $phase = stage($room)[0];
         $between = $phase === 'lobby' || $phase === 'ende';
-        $in = isset($room['players'][$me]) && !$room['players'][$me]['left'];
+        $in = inside($room['players'][$me] ?? null);
         $there = array_filter($room['players'], fn($p) => !$p['left']);
         $others = array_filter($there, fn($p, $id) => (string) $id !== $me && $p['seen'] > now() - 180000, ARRAY_FILTER_USE_BOTH);
         $names = array_column(array_values($others), 'name');
         foreach ($there as $id => $p) if (!$between && here($p) && empty($p['self'])) $online[$id] = 'spielt';
-        if ($in && $between) $mine = ['drin' => $there, 'rufe' => $room['calls'] ?? []];
+        if ($in && $between) $mine = ['drin' => array_filter($there, 'inside'), 'rufe' => $room['calls'] ?? []];
         $call = $room['calls'][$me] ?? null;
         if ($call && !$call['no'] && $call['until'] > now() && $between && !$in && count($there) < 4 && isset($others[$call['from']])) {
             $calls[] = ['id' => (string) $key, 'name' => $others[$call['from']]['name'], 'gebiet' => $room['area'], 'bis' => $call['until']];
@@ -116,11 +121,14 @@ function news(string $me, array $accounts, bool $self): array
         elseif (isset($room['players'][$me]) && $others && !$between) $open[] = ['id' => (string) $key, 'laeuft' => true, 'namen' => $names];
     }
     $list = [];
+    // People who are not here but get notifications can be invited too
+    if (!$self) foreach ($accounts as $id => $a) if (!isset($online[$id]) && empty($a['self']) && pushDevices($a)) $online[$id] = 'weg';
     foreach ($self ? [] : $online as $id => $state) {
         if ((string) $id === $me || !isset($accounts[$id]) || isset($mine['drin'][$id])) continue;
         $call = $mine['rufe'][$id] ?? null;
-        if ($call && $call['until'] > now() && $state === 'frei') $state = $call['no'] ? 'nein' : 'gerufen';
-        $list[] = ['id' => (string) $id, 'name' => $accounts[$id]['name'], 'wie' => $state];
+        $away = $state === 'weg';
+        if ($call && $call['until'] > now() && $state !== 'spielt') $state = $call['no'] ? 'nein' : 'gerufen';
+        $list[] = ['id' => (string) $id, 'name' => $accounts[$id]['name'], 'wie' => $state, 'da' => !$away];
     }
     usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
     return ['offen' => array_reverse($open), 'rufe' => array_reverse($calls), 'da' => $self ? null : $list];   // the newest first
@@ -164,7 +172,9 @@ function live(string $do, string $me, array $accounts, bool $self): array
         if (!$room || !isset($room['players'][$me])) throw new Problem($gone);
         if (!$room['players'][$me]['left'] && $room['players'][$me]['seen'] > now() - 4000) return view($key, $room, $me);
     }
-    return changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone, $self, $picture) {
+    if ($do === 'live-rufen') limited(["rufen-$me" => 60], 3600, 'Das waren sehr viele Einladungen. Warte bitte etwas.');
+    $ring = '';   // who gets a notification
+    $view = changeRooms(function (array &$rooms) use ($do, $key, $me, $player, $gone, $self, $picture, $accounts, &$ring) {
         if (!isset($rooms[$key])) throw new Problem($gone);
         $room = &$rooms[$key];
         [$phase, $round, $until] = stage($room);
@@ -193,9 +203,14 @@ function live(string $do, string $me, array $accounts, bool $self): array
         } elseif ($do === 'live-rufen' && ($phase === 'lobby' || $phase === 'ende')) {
             $who = typed('wen');
             $there = (load(HERE) ?? [])[$who] ?? null;
-            if ($self || !$there || !empty($there['self']) || $there['seen'] < now() - ONLINE) throw new Problem('Diese Person ist gerade nicht mehr online.');
+            $push = isset($accounts[$who]) && empty($accounts[$who]['self']) && pushDevices($accounts[$who]) && ($there['seen'] ?? 0) < now() - AWAY;
+            if ($self || (!$push && (!$there || !empty($there['self']) || $there['seen'] < now() - ONLINE))) throw new Problem('Diese Person ist gerade nicht mehr online.');
+            if (count(array_filter($room['players'], fn($p) => !$p['left'])) >= 4) throw new Problem('In diesem Duell sind schon vier Leute.');
             $old = $room['calls'][$who] ?? null;
-            if (!isset($room['players'][$who]) || $room['players'][$who]['left']) if (!$old || $old['until'] < now() || (!$old['no'] && ($room['players'][$old['from']]['left'] ?? true))) $room['calls'][$who] = ['from' => $me, 'until' => now() + CALL, 'no' => false];
+            if (!inside($room['players'][$who] ?? null)) if (!$old || $old['until'] < now() || (!$old['no'] && ($room['players'][$old['from']]['left'] ?? true))) {
+                $room['calls'][$who] = ['from' => $me, 'until' => now() + ($push ? CALL_AWAY : CALL), 'no' => false];
+                if ($push) $ring = $who;
+            }
         } elseif ($do === 'live-tipp' && $phase === 'frage' && typed('runde') === (string) $round && !isset($room['tips'][$round][$me])) {
             foreach (['x', 'y', 'km'] as $n) if (!preg_match('/^-?\d{1,5}$/D', typed($n))) throw new Problem('Dieser Punkt ist nicht lesbar.');
             $km = max(0, min(20100, (int) typed('km')));
@@ -222,4 +237,10 @@ function live(string $do, string $me, array $accounts, bool $self): array
         } elseif (isset($new)) $room['next'] = $new;
         return $do === 'live-raus' ? ['raus' => true] : view($key, $room, $me);
     });
+    // Outside the lock, so that a slow push service holds up nobody else
+    if ($ring !== '' && !push($ring, ['title' => "$name lädt dich zum Live-Duell ein", 'body' => 'Tippe hier, um mitzuspielen.', 'url' => "/weltkarte/#live=$key", 'tag' => "live-$key"], intdiv(CALL_AWAY, 1000))) {
+        changeRooms(function (array &$rooms) use ($key, $ring) { unset($rooms[$key]['calls'][$ring]); });
+        throw new Problem($accounts[$ring]['name'] . ' ist gerade nicht erreichbar. Schick stattdessen den Link.');
+    }
+    return $view;
 }

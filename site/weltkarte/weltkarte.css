@@ -146,6 +146,7 @@ button.button.line{font-size:1rem}
 .da .spieler{margin:0}.da .spieler li{align-items:center;min-height:60px}
 .da .button{flex:none;margin-left:auto}
 .da .spieler li:last-child{border:0}
+.da .spieler+h3{margin-top:22px}
 .unten .da{overflow-y:auto;max-height:32dvh;margin-top:14px}
 /* Eine Einladung oder ein wartendes Duell. In einer Übung liegt sie über dem Rand der Karte, damit Frage und Antwort frei bleiben */
 .klopf{position:fixed;z-index:3;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;pointer-events:none}
@@ -167,6 +168,7 @@ button.button.line{font-size:1rem}
 }
 @keyframes jubel-ruhig{0%,100%{opacity:0;transform:translateY(9%)}8%,92%{opacity:1;transform:translateY(9%)}}
 .duell .klein{margin-top:22px;font-size:1rem}
+.push .button{margin-top:14px}.push .klein:empty{display:none}.push .text+.klein,.push .button+.klein{margin-top:12px}
 .spieler{margin:0 0 14px;padding:0;list-style:none}
 .spieler li{display:flex;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}
 .spieler .name{min-width:0;overflow-wrap:anywhere}.spieler .ich .name{font-weight:600}
