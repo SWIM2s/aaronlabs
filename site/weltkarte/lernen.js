@@ -128,10 +128,10 @@ const Raum={
     r.zu.focus({preventScroll:true});
     r.weiter();
   },
-  // Aaron hat gewonnen: Der Boxer kommt von unten ins Bild, jubelt und geht wieder. Er liegt über der Karte und hält keinen Tipp auf
-  sieger:()=>Object.assign(new Image(),{src:'sieg.webp',alt:'',width:469,height:1040}),
-  jubel(){
-    Raum.ohneJubel();const n=lab.el('div','jubel',Raum.sieger());
+  // Zwei Leute haben ein eigenes Siegerbild (picture in konto.php): 1 ist der Boxer, 2 das Mädchen. Es kommt von unten ins Bild, jubelt und geht wieder. Es liegt über der Karte und hält keinen Tipp auf
+  sieger:bild=>Object.assign(new Image(),bild===2?{src:'sieg-2.webp',alt:'',width:740,height:840}:{src:'sieg.webp',alt:'',width:469,height:1040}),
+  jubel(bild){
+    Raum.ohneJubel();const n=lab.el('div','jubel',Raum.sieger(bild));
     n.firstChild.onanimationend=n.firstChild.onerror=()=>n.remove();Raum.n.append(n);Ton.fanfare();
   },
   ohneJubel:()=>Raum.n.querySelector('.jubel')?.remove(),
@@ -385,7 +385,7 @@ function ausSaat(gebiet,saat,n=AUFGABEN){
 }
 function duelliere(gebiet,saat,gegner){
   const dinge=ausSaat(gebiet,saat,gegner?.von);
-  if(gegner&&Stand.aaron)Raum.sieger();
+  if(gegner&&Stand.bild)Raum.sieger(Stand.bild);
   Raum.oeffne({art:'duell',zaehlt:true,dinge,fragen:dinge.map(d=>({d,art:'finden'})),fertig:(punkte,zeit)=>duellEnde({gebiet,saat,gegner,punkte,zeit})});
 }
 const gebietName=id=>id==='welt'?'der ganzen Welt':REGIONEN.find(r=>r.id===id).name;
@@ -399,7 +399,7 @@ function duellEnde({gebiet,saat,gegner,punkte,zeit}){
       el('p','quiet',`Du: ${punkte} von ${g.von} in ${uhr(zeit)}. ${wer}: ${g.punkte} von ${g.von} in ${uhr(g.zeit)}.`));
     const text=`${name?name+': ':''}${punkte} von ${g.von} in ${uhr(zeit)}. ${g.name?g.name+': ':'Du: '}${g.punkte} von ${g.von} in ${uhr(g.zeit)}. ${sieg>0?'Das Duell geht an mich.':sieg<0?'Du hast gewonnen.':'Unentschieden.'}`;
     knoepfe.append(r.knopf('Ergebnis schicken',()=>teile(text,seite,info)),r.knopf('Revanche',()=>duelliere(gebiet,neueSaat()),'soft'));
-    if(sieg>0&&Stand.aaron)r.jubel();
+    if(sieg>0&&Stand.bild)r.jubel(Stand.bild);
   }else{
     const link=`${seite}#duell12=${gebiet}.${saat}.${punkte}.${zeit}.${encodeURIComponent(name)}`;
     r.frage.replaceChildren(el('h2','',`${punkte} von ${AUFGABEN} in ${uhr(zeit)}`),el('p','quiet','Schick das Duell weiter. Wer den Link öffnet, bekommt dieselben zwölf Länder.'));

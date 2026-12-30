@@ -90,7 +90,7 @@ const Stand={
     let d;
     try{d=await Stand.frage()}catch{return}   // ohne Netz oder ohne PHP geht es mit der Kopie weiter
     if(Stand.konto?.id!==vorher?.id)return;
-    Stand.aaron=!!d.aaron;
+    Stand.bild=d.bild||0;
     if(!d.ich){Stand.abgelaufen=!!vorher;lab.person('');return}
     lab.person(d.ich.name);Stand.nimm(d.ich);
   },
