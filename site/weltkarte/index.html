@@ -8,13 +8,15 @@
 <!-- Für den Startbildschirm: öffnet sich dann ohne Adresszeile -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weltkarte">
+<!-- Steht vor der allgemeinen app.json aus brand.js, darum gilt diese: Die App öffnet die Weltkarte und nicht die Startseite -->
+<link rel="manifest" href="app.json">
 <link rel="icon" href="/assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="karte.json?v=2" as="fetch" crossorigin>
 <script src="/assets/brand.js?v=19"></script>
 <link rel="stylesheet" href="/assets/brand.css?v=16">
-<link rel="stylesheet" href="weltkarte.css?v=10">
+<link rel="stylesheet" href="weltkarte.css?v=11">
 </head>
 <body>
 <header class="bar"></header><script>lab.header()</script>
@@ -66,7 +68,8 @@
   <div><p class="quiet">Live sucht ihr gleichzeitig dasselbe Land und setzt einen Punkt auf die Karte. Je näher, desto mehr Punkte.</p>
   <div class="gebiete" role="radiogroup" aria-label="Gebiet für das Duell" id="gebiete"></div>
   <div class="buttons"><button class="button" type="button" id="live">Live-Duell starten</button><button class="button soft" type="button" id="duell">Nacheinander spielen</button></div>
-  <p class="quiet klein">Ihr habt nicht gleichzeitig Zeit? Spiel zuerst allein und schick dann den Link weiter. Die andere Person bekommt dieselben zwölf Länder.</p></div>
+  <p class="quiet klein">Ihr habt nicht gleichzeitig Zeit? Spiel zuerst allein und schick dann den Link weiter. Die andere Person bekommt dieselben zwölf Länder.</p>
+  <div class="push" id="push" hidden></div></div>
 </section>
 </main>
 
@@ -77,10 +80,11 @@
 <dialog id="dialog" aria-labelledby="dialog-h"></dialog>
 
 <script src="laender.js?v=2"></script>
-<script src="stand.js?v=6"></script>
+<script src="stand.js?v=7"></script>
 <script src="karte.js?v=3"></script>
 <script src="lernen.js?v=12"></script>
-<script src="live.js?v=11"></script>
-<script src="seite.js?v=8"></script>
+<script src="live.js?v=12"></script>
+<script src="push.js?v=1"></script>
+<script src="seite.js?v=9"></script>
 </body>
 </html>

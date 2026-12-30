@@ -119,10 +119,12 @@ const Live={
       if(ort.dataset.war===neu)return;
       const fokus=ort.contains(document.activeElement)&&document.activeElement.dataset.wen;
       ort.dataset.war=neu;
-      ort.replaceChildren(el('h3','','Gerade online'),el('ul','spieler',...leute.map(p=>{
+      const liste=wer=>el('ul','spieler',...wer.map(p=>{
         const b=knopf('Einladen',()=>Live.lade(p.id),'button line');b.dataset.wen=p.id;b.setAttribute('aria-label',`${p.name} zum Live-Duell einladen`);
-        return el('li','',el('span','name',p.name),p.wie==='frei'?b:el('span','quiet',{spielt:'spielt gerade',gerufen:'eingeladen',nein:'möchte gerade nicht'}[p.wie]));
-      })));
+        return el('li','',el('span','name',p.name),p.wie==='frei'||p.wie==='weg'?b:el('span','quiet',{spielt:'spielt gerade',gerufen:'eingeladen',nein:'möchte gerade nicht'}[p.wie]));
+      }));
+      // Wer nicht da ist, aber Mitteilungen eingeschaltet hat, bekommt die Einladung aufs Handy
+      ort.replaceChildren(...[['Gerade online',leute.filter(p=>p.da)],['Per Mitteilung erreichbar',leute.filter(p=>!p.da)]].flatMap(([titel,wer])=>wer.length?[el('h3','',titel),liste(wer)]:[]));
       if(fokus)(ort.querySelector(`[data-wen="${fokus}"]`)||(hier?Raum.ort:$('los').querySelector('button')))?.focus({preventScroll:true});
     });
     if(Live.info&&Live.raum?.phase==='lobby')Live.leute();

@@ -146,7 +146,7 @@ $('gebiete').append(...[['welt','Ganze Welt'],...REGIONEN.slice(1).map(r=>[r.id,
   const r=el('input'),l=el('label','',r,el('span','',name));Object.assign(r,{type:'radio',name:'gebiet',value:id,checked:id==='welt'});r.onchange=()=>{gebiet=id};return l;
 }));
 zeichne();
-const auffrischen=()=>Stand.hole().then(()=>{if(!Raum.offen){zeichne();Live.schau()}});
+const auffrischen=()=>Stand.hole().then(()=>{Push.pruefe();if(!Raum.offen){zeichne();Live.schau()}});
 const erste=auffrischen();
 // Wer am Handy weitergelernt hat, sieht das am Laptop, sobald die Seite wieder nach vorne kommt
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;Live.wach=Date.now();if(!Raum.offen)return auffrischen();
